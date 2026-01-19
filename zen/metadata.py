@@ -173,7 +173,7 @@ class _MetaBaseObject(_MetaBase):
 
 class _MetaBaseListString(_MetaBaseList):
     def __init__(self, data: Dict[str,List[str]], key: str=None) -> None:
-        super().__init__(data, key, list())
+        super().__init__(data, key)
         self._data: Dict[str,List[str]] = self._data
     
     def set(self, value: List[str]) -> Self:
