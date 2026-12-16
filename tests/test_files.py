@@ -1,50 +1,58 @@
+import os
+import tempfile
 import unittest
-from unittest.mock import patch, Mock
-from zen.dataset import BaseFile, LocalFile, ZenodoFile, Dataset
+from unittest.mock import Mock, patch
+
+import requests
+
+from zen.api import APIResponseError
+from zen.dataset import BaseFile, LocalFile, ZenodoFile
+from zen.errors import InvenioRDMError
+
 
 class TestBaseFile(unittest.TestCase):
-    @patch('zen.dataset.os.path.isdir')
-    @patch('zen.dataset.download_file')
-    def test_download(self, download_file_mock, os_path_isdir_mock):
-        os_path_isdir_mock.return_value = True
-        download_file_mock.return_value = None
-        base_file = BaseFile('http://example.com/example.txt')
-        base_file.download('/download_dir')
-        os_path_isdir_mock.assert_called_with('/download_dir')
+    def test_remote_and_local(self):
+        self.assertTrue(LocalFile('http://example.com/example.txt').is_remote)
+        self.assertTrue(LocalFile('examples/file1.csv').is_local)
 
-    def test_init_with_remote_file(self):
-        data = {
-            'filename': 'example.txt',
-            'links': {'download': 'http://example.com/example.txt'},
-            'properties': {'key1': 'value1'}
-        }
-        base_file = BaseFile(data)
-        self.assertEqual(base_file['filename'], 'example.txt')
-        self.assertEqual(base_file['links']['download'], 'http://example.com/example.txt')
-        self.assertEqual(base_file['properties']['key1'], 'value1')
-
-    def test_init_with_local_file(self):
-        data = 'localfile.txt'
-        base_file = BaseFile(data)
-        self.assertEqual(base_file['filename'], 'localfile.txt')
-        self.assertEqual(base_file['links']['download'], 'localfile.txt')
-        self.assertEqual(base_file['properties'], {})
-
-    def test_init_with_invalid_data(self):
+    def test_invalid_data(self):
         with self.assertRaises(TypeError):
-            BaseFile(123)  # Invalid data type
+            BaseFile(123)
 
-    @patch('zen.dataset.os.path.isfile')
-    def test_is_local(self, os_path_isfile_mock):
-        os_path_isfile_mock.return_value = True
-        base_file = BaseFile('localfile.txt')
-        self.assertTrue(base_file.is_local)
 
-    @patch('zen.dataset.os.path.isfile')
-    def test_is_remote(self, os_path_isfile_mock):
-        os_path_isfile_mock.return_value = False
-        base_file = BaseFile('http://example.com/example.txt')
-        self.assertTrue(base_file.is_remote)
+class TestZenodoFile(unittest.TestCase):
+    def test_download_returns_the_path(self):
+        file = ZenodoFile(
+            {'filename': 'a.txt', 'links': {'download': 'http://example.com/a.txt'}}, Mock()
+        )
+        with tempfile.TemporaryDirectory() as dirname:
+            path = os.path.join(dirname, 'a.txt')
+            with patch('zen.utils.download_file', return_value=path) as download:
+                self.assertEqual(file.download(dirname), path)
+            download.assert_called_once_with('http://example.com/a.txt', path)
+
+
+def response(status, content=b'<html></html>'):
+    result = requests.Response()
+    result.status_code = status
+    result._content = content
+    return result
+
+
+class TestErrors(unittest.TestCase):
+    def test_a_status_out_of_the_table(self):
+        self.assertIn('504 (Gateway Timeout)', str(APIResponseError(response(504))))
+        self.assertIn('599', str(APIResponseError(response(599))))
+
+    def test_the_fields_of_the_message(self):
+        error = InvenioRDMError(
+            response(
+                400,
+                b'{"message": "Validation error.", "errors": '
+                b'[{"field": "a", "messages": ["Bad."]}]}',
+            )
+        )
+        self.assertEqual(error.description, "Validation error. Field 'a'. Bad.")
 
 
 if __name__ == '__main__':

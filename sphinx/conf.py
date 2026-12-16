@@ -15,7 +15,7 @@ author = 'Rolf Simoes'
 
 extensions = ['sphinx.ext.napoleon']
 
-#templates_path = ['_templates']
+# templates_path = ['_templates']
 templates_path = []
 exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
 

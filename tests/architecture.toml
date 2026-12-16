@@ -1,0 +1,36 @@
+# The architecture of zen. The prumo checks in tests/prumo/ compare these tables with the code.
+package = "zen"
+
+# Any module can import these.
+pure = [
+    "__future__", "builtins", "collections.abc", "copy", "datetime", "http.client", "json", "os",
+    "random", "re", "time", "typing", "typing_extensions", "urllib.parse", "warnings",
+]
+
+# Each of these has one module that imports it.
+[owners]
+dateutil = "utils"
+hashlib = "utils"
+requests = "http"
+tqdm = "utils"
+
+# Exact internal imports of each module. "__init__" is the package itself.
+[imports]
+"__init__" = ["api", "dataset", "draft", "errors", "invenioRDM", "record"]
+api = ["dataset", "errors", "http", "invenioRDM", "metadata", "utils"]
+dataset = ["errors", "http", "metadata", "utils"]
+draft = ["api", "invenioRDM", "record"]
+errors = ["http"]
+http = []
+invenioRDM = ["errors", "http", "record", "utils"]
+metadata = ["utils"]
+record = ["errors", "http", "utils"]
+utils = ["http"]
+
+# No module starts or replaces a process.
+[restricted]
+"os.system" = []
+"os.fork" = []
+"os.popen" = []
+"os.exec*" = []
+"os.spawn*" = []

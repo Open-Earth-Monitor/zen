@@ -14,10 +14,15 @@ For reporting issues and making feature suggestions please refer to the [issue t
 
 ### Initial setup
 
-1. Clone the repo: `git clone https://gitlab.opengeohub.org/rolfsimoes/zen/zen.git`
+1. Clone the repo: `git clone https://github.com/rolfsimoes/zen.git`
 2. Install dependencies:
-  - for the Python package: `pip install -r requirements.txt` into a Python 3.6+ environment
+  - for the Python package: `pip install -e '.[test]'` into a Python 3.10+ environment
   - for contributing documentation: `pip install sphinx`
+
+### Running the tests
+
+Run `python -m pytest` in the project folder. On Python 3.10, add `--ignore=tests/prumo`. The tests use a small service on a local port 
+(`tests/fake_service.py`) and need no network and no token.
 
 ### Building and Deploying Documentation  
 

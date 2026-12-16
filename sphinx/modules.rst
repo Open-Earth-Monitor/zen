@@ -6,5 +6,10 @@ zen
 
    api
    dataset
+   draft
+   errors
+   http
+   invenioRDM
    metadata
+   record
    utils

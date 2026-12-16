@@ -32,12 +32,59 @@ manipulate your deposition data.
 You can install **zen** using pip:
 
 ```bash
-pip install -e 'git+https://github.com/Open-Earth-Monitor/zen#egg=zen'
+pip install 'git+https://github.com/rolfsimoes/zen@v0.6.0'
 ```
 
 ## Getting Started
-Using **zen** in your Python project is straightforward. Here's a quick example of how to create a 
-new Zenodo deposition:
+
+Zenodo runs on [InvenioRDM](https://inveniordm.docs.cern.ch/). **zen** uses its API to work with 
+drafts and records:
+
+```python
+from zen import Zenodo
+
+# Initialize Zenodo with your API token
+zen = Zenodo(url=Zenodo.sandbox_url, token="your_api_token")
+
+# Create a draft, or load it again if 'draft.json' exists
+draft = zen.load_or_create_draft('draft.json')
+
+# Change its metadata, in the format of InvenioRDM
+draft.metadata['title'] = 'My title'
+draft.metadata['rights'] = [{'id': 'cc-by-4.0'}]
+draft.update()
+
+# Upload a file. Its checksum is verified, and a failed upload is tried again
+draft.upload_file('examples/file1.csv')
+
+# After a review on the website, publish it. A published record cannot be deleted
+draft.publish()
+```
+
+See [examples/draft.py](examples/draft.py) for a complete script that stops before publishing.
+
+The same is available as functions, for short scripts that work with one draft. They always need the
+address of the service:
+
+```python
+from zen import Zenodo, load_or_create_draft
+
+draft = load_or_create_draft('draft.json', token="your_api_token", base_url=Zenodo.sandbox_url)
+```
+
+Other services that run InvenioRDM work in the same way:
+
+```python
+from zen import InvenioRDM
+
+rdm = InvenioRDM('https://rdm.example.org', token="your_api_token")
+draft = rdm.create_draft()
+```
+
+### Depositions
+
+Depositions use the old API of Zenodo. Here's a quick example of how to create a new Zenodo 
+deposition:
 
 ```python
 from zen import Zenodo

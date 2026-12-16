@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zen"
+version = "0.6.0"
+description = "A Python Library for Interacting with Zenodo"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Rolf Simoes", email = "rolf.simoes@opengeohub.org" }]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Intended Audience :: Science/Research",
+]
+dependencies = ["python-dateutil", "requests", "tqdm", "typing_extensions"]
+
+[project.urls]
+Repository = "https://github.com/rolfsimoes/zen"
+
+[project.optional-dependencies]
+test = ["pytest", "ruff"]
+
+[tool.setuptools.packages.find]
+include = ["zen", "zen.*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers", "--strict-config"]
+markers = ["unit: unit tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+extend-exclude = ["build", "dist", "docs", "*.egg-info", "*.ipynb", "*.md"]
+
+[tool.ruff.format]
+quote-style = "preserve"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["tests", "zen"]
+# The copies from prumo import it. It is not in Python 3.10.
+extra-standard-library = ["tomllib"]
