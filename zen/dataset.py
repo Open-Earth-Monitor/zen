@@ -872,6 +872,7 @@ class LocalFiles(_FileDataset):
         template: str | None = None,
         dataset_path: str | None = None,
     ) -> None:
+        __utils__.deprecated('LocalFiles', "FileSet and DatasetRecord('dataset.json', files)")
         if template is not None:
             if not isinstance(template, str):
                 raise TypeError(

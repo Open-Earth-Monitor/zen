@@ -55,53 +55,12 @@ from typing import Any
 from typing_extensions import Self
 
 from . import utils as __utils__
+from .utils import Placeholder
 
 
 def _check_instance(value: Any, value_type: type) -> None:
     if not isinstance(value, Placeholder) and not isinstance(value, value_type):
         raise TypeError(f'Value must be `{value_type.__name__}` but got `{type(value)}`.')
-
-
-class Placeholder(dict):
-    """Represents a dictionary placeholder for Zenodo metadata.
-
-    This class defines a placeholder for Zenodo metadata. It is designed to create a dictionary
-    with a specific structure, primarily used for creating dictionary placeholders in Zenodo
-    metadata. When you create an instance of the Placeholder class and provide a placeholder name
-    as an argument, it returns a dictionary with the structure `{'$ref': 'zen:<name>'}`.
-
-    Args:
-        name (str): The name of the placeholder.
-
-    Examples:
-
-        1. Create a metadata for publication with two placeholders ('the_title' and
-           'the_description')
-
-        >>> from zen.metadata import Publication, Placeholder
-        >>> meta = Publication(
-        ...     publication_type='article',
-        ...     title=Placeholder('the_title'),
-        ...     description=Placeholder('the_description')
-        ... )
-        >>> print(meta.placeholders)
-        {'the_title', 'the_description'}
-
-        2. Rendering metadata
-
-        >>> replacements = {
-        ...     'the_title': 'any title',
-        ...     'the_description': 'any description'
-        ... }
-        >>> meta.render(replacements)
-
-    """
-
-    json_key = '$ref'
-    schema = 'zen:'
-
-    def __init__(self, name: str) -> None:
-        super().__init__({Placeholder.json_key: f'{Placeholder.schema}{name}'})
 
 
 class _MetaBase:
@@ -1188,6 +1147,9 @@ class Metadata(_MetaBaseObject):
         return cls(data)
 
     def __init__(self, data: dict[str, Any] | None = None) -> None:
+        if type(self) is not Metadata:  # Dataset, Publication and the others
+            name = type(self).__name__
+            __utils__.deprecated(f'zen.metadata.{name}', 'zen.Metadata(resource_type=...)')
         if data is None:
             data = dict(metadata=dict())
         Metadata._check_data(data)

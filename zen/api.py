@@ -37,7 +37,7 @@ from .errors import InvenioRDMError
 from .http import Response, add_params, send
 from .invenioRDM import InvenioRDM
 from .metadata import Metadata
-from .utils import FileReader
+from .utils import FileReader, deprecated
 
 
 class APIResponseError(InvenioRDMError):
@@ -1131,6 +1131,7 @@ class Zenodo(InvenioRDM):
 
     url = 'https://zenodo.org'
     sandbox_url = 'https://sandbox.zenodo.org'
+    publisher = 'Zenodo'
     max_storage_size = int(5e10)
     max_deposition_files = 100
 
@@ -1167,15 +1168,18 @@ class Zenodo(InvenioRDM):
 
     @property
     def depositions(self) -> Depositions:
-        """The depositions endpoint."""
+        """The depositions endpoint, of the old API. Use `create_draft()` and `get_draft()`."""
+        deprecated('zen.depositions', 'zen.create_draft(), zen.get_draft() or zen.get_record()')
         return self._depositions
 
     @property
     def records(self):
-        """The records endpoint."""
+        """The records endpoint, of the old API. Use `get_record()` and `search_records()`."""
+        deprecated('zen.records', 'zen.get_record() or zen.search_records()')
         return self._records
 
     @property
     def licenses(self):
-        """The licenses endpoint."""
+        """The licenses endpoint, of the old API. Use `vocabulary('licenses')`."""
+        deprecated('zen.licenses', "zen.vocabulary('licenses')")
         return self._licenses

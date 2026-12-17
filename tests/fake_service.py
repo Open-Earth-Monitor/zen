@@ -20,7 +20,7 @@ NATIVE = 'application/vnd.inveniordm.v1+json'
 class FakeService:
     def __init__(self):
         self.records, self.files, self.failures, self.requests = {}, {}, [], []
-        self.depositions, self.public = {}, {}
+        self.depositions, self.public, self.vocabularies = {}, {}, {}
         service = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -82,6 +82,16 @@ class FakeService:
             for key, (entry, _) in self.files[id].items()
         ]
         return {'enabled': True, 'links': {'self': base}, 'entries': entries}
+
+    def _vocabulary(self, name, query):
+        q = query.get('q', [''])[0]
+        entries = [entry for entry in self.vocabularies.get(name, []) if q in entry['id']]
+        page, size = int(query.get('page', ['1'])[0]), int(query.get('size', ['10'])[0])
+        links = {}
+        if page * size < len(entries):
+            links['next'] = self.url + f'/api/vocabularies/{name}?page={page + 1}&size={size}&q={q}'
+        hits = entries[(page - 1) * size : page * size]
+        return 200, {'hits': {'hits': hits, 'total': len(entries)}, 'links': links}
 
     def _new(self, **fields):
         id = f'r{len(self.records) + 1}'
@@ -230,6 +240,8 @@ class FakeService:
                 digest.update(chunk)
             if not path.endswith('/content'):
                 body += chunk
+        if body and not is_content and 'json' in (http.headers.get('Content-Type') or ''):
+            self.requests[-1]['json'] = json.loads(body)
         if action == 'corrupt':
             digest.update(b'x')
         if isinstance(action, int):
@@ -261,6 +273,8 @@ class FakeService:
         query = parse_qs(urlsplit(http.path).query)
         if path.startswith('/public/'):
             return (200, self.public[parts[0]]) if parts[0] in self.public else (404, None)
+        if parts[0] == 'vocabularies':
+            return self._vocabulary(parts[1], query)
         if parts[0] == 'deposit-files' and query.get('access_token') == [TOKEN]:
             return 200, self.depositions[int(parts[1])]['contents'][parts[2]]
         if http.headers.get('Authorization') != f'Bearer {TOKEN}':
@@ -305,7 +319,8 @@ class FakeService:
             if not record['is_draft']:
                 return 404, {'status': 404, 'message': 'The draft does not exist.'}
             if method == 'PUT':
-                record.update({k: body[k] for k in ('metadata', 'access', 'pids') if k in body})
+                fields = ('metadata', 'custom_fields', 'access', 'pids')
+                record.update({k: body[k] for k in fields if k in body})
                 rights = body['metadata'].get('rights', [])
                 # As Zenodo does: it gives an icon with a known license and does not accept it back
                 unknown = any('icon' in right for right in rights)
@@ -332,8 +347,26 @@ class FakeService:
         if rest == ['draft', 'pids', 'doi']:
             record['pids'] = {'doi': {'identifier': f'10.5072/{id}', 'provider': 'datacite'}}
             return 201, self._record(id)
+        if rest == ['draft', 'actions', 'files-import'] and method == 'POST':
+            before = [
+                other
+                for other, data in self.records.items()
+                if other != id and data['parent'] == record['parent'] and data['is_published']
+            ]
+            if not before:
+                return 400, {'status': 400, 'message': 'There is no version before to import from.'}
+            files.update(self.files[before[-1]])
+            return 201, self._files(id)
         if rest == ['draft', 'actions', 'publish']:
+            if not record['metadata'].get('publisher'):  # As Zenodo does, for the DOI
+                return 400, {
+                    'status': 400,
+                    'message': "A validation error occurred. Field 'metadata.publisher'. "
+                    + 'Missing publisher field required for DOI registration.',
+                }
             record.update(is_published=True, is_draft=False)
+            if not record['pids']:  # As Zenodo does: a DOI is given if none was reserved
+                record['pids'] = {'doi': {'identifier': f'10.5072/{id}', 'provider': 'datacite'}}
             return 202, self._record(id)
         if rest[-1] == 'files':
             for item in body or []:

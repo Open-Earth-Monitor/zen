@@ -1,237 +1,198 @@
-# zen - A Python Library for Interacting with Zenodo
+# zen
 
 <img src="docs/_images/zen-logo.png" alt="zen icon" align="right" height="80" />
 
-## Overview 
+[![Release](https://img.shields.io/github/v/release/rolfsimoes/zen)](https://github.com/rolfsimoes/zen/releases)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue)](pyproject.toml)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-**zen** is a Python library that provides a simple and intuitive way to interact with 
-[Zenodo](https://zenodo.org), a popular research data repository. With **zen**, you can automate 
-and streamline various tasks related to creating, managing, and exploring Zenodo depositions, 
-all within your Python environment.
+Publish and fetch research data on [Zenodo](https://zenodo.org) from Python.
 
-## Features
+Zenodo keeps your dataset and gives it a DOI. zen does from a script what you would do on the
+website: create the record, describe it, upload the files, publish, and make new versions. Large
+files are checked after the upload and sent again when the connection fails. A dataset of thousands
+of files, in many records, is kept in step with a few lines.
 
-- **Deposition Management**: Easily create, retrieve, update, and delete Zenodo depositions from 
-your Python code.
-
-- **Local File Management**: Handle local files and datasets, with built-in support for templating.
-
-- **File Handling**: Upload, download, and manage files associated with your Zenodo depositions.
-
-- **Deposition Listings**: Retrieve a list of depositions from your Zenodo account with various 
-filtering options.
-
-- **Integrity Checking**: Automatically calculate checksums for files within your depositions for 
-integrity checking.
-
-- **Interactivity with Zenodo API**: Communicate with the Zenodo API seamlessly to access and 
-manipulate your deposition data.
-
-## Installation
-
-You can install **zen** using pip:
+## Install
 
 ```bash
-pip install 'git+https://github.com/rolfsimoes/zen@v0.6.0'
+pip install 'git+https://github.com/rolfsimoes/zen@v0.7.0'
 ```
 
-## Getting Started
+## Read a record
 
-Zenodo runs on [InvenioRDM](https://inveniordm.docs.cern.ch/). **zen** uses its API to work with 
-drafts and records:
+No account is needed to read what is public:
 
 ```python
 from zen import Zenodo
 
-# Initialize Zenodo with your API token
-zen = Zenodo(url=Zenodo.sandbox_url, token="your_api_token")
+record = Zenodo().get_record('4996812')
+print(record.title)
+print(record.doi)
+```
 
-# Create a draft, or load it again if 'draft.json' exists
+```text
+Data from: Understanding patterns of land-cover change in the Brazilian Cerrado from 2000 to 2015
+10.5061/dryad.53h16
+```
+
+Download its files:
+
+```python
+for file in record.files:
+    print(file.download())
+```
+
+```text
+Espírito-Santo et al (2016) - DRYAD.xlsx
+```
+
+## Search
+
+```python
+page = Zenodo().search_records('cerrado land cover', size=3)
+for hit in page['hits']['hits']:
+    print(hit['id'], hit['metadata']['title'])
+```
+
+```text
+4996812 Data from: Understanding patterns of land-cover change in the Brazilian Cerrado from 2000 to 2015
+10035746 Data from: Geographic Object-Based Image Analysis Framework for Mapping Vegetation ...
+18778918 Field Observations of Agricultural Water Infrastructure and Crop Types ...
+```
+
+## Publish a dataset
+
+Try it first on the [sandbox](https://sandbox.zenodo.org), a Zenodo for tests. Create a token there
+in *Applications > Personal access tokens*, with the scopes `deposit:write` and `deposit:actions`, and
+keep it in the variable `ZENODO_TOKEN`.
+
+```python
+import os
+from zen import Metadata, Person, Zenodo
+
+zen = Zenodo(url=Zenodo.sandbox_url, token=os.environ['ZENODO_TOKEN'])
+
 draft = zen.load_or_create_draft('draft.json')
-
-# Change its metadata, in the format of InvenioRDM
-draft.metadata['title'] = 'My title'
-draft.metadata['rights'] = [{'id': 'cc-by-4.0'}]
+draft.metadata = Metadata(
+    resource_type='dataset',
+    title='Land cover of my region',
+    publication_date='2026-12-17',
+    creators=[Person('Silva, Ana', orcid='0000-0002-1825-0097')],
+    rights=['cc-by-4.0'],
+)
 draft.update()
+draft.upload_file('land_cover.tif')
 
-# Upload a file. Its checksum is verified, and a failed upload is tried again
-draft.upload_file('examples/file1.csv')
+print(draft.links['self_html'])
+```
 
-# After a review on the website, publish it. A published record cannot be deleted
+The draft is private until you publish it. Review it on the website, then:
+
+```python
 draft.publish()
 ```
 
-See [examples/draft.py](examples/draft.py) for a complete script that stops before publishing.
+Run the script again and it goes on with the same draft, saved in `draft.json`. A file already there
+is not sent again. When it works, change `Zenodo.sandbox_url` to `Zenodo.url`.
 
-The same is available as functions, for short scripts that work with one draft. They always need the
-address of the service:
+Each field of `Metadata` is documented: `help(Metadata.creators)` says what it takes. The values of
+a field such as `resource_type` or `rights` come from the vocabularies of Zenodo:
 
 ```python
-from zen import Zenodo, load_or_create_draft
+from zen import vocabulary
 
-draft = load_or_create_draft('draft.json', token="your_api_token", base_url=Zenodo.sandbox_url)
+for license in vocabulary('licenses', q='creative commons attribution 4.0')[:2]:
+    print(license['id'])
 ```
 
-Other services that run InvenioRDM work in the same way:
+```text
+cc-by-4.0
+cc-by-nc-4.0
+```
+
+## A new version
+
+```python
+record = zen.get_record('123456')
+draft = record.new_version()
+draft.import_files()               # the files of the version before
+draft.metadata.version = 'v2'
+draft.update()
+draft.upload_file('land_cover.tif')
+draft.publish()
+```
+
+Both versions share one DOI that points to the latest.
+
+## A large dataset
+
+When the files are many, name them by a template. Each part of the name becomes a value, for the
+metadata and to choose files:
+
+```python
+from zen import DatasetRecord, FileSet, Metadata, Person
+
+files = FileSet.from_template('lc_{year}.tif', root='maps/')
+files.expand(year=list(range(2000, 2021)))
+lc = DatasetRecord('lc.json', files, Metadata(
+    resource_type='dataset',
+    title='Land cover of my region, {year_min} to {year_max}',
+    publication_date='2026-12-17',
+    creators=[Person('Silva, Ana')],
+))
+print(lc.plan(zen))     # what would change, without changing anything
+lc.sync(zen)            # create the draft, send the metadata and the files
+lc.publish(zen)         # after your review on the website
+```
+
+`lc.json` keeps the record and the checksums. Change a file and run it again: `sync` sends only what
+changed. It never publishes, and on a published record it asks for `lc.new_version(zen)` first.
+
+A record holds up to 50 GB on Zenodo. A larger dataset goes in parts, one record each, linked in
+order:
+
+```python
+from zen import DatasetCollection
+
+lc = DatasetCollection('lc/', metadata=Metadata(
+    resource_type='dataset',
+    title='Land cover of my region: {part}, {year_min} to {year_max}',
+    publication_date='2026-12-17',
+    creators=[Person('Silva, Ana')],
+))
+for first in range(2000, 2021, 5):
+    lc.add('Yearly maps', files.filter(year=range(first, first + 5)))
+print(lc.plan(zen))
+lc.sync(zen)
+lc.publish(zen)
+```
+
+Each record "continues" the one before. `sync` checks first that each part fits and that no file is
+in two parts.
+
+## Other services
+
+Any service that runs [InvenioRDM](https://inveniordm.docs.cern.ch/), as Zenodo does, works the same
+way:
 
 ```python
 from zen import InvenioRDM
 
-rdm = InvenioRDM('https://rdm.example.org', token="your_api_token")
+rdm = InvenioRDM('https://rdm.example.org', token=os.environ['RDM_TOKEN'])
 draft = rdm.create_draft()
 ```
 
-### Depositions
+## More
 
-Depositions use the old API of Zenodo. Here's a quick example of how to create a new Zenodo 
-deposition:
+- [examples/draft.py](examples/draft.py): a complete script that stops before publishing.
+- [docs/migrate.md](docs/migrate.md): from the old API to this one, case by case.
+- [docs/old-api.md](docs/old-api.md): the old deposition API, which still works.
+- [docs/design-0.7.md](docs/design-0.7.md): how zen is built, in three layers.
+- [CONTRIBUTING.md](CONTRIBUTING.md): report a problem or propose a change.
 
-```python
-from zen import Zenodo
+## License and funding
 
-# Initialize Zenodo with your API token
-zen = Zenodo(url=Zenodo.sandbox_url, token="your_api_token")
-
-# Create a deposition
-dep = zen.depositions.create()
-
-# Uploading a file
-dep.files.create('examples/file1.csv')
-
-# Print the deposition ID
-print(f"Deposition ID: {dep.id}")
-
-```
-
-### Managing local files
-To associate a set of files to a Zenodo deposition, you can set up a local dataset. With a local
-dataset, users can easily track local changes and manage big datasets uploading. If the local
-files are stored in a remote machine, **zen** will download them temporarily just before the
-uploading.
-
-```python
-from zen import LocalFiles, Zenodo
-
-# Create a dataset
-ds = LocalFiles(['examples/file1.csv', 'examples/file2.csv'], dataset_path='examples/dataset.json')
-
-# Initialize Zenodo with your API token
-zen = Zenodo(url=Zenodo.sandbox_url, token="your_api_token")
-
-# Create a deposition if there is no one already defined
-ds.set_deposition(api=zen, create_if_not_exists=True)
-
-# Save and Load a saved dataset
-ds.save()
-ds = LocalFiles.from_file('examples/dataset.json')
-
-# Retrieve the deposition
-ds.set_deposition(api=zen)
-
-# Upload files to Zenodo
-ds.upload()
-
-# Add more files to local dataset
-ds.add(['examples/file3.csv'])
-ds.save()
-
-# Just upload modified or new files to Zenodo
-ds.upload()
-
-```
-
-### Managing metadata
-Metadata management is easy with **zen**. The package provides helper classes to fill metadata
-information and document all Zenodo metadata tags. **zen** also supports basic templating 
-that enables users to automate and personalize dataset descriptions using templated metadata.
-
-```python
-
-# Create a metadata for a dataset
-dep.metadata.title = 'My title'
-dep.metadata.description = 'My description of files from {index_min} to {index_max}.'
-
-# Add a creator
-dep.metadata.creators.clear()
-dep.metadata.creators.add('My Name')
-
-# Update metadata on Zenodo
-# Create replacement value for the metadata placeholders
-replacements = {'index_min': 1, 'index_max': 3}
-dep.update(replacements=replacements)
-
-
-```
-
-The `replacements` dictionary used to render the metadata could get that information from 
-the local dataset itself. One way to do this is to extract that information from the 
-filenames. Users can do this in two different ways, (1) by providing a filename template 
-that will be used to parse filenames and information will be stored in file properties;
-or (2) by generating the filenames using that template filename.
-
-1) Providing a filename template
-
-In this example, file properties will be extracted from filenames using the placeholder as
-a pattern.
-
-```python
-
-# Create a template with 'index' placeholder
-filename_template = 'file{index}.csv'
-ds = LocalFiles(['examples/file1.csv', 'examples/file2.csv', 'examples/file3.csv'], 
-                 template=filename_template, dataset_path='examples/dataset.json')
-
-print(ds.summary())
-#... {'index_min': '1', 'index_max': '3'}
-
-# Get the previous metadata template and render a metadata
-replacements = ds.summary()
-dep.update(replacements=replacements)
-
-```
-
-2) Generating local files' filenames
-
-In this example, file properties will be generated along with filenames by calling `expand()` 
-method. Multiple calls on this method will generate filenames by combining all occurrences in 
-a cartesian product.
-
-```python
-
-# Create a template with 'index' placeholder
-filename_template = 'file{index}.csv'
-ds = LocalFiles.from_template(filename_template)
-
-# Expand the index placeholder
-ds.expand(index=[1,2,3])
-ds.modify_url(prefix='examples/')
-
-print([f.url for f in ds])
-#... ['examples/file1.csv', 'examples/file2.csv', 'examples/file3.csv']
-
-# Get the previous metadata template and render a metadata
-replacements = ds.summary()
-dep.update(replacements=replacements)
-
-```
-
-## Documentation
-For detailed usage and additional examples, please refer to the zen 
-[documentation](https://open-earth-monitor.github.io/zen).
-
-## Contributing
-We welcome contributions! If you would like to contribute to the zen library, please see our [Contributing Guide](CONTRIBUTING.md) for more information.
-
-## License
-© OpenGeoHub Foundation, 2023-2024. Licensed under the [MIT License](LICENSE).
-
-## Acknowledgements & Funding
-This work is supported by [OpenGeoHub Foundation](https://opengeohub.org/) and has received 
-funding from the European Commission (EC) through the projects:
-
-- [Open-Earth-Monitor Cyberinfrastructure](https://earthmonitor.org/): Environmental information 
-  to support EU’s Green Deal (1 Jun. 2022 – 31 May 2026 - 
-  [101059548](https://cordis.europa.eu/project/id/101059548))
-- [AI4SoilHealth](https://ai4soilhealth.eu/): Accelerating collection and use of soil health 
-  information using AI technology to support the Soil Deal for Europe and EU Soil Observatory 
-  (1 Jan. 2023 – 31 Dec. 2026 - [101086179](https://cordis.europa.eu/project/id/101086179))
+MIT, © OpenGeoHub Foundation, 2023-2026. Funded by the European Commission through
+[Open-Earth-Monitor](https://earthmonitor.org/) ([101059548](https://cordis.europa.eu/project/id/101059548))
+and [AI4SoilHealth](https://ai4soilhealth.eu/) ([101086179](https://cordis.europa.eu/project/id/101086179)).

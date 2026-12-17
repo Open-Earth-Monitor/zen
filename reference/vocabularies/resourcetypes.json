@@ -1,0 +1,775 @@
+[
+  {
+    "id": "dataset",
+    "title": {
+      "de": "Datensatz",
+      "en": "Dataset"
+    },
+    "props": {
+      "csl": "dataset",
+      "type": "dataset",
+      "eurepo": "info:eu-repo/semantics/other",
+      "subtype": "",
+      "schema.org": "https://schema.org/Dataset",
+      "datacite_type": "",
+      "openaire_type": "dataset",
+      "datacite_general": "Dataset",
+      "openaire_resourceType": "0021"
+    }
+  },
+  {
+    "id": "event",
+    "title": {
+      "de": "Veranstaltung",
+      "en": "Event"
+    },
+    "props": {
+      "csl": "event",
+      "type": "event",
+      "eurepo": "info:eu-repo/semantics/other",
+      "subtype": "",
+      "schema.org": "https://schema.org/event",
+      "datacite_type": "",
+      "openaire_type": "publication",
+      "datacite_general": "Event",
+      "openaire_resourceType": "0023"
+    }
+  },
+  {
+    "id": "image",
+    "title": {
+      "de": "Bild",
+      "en": "Image"
+    },
+    "props": {
+      "csl": "figure",
+      "type": "image",
+      "eurepo": "info:eu-repo/semantics/other",
+      "subtype": "",
+      "schema.org": "https://schema.org/ImageObject",
+      "datacite_type": "",
+      "openaire_type": "dataset",
+      "datacite_general": "Image",
+      "openaire_resourceType": "0025"
+    }
+  },
+  {
+    "id": "image-diagram",
+    "title": {
+      "de": "Diagramm",
+      "en": "Diagram"
+    },
+    "props": {
+      "csl": "figure",
+      "type": "image",
+      "eurepo": "info:eu-repo/semantics/other",
+      "subtype": "image-diagram",
+      "schema.org": "https://schema.org/ImageObject",
+      "datacite_type": "Diagram",
+      "openaire_type": "dataset",
+      "datacite_general": "Image",
+      "openaire_resourceType": "0025"
+    }
+  },
+  {
+    "id": "image-drawing",
+    "title": {
+      "de": "Zeichnung",
+      "en": "Drawing"
+    },
+    "props": {
+      "csl": "graphic",
+      "type": "image",
+      "eurepo": "info:eu-repo/semantics/other",
+      "subtype": "image-drawing",
+      "schema.org": "https://schema.org/ImageObject",
+      "datacite_type": "Drawing",
+      "openaire_type": "dataset",
+      "datacite_general": "Image",
+      "openaire_resourceType": "0025"
+    }
+  },
+  {
+    "id": "image-figure",
+    "title": {
+      "de": "Abbildung",
+      "en": "Figure"
+    },
+    "props": {
+      "csl": "figure",
+      "type": "image",
+      "eurepo": "info:eu-repo/semantics/other",
+      "subtype": "image-figure",
+      "schema.org": "https://schema.org/ImageObject",
+      "datacite_type": "Figure",
+      "openaire_type": "dataset",
+      "datacite_general": "Image",
+      "openaire_resourceType": "0025"
+    }
+  },
+  {
+    "id": "image-other",
+    "title": {
+      "de": "Sonstiges",
+      "en": "Other"
+    },
+    "props": {
+      "csl": "graphic",
+      "type": "image",
+      "eurepo": "info:eu-repo/semantics/other",
+      "subtype": "image-other",
+      "schema.org": "https://schema.org/ImageObject",
+      "datacite_type": "Other",
+      "openaire_type": "dataset",
+      "datacite_general": "Image",
+      "openaire_resourceType": "0025"
+    }
+  },
+  {
+    "id": "image-photo",
+    "title": {
+      "de": "Foto",
+      "en": "Photo"
+    },
+    "props": {
+      "csl": "graphic",
+      "type": "image",
+      "eurepo": "info:eu-repo/semantics/other",
+      "subtype": "image-photo",
+      "schema.org": "https://schema.org/Photograph",
+      "datacite_type": "Photo",
+      "openaire_type": "dataset",
+      "datacite_general": "Image",
+      "openaire_resourceType": "0025"
+    }
+  },
+  {
+    "id": "image-plot",
+    "title": {
+      "de": "Plot",
+      "en": "Plot"
+    },
+    "props": {
+      "csl": "figure",
+      "type": "image",
+      "eurepo": "info:eu-repo/semantics/other",
+      "subtype": "image-plot",
+      "schema.org": "https://schema.org/ImageObject",
+      "datacite_type": "Plot",
+      "openaire_type": "dataset",
+      "datacite_general": "Image",
+      "openaire_resourceType": "0025"
+    }
+  },
+  {
+    "id": "lesson",
+    "title": {
+      "de": "Unterrichtseinheit",
+      "en": "Lesson"
+    },
+    "props": {
+      "csl": "speech",
+      "type": "lesson",
+      "eurepo": "info:eu-repo/semantics/lecture",
+      "subtype": "",
+      "schema.org": "https://schema.org/CreativeWork",
+      "datacite_type": "Interactive resource",
+      "openaire_type": "other",
+      "datacite_general": "InteractiveResource",
+      "openaire_resourceType": "0010"
+    }
+  },
+  {
+    "id": "model",
+    "title": {
+      "de": "Modell",
+      "en": "Model"
+    },
+    "props": {
+      "csl": "figure",
+      "type": "model",
+      "eurepo": "info:eu-repo/semantics/other",
+      "subtype": "",
+      "schema.org": "https://schema.org/CreativeWork",
+      "datacite_type": "",
+      "openaire_type": "dataset",
+      "datacite_general": "Model",
+      "openaire_resourceType": "0027"
+    }
+  },
+  {
+    "id": "other",
+    "title": {
+      "de": "Sonstige",
+      "en": "Other"
+    },
+    "props": {
+      "csl": "article",
+      "type": "other",
+      "eurepo": "info:eu-repo/semantics/other",
+      "subtype": "",
+      "schema.org": "https://schema.org/CreativeWork",
+      "datacite_type": "",
+      "openaire_type": "other",
+      "datacite_general": "Other",
+      "openaire_resourceType": "0020"
+    }
+  },
+  {
+    "id": "physicalobject",
+    "title": {
+      "de": "Physikalisches Objekt",
+      "en": "Physical object"
+    },
+    "props": {
+      "csl": "graphic",
+      "type": "physicalobject",
+      "eurepo": "info:eu-repo/semantics/other",
+      "subtype": "",
+      "schema.org": "https://schema.org/CreativeWork",
+      "datacite_type": "",
+      "openaire_type": "other",
+      "datacite_general": "PhysicalObject",
+      "openaire_resourceType": "0010"
+    }
+  },
+  {
+    "id": "poster",
+    "title": {
+      "de": "Poster",
+      "en": "Poster"
+    },
+    "props": {
+      "csl": "graphic",
+      "type": "poster",
+      "eurepo": "info:eu-repo/semantics/conferencePoster",
+      "subtype": "",
+      "schema.org": "https://schema.org/CreativeWork",
+      "datacite_type": "Poster",
+      "openaire_type": "publication",
+      "datacite_general": "Text",
+      "openaire_resourceType": "0004"
+    }
+  },
+  {
+    "id": "presentation",
+    "title": {
+      "de": "Präsentation",
+      "en": "Presentation"
+    },
+    "props": {
+      "csl": "speech",
+      "type": "presentation",
+      "eurepo": "info:eu-repo/semantics/lecture",
+      "subtype": "",
+      "schema.org": "https://schema.org/PresentationDigitalDocument",
+      "datacite_type": "Presentation",
+      "openaire_type": "publication",
+      "datacite_general": "Text",
+      "openaire_resourceType": "0004"
+    }
+  },
+  {
+    "id": "publication",
+    "title": {
+      "de": "Publikation",
+      "en": "Publication"
+    },
+    "props": {
+      "csl": "report",
+      "type": "publication",
+      "eurepo": "info:eu-repo/semantics/other",
+      "subtype": "",
+      "schema.org": "https://schema.org/CreativeWork",
+      "datacite_type": "",
+      "openaire_type": "publication",
+      "datacite_general": "Text",
+      "openaire_resourceType": "0017"
+    }
+  },
+  {
+    "id": "publication-annotationcollection",
+    "title": {
+      "de": "Anmerkungssammlung",
+      "en": "Annotation collection"
+    },
+    "props": {
+      "csl": "report",
+      "type": "publication",
+      "eurepo": "info:eu-repo/semantics/technicalDocumentation",
+      "subtype": "publication-annotationcollection",
+      "schema.org": "https://schema.org/Collection",
+      "datacite_type": "",
+      "openaire_type": "publication",
+      "datacite_general": "Collection",
+      "openaire_resourceType": "0009"
+    }
+  },
+  {
+    "id": "publication-article",
+    "title": {
+      "de": "Zeitschriftenartikel",
+      "en": "Journal article"
+    },
+    "props": {
+      "csl": "article-journal",
+      "type": "publication",
+      "eurepo": "info:eu-repo/semantics/article",
+      "subtype": "publication-article",
+      "schema.org": "https://schema.org/ScholarlyArticle",
+      "datacite_type": "",
+      "openaire_type": "publication",
+      "datacite_general": "JournalArticle",
+      "openaire_resourceType": "0001"
+    }
+  },
+  {
+    "id": "publication-book",
+    "title": {
+      "de": "Buch",
+      "en": "Book"
+    },
+    "props": {
+      "csl": "book",
+      "type": "publication",
+      "eurepo": "info:eu-repo/semantics/book",
+      "subtype": "publication-book",
+      "schema.org": "https://schema.org/Book",
+      "datacite_type": "",
+      "openaire_type": "publication",
+      "datacite_general": "Book",
+      "openaire_resourceType": "0002"
+    }
+  },
+  {
+    "id": "publication-conferencepaper",
+    "title": {
+      "de": "Konferenzbeitrag",
+      "en": "Conference paper"
+    },
+    "props": {
+      "csl": "paper-conference",
+      "type": "publication",
+      "eurepo": "info:eu-repo/semantics/conferencePaper",
+      "subtype": "publication-conferencepaper",
+      "schema.org": "https://schema.org/ScholarlyArticle",
+      "datacite_type": "",
+      "openaire_type": "publication",
+      "datacite_general": "ConferencePaper",
+      "openaire_resourceType": "0004"
+    }
+  },
+  {
+    "id": "publication-conferenceproceeding",
+    "title": {
+      "de": "Tagungsband",
+      "en": "Conference proceeding"
+    },
+    "props": {
+      "csl": "paper-conference",
+      "type": "publication",
+      "eurepo": "info:eu-repo/semantics/conferenceProceedings",
+      "subtype": "publication-conferenceproceeding",
+      "schema.org": "https://schema.org/ScholarlyArticle",
+      "datacite_type": "",
+      "openaire_type": "publication",
+      "datacite_general": "ConferenceProceeding",
+      "openaire_resourceType": "0004"
+    }
+  },
+  {
+    "id": "publication-datamanagementplan",
+    "title": {
+      "de": "Outputmanagementplan",
+      "en": "Output management plan"
+    },
+    "props": {
+      "csl": "report",
+      "type": "publication",
+      "eurepo": "info:eu-repo/semantics/technicalDocumentation",
+      "subtype": "publication-datamanagementplan",
+      "schema.org": "https://schema.org/CreativeWork",
+      "datacite_type": "",
+      "openaire_type": "publication",
+      "datacite_general": "OutputManagementPlan",
+      "openaire_resourceType": "0045"
+    }
+  },
+  {
+    "id": "publication-datapaper",
+    "title": {
+      "de": "Datenpapier",
+      "en": "Data paper"
+    },
+    "props": {
+      "csl": "article",
+      "type": "publication",
+      "eurepo": "info:eu-repo/semantics/workingPaper",
+      "subtype": "publication-datapaper",
+      "schema.org": "https://schema.org/ScholarlyArticle",
+      "datacite_type": "Data paper",
+      "openaire_type": "publication",
+      "datacite_general": "Text",
+      "openaire_resourceType": "0031"
+    }
+  },
+  {
+    "id": "publication-deliverable",
+    "title": {
+      "de": "Projektergebnis",
+      "en": "Project deliverable"
+    },
+    "props": {
+      "csl": "report",
+      "type": "publication",
+      "eurepo": "info:eu-repo/semantics/report",
+      "subtype": "publication-deliverable",
+      "schema.org": "https://schema.org/CreativeWork",
+      "datacite_type": "Project deliverable",
+      "openaire_type": "publication",
+      "datacite_general": "Text",
+      "openaire_resourceType": "0034"
+    }
+  },
+  {
+    "id": "publication-dissertation",
+    "title": {
+      "en": "Thesis"
+    },
+    "props": {
+      "csl": "article",
+      "type": "publication",
+      "eurepo": "info:eu-repo/semantics/other",
+      "subtype": "publication-dissertation",
+      "schema.org": "https://schema.org/thesis",
+      "datacite_type": "",
+      "openaire_type": "publication",
+      "datacite_general": "Dissertation",
+      "openaire_resourceType": "0044"
+    }
+  },
+  {
+    "id": "publication-journal",
+    "title": {
+      "de": "Zeitschrift",
+      "en": "Journal"
+    },
+    "props": {
+      "csl": "journal",
+      "type": "publication",
+      "eurepo": "info:eu-repo/semantics/article",
+      "subtype": "publication-journal",
+      "schema.org": "https://schema.org/ScholarlyArticle",
+      "datacite_type": "",
+      "openaire_type": "publication",
+      "datacite_general": "Journal",
+      "openaire_resourceType": "0043"
+    }
+  },
+  {
+    "id": "publication-milestone",
+    "title": {
+      "de": "Projektmeilenstein",
+      "en": "Project milestone"
+    },
+    "props": {
+      "csl": "report",
+      "type": "publication",
+      "eurepo": "info:eu-repo/semantics/report",
+      "subtype": "publication-milestone",
+      "schema.org": "https://schema.org/CreativeWork",
+      "datacite_type": "Project milestone",
+      "openaire_type": "publication",
+      "datacite_general": "Text",
+      "openaire_resourceType": "0035"
+    }
+  },
+  {
+    "id": "publication-other",
+    "title": {
+      "de": "Sonstige",
+      "en": "Other"
+    },
+    "props": {
+      "csl": "article",
+      "type": "publication",
+      "eurepo": "info:eu-repo/semantics/other",
+      "subtype": "publication-other",
+      "schema.org": "https://schema.org/CreativeWork",
+      "datacite_type": "Other",
+      "openaire_type": "publication",
+      "datacite_general": "Text",
+      "openaire_resourceType": "0020"
+    }
+  },
+  {
+    "id": "publication-patent",
+    "title": {
+      "de": "Patent",
+      "en": "Patent"
+    },
+    "props": {
+      "csl": "patent",
+      "type": "publication",
+      "eurepo": "info:eu-repo/semantics/patent",
+      "subtype": "publication-patent",
+      "schema.org": "https://schema.org/CreativeWork",
+      "datacite_type": "Patent",
+      "openaire_type": "publication",
+      "datacite_general": "Text",
+      "openaire_resourceType": "0019"
+    }
+  },
+  {
+    "id": "publication-peerreview",
+    "title": {
+      "de": "Peer Review",
+      "en": "Peer review"
+    },
+    "props": {
+      "csl": "article",
+      "type": "publication",
+      "eurepo": "info:eu-repo/semantics/review",
+      "subtype": "publication-peerreview",
+      "schema.org": "https://schema.org/ScholarlyArticle",
+      "datacite_type": "",
+      "openaire_type": "publication",
+      "datacite_general": "PeerReview",
+      "openaire_resourceType": "0015"
+    }
+  },
+  {
+    "id": "publication-preprint",
+    "title": {
+      "de": "Preprint",
+      "en": "Preprint"
+    },
+    "props": {
+      "csl": "article",
+      "type": "publication",
+      "eurepo": "info:eu-repo/semantics/preprint",
+      "subtype": "publication-preprint",
+      "schema.org": "https://schema.org/ScholarlyArticle",
+      "datacite_type": "",
+      "openaire_type": "publication",
+      "datacite_general": "Preprint",
+      "openaire_resourceType": "0016"
+    }
+  },
+  {
+    "id": "publication-proposal",
+    "title": {
+      "de": "Antrag",
+      "en": "Proposal"
+    },
+    "props": {
+      "csl": "article",
+      "type": "publication",
+      "eurepo": "info:eu-repo/semantics/researchProposal",
+      "subtype": "publication-proposal",
+      "schema.org": "https://schema.org/CreativeWork",
+      "datacite_type": "Proposal",
+      "openaire_type": "publication",
+      "datacite_general": "Text",
+      "openaire_resourceType": "0036"
+    }
+  },
+  {
+    "id": "publication-report",
+    "title": {
+      "de": "Bericht",
+      "en": "Report"
+    },
+    "props": {
+      "csl": "article",
+      "type": "publication",
+      "eurepo": "info:eu-repo/semantics/report",
+      "subtype": "publication-report",
+      "schema.org": "https://schema.org/ScholarlyArticle",
+      "datacite_type": "",
+      "openaire_type": "publication",
+      "datacite_general": "Report",
+      "openaire_resourceType": "0017"
+    }
+  },
+  {
+    "id": "publication-section",
+    "title": {
+      "de": "Buchkapitel",
+      "en": "Book chapter"
+    },
+    "props": {
+      "csl": "chapter",
+      "type": "publication",
+      "eurepo": "info:eu-repo/semantics/bookPart",
+      "subtype": "publication-section",
+      "schema.org": "https://schema.org/ScholarlyArticle",
+      "datacite_type": "",
+      "openaire_type": "publication",
+      "datacite_general": "BookChapter",
+      "openaire_resourceType": "0013"
+    }
+  },
+  {
+    "id": "publication-softwaredocumentation",
+    "title": {
+      "de": "Softwaredokumentation",
+      "en": "Software documentation"
+    },
+    "props": {
+      "csl": "article",
+      "type": "publication",
+      "eurepo": "info:eu-repo/semantics/technicalDocumentation",
+      "subtype": "publication-softwaredocumentation",
+      "schema.org": "https://schema.org/CreativeWork",
+      "datacite_type": "Software documentation",
+      "openaire_type": "publication",
+      "datacite_general": "Text",
+      "openaire_resourceType": "0009"
+    }
+  },
+  {
+    "id": "publication-standard",
+    "title": {
+      "de": "Standard",
+      "en": "Standard"
+    },
+    "props": {
+      "csl": "article",
+      "type": "publication",
+      "eurepo": "info:eu-repo/semantics/other",
+      "subtype": "publication-standard",
+      "schema.org": "https://schema.org/other",
+      "datacite_type": "",
+      "openaire_type": "publication",
+      "datacite_general": "Standard",
+      "openaire_resourceType": "0038"
+    }
+  },
+  {
+    "id": "publication-taxonomictreatment",
+    "title": {
+      "de": "Taxonomische Behandlung",
+      "en": "Taxonomic treatment"
+    },
+    "props": {
+      "csl": "article",
+      "type": "publication",
+      "eurepo": "info:eu-repo/semantics/other",
+      "subtype": "publication-taxonomictreatment",
+      "schema.org": "https://schema.org/ScholarlyArticle",
+      "datacite_type": "Taxonomic treatment",
+      "openaire_type": "publication",
+      "datacite_general": "Text",
+      "openaire_resourceType": "0020"
+    }
+  },
+  {
+    "id": "publication-technicalnote",
+    "title": {
+      "de": "Technical Note",
+      "en": "Technical note"
+    },
+    "props": {
+      "csl": "article",
+      "type": "publication",
+      "eurepo": "info:eu-repo/semantics/technicalDocumentation",
+      "subtype": "publication-technicalnote",
+      "schema.org": "https://schema.org/ScholarlyArticle",
+      "datacite_type": "Technical note",
+      "openaire_type": "publication",
+      "datacite_general": "Text",
+      "openaire_resourceType": "0009"
+    }
+  },
+  {
+    "id": "publication-workingpaper",
+    "title": {
+      "de": "Arbeitspapier",
+      "en": "Working paper"
+    },
+    "props": {
+      "csl": "article",
+      "type": "publication",
+      "eurepo": "info:eu-repo/semantics/workingPaper",
+      "subtype": "publication-workingpaper",
+      "schema.org": "https://schema.org/ScholarlyArticle",
+      "datacite_type": "Working paper",
+      "openaire_type": "publication",
+      "datacite_general": "Text",
+      "openaire_resourceType": "0014"
+    }
+  },
+  {
+    "id": "software",
+    "title": {
+      "de": "Software",
+      "en": "Software"
+    },
+    "props": {
+      "csl": "software",
+      "type": "software",
+      "eurepo": "info:eu-repo/semantics/other",
+      "subtype": "",
+      "schema.org": "https://schema.org/SoftwareSourceCode",
+      "datacite_type": "",
+      "openaire_type": "software",
+      "datacite_general": "Software",
+      "openaire_resourceType": "0029"
+    }
+  },
+  {
+    "id": "software-computationalnotebook",
+    "title": {
+      "de": "Computational Notebook",
+      "en": "Computational notebook"
+    },
+    "props": {
+      "csl": "software",
+      "type": "software",
+      "eurepo": "info:eu-repo/semantics/other",
+      "subtype": "software-computationalnotebook",
+      "schema.org": "https://schema.org/SoftwareSourceCode",
+      "datacite_type": "",
+      "openaire_type": "software",
+      "datacite_general": "ComputationalNotebook",
+      "openaire_resourceType": "0040"
+    }
+  },
+  {
+    "id": "video",
+    "title": {
+      "de": "Video/Audio",
+      "en": "Video/Audio"
+    },
+    "props": {
+      "csl": "motion_picture",
+      "type": "video",
+      "eurepo": "info:eu-repo/semantics/other",
+      "subtype": "",
+      "schema.org": "https://schema.org/MediaObject",
+      "datacite_type": "",
+      "openaire_type": "dataset",
+      "datacite_general": "Audiovisual",
+      "openaire_resourceType": "0033"
+    }
+  },
+  {
+    "id": "workflow",
+    "title": {
+      "de": "Workflow",
+      "en": "Workflow"
+    },
+    "props": {
+      "csl": "software",
+      "type": "workflow",
+      "eurepo": "info:eu-repo/semantics/other",
+      "subtype": "",
+      "schema.org": "https://schema.org/CreativeWork",
+      "datacite_type": "",
+      "openaire_type": "other",
+      "datacite_general": "Workflow",
+      "openaire_resourceType": "0020"
+    }
+  }
+]

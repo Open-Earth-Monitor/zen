@@ -36,6 +36,8 @@ import hashlib
 import json
 import os
 import re
+import sys
+import warnings
 from collections.abc import Iterable, Iterator
 from datetime import datetime
 from typing import Any
@@ -228,6 +230,31 @@ def checksum(filename: str, algorithm: str = 'md5') -> str:
 
 
 placeholder_name = r'([a-zA-Z_][a-zA-Z0-9_]*)'
+
+
+class Placeholder(dict):
+    """A value to be given later, by `render()`. It can stand for a value of any type.
+
+    In a text, write `{name}` instead. A `Placeholder('name')` is `{'$ref': 'zen:name'}`.
+
+    Args:
+        name (str): The name of the placeholder.
+
+    Examples:
+
+        >>> from zen import Metadata, Placeholder
+        >>> template = Metadata(title='Water vapor {period}', creators=Placeholder('authors'))
+        >>> template.placeholders
+        {'period', 'authors'}
+        >>> meta = template.render({'period': '2000-2022', 'authors': ['Silva, Ana']})
+
+    """
+
+    json_key = '$ref'
+    schema = 'zen:'
+
+    def __init__(self, name: str) -> None:
+        super().__init__({Placeholder.json_key: f'{Placeholder.schema}{name}'})
 
 
 def replace(obj: Any, replacements: dict[str, Any], schema: str | None = 'zen:') -> Any:
@@ -534,3 +561,30 @@ def is_iso8601_datetime(value: str) -> bool:
         return True
     except ValueError:
         return False
+
+
+MIGRATE = 'https://github.com/rolfsimoes/zen/blob/main/docs/migrate.md'
+_warned: set[str] = set()
+
+
+def deprecated(old: str, new: str) -> None:
+    """Warns, once in a session, that a part of the old API has a new way.
+
+    The warning points to the line of the caller that is out of zen, so it is shown.
+
+    Args:
+        old (str): The part of the old API, such as 'zen.depositions'.
+        new (str): The new way, such as 'zen.create_draft()'.
+
+    """
+    if old in _warned:
+        return
+    _warned.add(old)
+    level, frame = 1, sys._getframe(0)
+    while frame is not None and frame.f_globals.get('__name__', '').split('.')[0] == 'zen':
+        frame, level = frame.f_back, level + 1
+    warnings.warn(
+        f'{old} is of the old API: use {new}. See {MIGRATE}',
+        DeprecationWarning,
+        stacklevel=level,
+    )

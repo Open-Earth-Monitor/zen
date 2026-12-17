@@ -118,3 +118,15 @@ def search_records(
     return InvenioRDM(base_url, token, params, headers).search_records(
         q, sort, size, page, all_versions
     )
+
+
+def vocabulary(
+    name: str,
+    q: str | None = None,
+    base_url: str = Zenodo.url,
+    token: str | None = None,
+    params: dict[str, str] | None = None,
+    headers: dict[str, str] | None = None,
+) -> list[dict[str, Any]]:
+    """Gets the entries of a vocabulary of the service. See `InvenioRDM.vocabulary()`."""
+    return InvenioRDM(base_url, token, params, headers).vocabulary(name, q)

@@ -1,0 +1,72 @@
+[
+  {
+    "id": "abstract",
+    "title": {
+      "de": "Abstract",
+      "en": "Abstract"
+    },
+    "props": {
+      "datacite": "Abstract"
+    }
+  },
+  {
+    "id": "methods",
+    "title": {
+      "de": "Methoden",
+      "en": "Methods"
+    },
+    "props": {
+      "datacite": "Methods"
+    }
+  },
+  {
+    "id": "notes",
+    "title": {
+      "de": "Anmerkungen",
+      "en": "Notes"
+    },
+    "props": {
+      "datacite": "Other"
+    }
+  },
+  {
+    "id": "other",
+    "title": {
+      "de": "Sonstige",
+      "en": "Other"
+    },
+    "props": {
+      "datacite": "Other"
+    }
+  },
+  {
+    "id": "series-information",
+    "title": {
+      "de": "Informationen zur Reihe",
+      "en": "Series information"
+    },
+    "props": {
+      "datacite": "SeriesInformation"
+    }
+  },
+  {
+    "id": "table-of-contents",
+    "title": {
+      "de": "Inhaltsverzeichnis",
+      "en": "Table of contents"
+    },
+    "props": {
+      "datacite": "TableOfContents"
+    }
+  },
+  {
+    "id": "technical-info",
+    "title": {
+      "de": "Technische Informationen",
+      "en": "Technical info"
+    },
+    "props": {
+      "datacite": "TechnicalInfo"
+    }
+  }
+]

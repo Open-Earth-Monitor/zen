@@ -28,17 +28,24 @@ Examples:
 from __future__ import annotations
 
 import os
+import unicodedata
 import warnings
 from collections.abc import Iterator
+from copy import deepcopy
 from random import randint
 from time import sleep
 from typing import Any
 
 from typing_extensions import Self
 
+from .description import CustomFields, Metadata
 from .errors import UploadError, is_transient
 from .http import Client
 from .utils import FileReader, checksum, download_file, save_json, valid_schemas
+
+
+def _composed(name: str) -> str:
+    return unicodedata.normalize('NFC', name)
 
 
 class RecordFile:
@@ -172,13 +179,15 @@ class RecordFiles:
         return list(entries.values()) if isinstance(entries, dict) else entries
 
     def __getitem__(self, key: str) -> RecordFile:
+        # A name with accents can be kept in either Unicode form: compare the composed ones
+        wanted = _composed(key)
         for entry in self._entries:
-            if entry['key'] == key:
+            if _composed(entry['key']) == wanted:
                 return self._file_class(entry, self._api)
         raise KeyError(key)
 
     def __contains__(self, key: str) -> bool:
-        return key in self.keys()
+        return _composed(key) in {_composed(name) for name in self.keys()}
 
     def __len__(self) -> int:
         return len(self._entries)
@@ -339,9 +348,17 @@ class Record:
         return self._data.setdefault('access', {})
 
     @property
-    def metadata(self) -> dict[str, Any]:
-        """The metadata, in the format of InvenioRDM. `Draft.update()` sends the changes."""
-        return self._data.setdefault('metadata', {})
+    def metadata(self) -> Metadata:
+        """The metadata, in the format of InvenioRDM, with its fields documented. Its
+        `custom_fields` are the ones of the record. `Draft.update()` sends the changes."""
+        metadata = self._data.get('metadata')
+        if not isinstance(metadata, Metadata):
+            metadata = self._data['metadata'] = Metadata(metadata)
+        custom_fields = self._data.get('custom_fields')
+        if not isinstance(custom_fields, CustomFields):
+            custom_fields = self._data['custom_fields'] = CustomFields(custom_fields)
+        metadata.custom_fields = custom_fields
+        return metadata
 
     @property
     def files(self) -> RecordFiles:
@@ -390,7 +407,13 @@ class Draft(Record):
         >>> from zen import Zenodo
         >>> zen = Zenodo(url=Zenodo.sandbox_url, token='your_access_token')
         >>> draft = zen.create_draft()
-        >>> draft.metadata['title'] = 'My dataset'
+        >>> draft.metadata.title = 'My dataset'
+        >>> draft.metadata.creators.add('Silva, Ana')
+        >>> draft.update()
+
+        Or give it a `Metadata`:
+
+        >>> draft.metadata = Metadata(resource_type='dataset', title='My dataset')
         >>> draft.update()
 
         2. Upload a file:
@@ -404,6 +427,21 @@ class Draft(Record):
     """
 
     _files_class = DraftFiles
+
+    def _set_metadata(self, value: dict[str, Any]) -> None:
+        """Gives the draft a copy of a metadata. The custom fields of a `Metadata` go with it."""
+        if not isinstance(value, Metadata):
+            self._data['metadata'] = Metadata(deepcopy(value))
+            return
+        if value.placeholders:
+            raise ValueError(
+                f"The metadata has placeholders: {', '.join(sorted(value.placeholders))}. "
+                + 'Fill them with `render()` first.'
+            )
+        copy = deepcopy(value)
+        self._data['metadata'], self._data['custom_fields'] = copy, copy.custom_fields
+
+    metadata = Record.metadata.setter(_set_metadata)
 
     def update(self, quietly: bool = False) -> Self:
         """Sends the changes made to the draft.
@@ -476,6 +514,22 @@ class Draft(Record):
         self._set_data(self.api.http_post(self.links['publish']).json())
         if not quietly:
             print(f"Draft (id={self.id}) published.")
+        return self
+
+    def import_files(self, quietly: bool = False) -> Self:
+        """Brings the files of the version before into this draft of a new version.
+
+        A new version starts with no files. After the import, only the files that changed need to
+        be uploaded. The service refuses it for a draft that is not a new version.
+
+        Returns:
+            Draft: The current object, with the files.
+
+        """
+        self.api.http_post(self.links['self'] + '/actions/files-import')
+        self.refresh_files()
+        if not quietly:
+            print(f"Draft (id={self.id}): {len(self.files)} file(s) imported.")
         return self
 
     def delete(self, quietly: bool = False) -> None:

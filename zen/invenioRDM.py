@@ -22,10 +22,11 @@ Note:
 from __future__ import annotations
 
 import os
+from time import sleep
 from typing import Any
 from urllib.parse import urlsplit
 
-from .errors import InvenioRDMError
+from .errors import InvenioRDMError, is_transient
 from .http import Response, send
 from .record import Draft, DraftFiles, Record, RecordFiles
 from .utils import load_json, merge
@@ -103,6 +104,10 @@ class InvenioRDM:
     accept = 'application/vnd.inveniordm.v1+json, application/json;q=0.9'
     # Seconds to connect (and to send each chunk), and to wait for an answer
     timeout = (60, 900)
+    # Tries of a read (GET) after a server failure or a lost connection. Writes are not repeated
+    read_tries = 5
+    # The publisher a new draft starts with. A DOI is not registered without one
+    publisher: str | None = None
 
     def __init__(
         self,
@@ -157,10 +162,20 @@ class InvenioRDM:
             # The links come from the service or from a file; the token goes only to its service
             headers.pop('Authorization', None)
         kwargs.setdefault('timeout', self.timeout)
-        response = send(method, url, params=merge(self._params, params), headers=headers, **kwargs)
-        if response.status_code >= 400:
-            raise InvenioRDMError(response)
-        return response
+        tries = self.read_tries if method == 'GET' else 1
+        for attempt in range(1, tries + 1):
+            try:
+                response = send(
+                    method, url, params=merge(self._params, params), headers=headers, **kwargs
+                )
+                if response.status_code >= 400:
+                    raise InvenioRDMError(response)
+                return response
+            except Exception as error:
+                if attempt == tries or not is_transient(error):
+                    raise
+                sleep(2 ** (attempt - 1))
+        raise AssertionError('unreachable')
 
     def http_get(self, url: str, **kwargs) -> Response:
         """Sends a GET request. Raises `InvenioRDMError` for an error response."""
@@ -213,14 +228,15 @@ class InvenioRDM:
         headers: dict[str, str] | None = None,
         quietly: bool = False,
     ) -> Draft:
-        """Creates a draft with public access and no metadata.
+        """Creates a draft with public access and no metadata, but the `publisher` of the service.
 
         Returns:
             Draft: The new draft.
 
         """
         api = self._client(token, params, headers)
-        body = dict(access=access_public(), files=dict(enabled=True), metadata=dict())
+        metadata = {} if self.publisher is None else {'publisher': self.publisher}
+        body = dict(access=access_public(), files=dict(enabled=True), metadata=metadata)
         draft = Draft(api.http_post(self._url('/api/records'), json=body).json(), api)
         if not quietly:
             print(f"Draft (id={draft.id}) created.")
@@ -366,6 +382,42 @@ class InvenioRDM:
         query = dict(q=q, sort=sort, size=size, page=page, allversions=str(all_versions).lower())
         api = self._client(token, params, headers)
         return api.http_get(self._url('/api/records'), params=query).json()
+
+    def vocabulary(
+        self,
+        name: str,
+        q: str | None = None,
+        token: str | None = None,
+        params: dict[str, str] | None = None,
+        headers: dict[str, str] | None = None,
+    ) -> list[dict[str, Any]]:
+        """Gets the entries of a vocabulary of the service. The `id` of an entry is the value that a
+        field of the metadata takes.
+
+        Args:
+            name (str): The vocabulary, such as 'resourcetypes', 'creatorsroles',
+                'contributorsroles', 'relationtypes', 'datetypes', 'descriptiontypes',
+                'titletypes', 'languages' or 'licenses'.
+            q (Optional[str]=None): Words to search, to get only some entries.
+
+        Returns:
+            List[Dict[str,Any]]: All the entries, from all the pages.
+
+        Examples:
+
+            >>> zen.vocabulary('licenses', q='creative commons')
+
+        """
+        query: dict[str, Any] = {'size': 25}
+        if q is not None:
+            query['q'] = q
+        api = self._client(token, params, headers)
+        data = api.http_get(self._url(f'/api/vocabularies/{name}'), params=query).json()
+        entries = list(data['hits']['hits'])
+        while (data.get('links') or {}).get('next'):
+            data = api.next_page(data)
+            entries.extend(data['hits']['hits'])
+        return entries
 
     def next_page(self, data: dict[str, Any], **kwargs) -> dict[str, Any]:
         """Gets the page after `data`. Raises `NoNextPageError` after the last one."""

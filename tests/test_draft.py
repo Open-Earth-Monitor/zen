@@ -21,6 +21,9 @@ class ServiceTest(unittest.TestCase):
         sleep = patch('zen.record.sleep')
         self.sleep = sleep.start()
         self.addCleanup(sleep.stop)
+        read_sleep = patch('zen.invenioRDM.sleep')
+        self.read_sleep = read_sleep.start()
+        self.addCleanup(read_sleep.stop)
 
     def path(self, name, content=None):
         path = os.path.join(self.dir, name)
@@ -127,6 +130,20 @@ class TestDraft(ServiceTest):
             Zenodo(Zenodo.url, TOKEN).load_draft(path)
 
 
+class TestPublisher(ServiceTest):
+    def test_a_zenodo_draft_starts_with_the_publisher(self):
+        self.assertEqual(self.draft().metadata.publisher, 'Zenodo')
+
+    def test_another_service_has_none(self):
+        draft = InvenioRDM(self.service.url, TOKEN).create_draft(quietly=True)
+        self.assertIsNone(draft.metadata.publisher)
+
+    def test_a_draft_without_publisher_is_not_published(self):
+        draft = InvenioRDM(self.service.url, TOKEN).create_draft(quietly=True)
+        with self.assertRaisesRegex(InvenioRDMError, 'publisher'):
+            draft.publish(quietly=True)
+
+
 class TestUploadFile(ServiceTest):
     content = os.urandom(3 * 1024 * 1024 + 17)
 
@@ -201,6 +218,82 @@ class TestUploadFile(ServiceTest):
     def test_a_missing_file(self):
         with self.assertRaises(ValueError):
             self.new.upload_file(self.path('missing.zip'))
+
+
+class TestReads(ServiceTest):
+    def setUp(self):
+        super().setUp()
+        self.id = self.draft().id
+
+    def reads(self):
+        return len(self.service.sent('GET', f'/api/records/{self.id}/draft'))
+
+    def test_a_read_is_tried_again_after_a_server_failure(self):
+        for failure in (503, 504, 'drop', 'lost'):
+            with self.subTest(failure=failure):
+                self.service.requests.clear()
+                self.service.failures = [('GET', f'/records/{self.id}/draft', failure)]
+                self.assertEqual(self.zen.get_draft(self.id).id, self.id)
+                self.assertEqual(self.reads(), 2)
+
+    def test_a_refused_read_is_not_tried_again(self):
+        self.service.failures = [('GET', f'/records/{self.id}/draft', 403)]
+        with self.assertRaises(InvenioRDMError):
+            self.zen.get_draft(self.id)
+        self.assertEqual(self.reads(), 1)
+        self.read_sleep.assert_not_called()
+
+    def test_a_read_gives_up_after_five_tries(self):
+        self.service.failures = [('GET', f'/records/{self.id}/draft', 503)] * 6
+        with self.assertRaises(InvenioRDMError):
+            self.zen.get_draft(self.id)
+        self.assertEqual(self.reads(), 5)
+        self.assertEqual([call.args[0] for call in self.read_sleep.call_args_list], [1, 2, 4, 8])
+
+    def test_a_write_is_not_tried_again(self):
+        self.service.requests.clear()
+        self.service.failures = [('POST', '/records', 503)]
+        with self.assertRaises(InvenioRDMError):
+            self.draft()
+        self.assertEqual(len(self.service.sent('POST', '/records')), 1)
+
+
+class TestFileNames(ServiceTest):
+    name = 'Esp\u00edrito-Santo.xlsx'  # composed, as typed
+    stored = 'Espi\u0301rito-Santo.xlsx'  # decomposed, as Zenodo may keep it
+
+    def test_a_name_is_found_in_either_form(self):
+        draft = self.draft()
+        draft.upload_file(self.path('a.xlsx', b'data'), key=self.stored, quietly=True)
+        draft.refresh_files()
+        self.assertIn(self.name, draft.files)
+        self.assertEqual(draft.files[self.name].key, self.stored)
+
+    def test_the_same_file_under_the_other_form_is_not_sent_again(self):
+        draft = self.draft()
+        file = self.path('a.xlsx', b'data')
+        draft.upload_file(file, key=self.stored, quietly=True)
+        draft.upload_file(file, key=self.name, quietly=True)
+        self.assertEqual(len(self.service.sent('PUT', '/content')), 1)
+
+
+class TestImportFiles(ServiceTest):
+    def test_a_new_version_gets_the_files_of_the_one_before(self):
+        draft = self.draft()
+        draft.upload_file(self.path('a.csv', b'a'), quietly=True)
+        draft.upload_file(self.path('b.csv', b'b'), quietly=True)
+        draft.publish(quietly=True)
+        version = self.zen.get_record(draft.id).new_version(quietly=True)
+        self.assertEqual(len(version.files), 0)
+        version.import_files(quietly=True)
+        self.assertEqual(sorted(version.files.keys()), ['a.csv', 'b.csv'])
+        version.upload_file(self.path('b.csv', b'B'), quietly=True)
+        version.upload_file(self.path('a.csv', b'a'), quietly=True)
+        self.assertEqual(len(self.service.sent('PUT', '/content')), 3)
+
+    def test_a_draft_that_is_not_a_new_version_cannot_import(self):
+        with self.assertRaises(InvenioRDMError):
+            self.draft().import_files(quietly=True)
 
 
 class TestFunctions(ServiceTest):
