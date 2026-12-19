@@ -1,7 +1,10 @@
 """The old API, /api/deposit/depositions."""
 
+import contextlib
 import os
+import socket
 import tempfile
+import traceback
 import unittest
 from unittest.mock import patch
 
@@ -9,6 +12,13 @@ from tests.fake_service import TOKEN, FakeService
 from zen.api import APIResponseError, Zenodo
 from zen.dataset import Deposition, LocalFile, LocalFiles
 from zen.metadata import Dataset, Metadata
+
+# What a publish needs, with the title
+FIELDS = {
+    'upload_type': 'dataset',
+    'description': 'A description',
+    'creators': [{'name': 'Silva, Ana'}],
+}
 
 
 class DepositTest(unittest.TestCase):
@@ -25,6 +35,9 @@ class DepositTest(unittest.TestCase):
         sleep = patch('time.sleep')
         self.sleep = sleep.start()
         self.addCleanup(sleep.stop)
+        http_sleep = patch('zen.http.sleep')
+        self.http_sleep = http_sleep.start()
+        self.addCleanup(http_sleep.stop)
         silent = patch('builtins.print')
         silent.start()
         self.addCleanup(silent.stop)
@@ -38,7 +51,7 @@ class DepositTest(unittest.TestCase):
         return self.service.depositions[dep.id]
 
     def create(self, **metadata):
-        return self.zen.depositions.create({'title': 'A title', **metadata})
+        return self.zen.depositions.create({'title': 'A title', **FIELDS, **metadata})
 
 
 class TestDeposition(DepositTest):
@@ -103,6 +116,27 @@ class TestDeposition(DepositTest):
         self.assertEqual(dep.concept_id, '1001')
         self.assertEqual([file.filename for file in dep.files], ['a.txt'])
 
+    def test_a_deposition_without_a_file_or_a_field_is_not_published(self):
+        dep = self.create()
+        with self.assertRaisesRegex(APIResponseError, 'Missing uploaded files') as caught:
+            dep.publish()
+        self.assertEqual(caught.exception.status_code, 400)
+        for name in ('title', *FIELDS):
+            dep = self.create(**{name: ''})
+            dep.files.create('a.txt', progress=False)
+            with self.subTest(name), self.assertRaisesRegex(APIResponseError, f'metadata.{name}'):
+                dep.publish()
+            self.assertFalse(self.stored(dep)['submitted'])
+
+    def test_a_published_deposition_is_not_deleted(self):
+        dep = self.create()
+        dep.files.create('a.txt', progress=False)
+        for deposition in (dep.publish(), dep.edit()):
+            with self.assertRaises(APIResponseError) as caught:
+                deposition.delete()
+            self.assertEqual(caught.exception.status_code, 403)
+        self.assertIn(dep.id, self.service.depositions)
+
     def test_delete_and_refresh(self):
         dep = self.create()
         self.stored(dep)['metadata']['title'] = 'Changed'
@@ -130,6 +164,78 @@ class TestDeposition(DepositTest):
         ):
             with self.assertRaises(TypeError):
                 call()
+
+
+class TestToken(DepositTest):
+    """The token goes in the header, and only to the host of the service."""
+
+    def test_no_request_has_the_token_in_its_address_and_each_has_it_in_the_header(self):
+        dep = self.create()
+        self.assertEqual(len(list(self.zen.depositions.list())), 1)
+        dep.update({'title': 'Other', **FIELDS})
+        dep.files.create('a.txt', progress=False)
+        os.mkdir('out')
+        dep.files[0].download('out')
+        dep.publish()
+        self.create().delete()
+        self.assertGreater(len(self.service.requests), 8)
+        for request in self.service.requests:
+            with self.subTest(request=f"{request['method']} {request['path']}"):
+                self.assertNotIn(TOKEN, request['path'])
+                self.assertNotIn(TOKEN, request['query'])
+                self.assertNotIn('access_token', request['query'])
+                self.assertEqual(request['headers']['Authorization'], f'Bearer {TOKEN}')
+
+    def test_a_connection_error_does_not_show_the_token(self):
+        with socket.socket() as free:
+            free.bind(('127.0.0.1', 0))
+            url = f'http://127.0.0.1:{free.getsockname()[1]}'
+        with self.assertRaises(Exception) as caught:
+            Zenodo(url, TOKEN).depositions.create()
+        text = ''.join(traceback.format_exception(caught.exception))
+        self.assertNotIn(TOKEN, text)
+        self.assertNotIn(TOKEN, repr(caught.exception))
+
+    def test_a_request_to_another_host_does_not_carry_the_token(self):
+        other = FakeService()
+        self.addCleanup(other.close)
+        dep = self.create()
+        dep.files.create('a.txt', progress=False)
+        with self.assertRaises(APIResponseError):
+            self.zen.api.retrieve_deposition_file(
+                other.url + '/api/deposit/depositions/1/files/f-a'
+            )
+        file = dep.files[0]
+        file['links']['download'] = other.url + '/api/deposit-files/1/a.txt/draft/files'
+        with contextlib.suppress(Exception):
+            file.download('.')
+        self.assertGreaterEqual(len(other.requests), 2)
+        for request in other.requests:
+            self.assertNotIn('Authorization', request['headers'])
+            self.assertNotIn(TOKEN, request['path'] + request['query'])
+            self.assertNotIn('access_token', request['query'])
+
+    def test_a_request_to_the_same_host_with_another_scheme_does_not_carry_the_token(self):
+        https = self.service.url.replace('http://', 'https://')
+        with patch('zen.api.send') as send:
+            send.return_value.status_code = 200
+            self.zen.api.retrieve_deposition_file(https + '/api/deposit/depositions/1/files/f-a')
+        (call,) = send.call_args_list
+        self.assertTrue(call.args[1].startswith('https://'))
+        self.assertNotIn('Authorization', call.kwargs['headers'] or {})
+        self.assertNotIn('access_token', call.kwargs['params'] or {})
+
+    def test_a_request_to_the_service_gets_the_token_in_the_header(self):
+        with patch('zen.api.send') as send:
+            send.return_value.status_code = 200
+            self.zen.api.retrieve_deposition_file(self.service.url + '/api/deposit/depositions/1')
+        headers = send.call_args.kwargs['headers']
+        self.assertEqual(headers['Authorization'], f'Bearer {TOKEN}')
+
+    def test_url_token_still_gives_the_address_with_the_token(self):
+        url = self.zen.api.url_token('http://example.com/file')
+        self.assertTrue(url.startswith('http://example.com/file?'))
+        self.assertIn(f'access_token={TOKEN}', url)
 
 
 class TestDepositionFiles(DepositTest):
@@ -160,6 +266,17 @@ class TestDepositionFiles(DepositTest):
         dep.files.create(self.service.url + '/public/c.txt', progress=False)
         self.assertEqual(self.stored(dep)['contents'], {'c.txt': b'remote'})
         self.assertEqual(os.listdir('.zen'), [])
+
+    def test_a_file_that_is_sent_again_has_another_id(self):
+        dep = self.create()
+        dep.files.create('a.txt', progress=False)
+        old = dep.files[0]
+        dep.files.create('a.txt', progress=False)
+        with self.assertRaises(APIResponseError) as caught:
+            old.delete()
+        self.assertEqual(caught.exception.status_code, 404)
+        dep.files[0].delete()
+        self.assertEqual(len(dep.files.list()), 0)
 
     def test_the_list_is_updated_after_an_upload(self):
         for name, read in (
@@ -226,24 +343,30 @@ class TestLicenses(DepositTest):
         self.assertEqual((page.total, len(page), page[0]['id']), (3, 2, 'cc-by-4.0'))
         self.assertEqual([str(item) for item in page], ['cc-by-4.0', 'cc-by-nc-sa-4.0'])
         self.assertIn('cc-by-4.0', repr(page))
-        self.assertEqual([item['id'] for item in page.next_page()], ['cc-zero'])
+        self.assertEqual([item['id'] for item in page.next_page()], ['cc0-1.0'])
         self.assertEqual(len(page.first_page()), 2)
 
     def test_iterate_over_all_the_pages(self):
         found = [item['id'] for page in self.zen.licenses.list(size=1).pages for item in page]
-        self.assertEqual(found, ['cc-by-4.0', 'cc-by-nc-sa-4.0', 'cc-zero'])
+        self.assertEqual(found, ['cc-by-4.0', 'cc-by-nc-sa-4.0', 'cc0-1.0'])
 
     def test_retrieve(self):
-        self.assertEqual(self.zen.licenses.retrieve('cc-zero')['id'], 'cc-zero')
-        self.assertEqual(self.zen.licenses.retrieve({'id': 'cc-zero'})['id'], 'cc-zero')
-        with self.assertRaises(APIResponseError):
-            self.zen.licenses.retrieve('wrong')
+        entry = {'id': 'cc0-1.0', 'title': {'en': 'Creative Commons Zero v1.0 Universal'}}
+        self.service.vocabularies['licenses'] = [{'id': 'cc-by-4.0'}, entry]
+        self.assertEqual(self.zen.licenses.retrieve('cc0-1.0'), entry)
+        self.assertEqual(self.zen.licenses.retrieve({'id': 'cc0-1.0'}), entry)
+
+    def test_retrieve_an_id_that_the_vocabulary_does_not_have(self):
+        for id in ('wrong', 'cc-zero'):
+            with self.subTest(id), self.assertRaises(APIResponseError) as caught:
+                self.zen.licenses.retrieve(id)
+            self.assertEqual(caught.exception.status_code, 404)
 
 
 class TestLocalFiles(DepositTest):
     def dataset(self, *names):
         ds = LocalFiles(list(names or ('a.txt', 'b.txt')), dataset_path='ds.json')
-        ds.set_deposition(self.zen, {'title': 'A title'}, create_if_not_exists=True)
+        ds.set_deposition(self.zen, {'title': 'A title', **FIELDS}, create_if_not_exists=True)
         return ds.save()
 
     def uploads(self):

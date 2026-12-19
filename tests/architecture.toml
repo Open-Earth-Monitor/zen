@@ -3,7 +3,7 @@ package = "zen"
 
 # Any module can import these.
 pure = [
-    "__future__", "builtins", "collections.abc", "copy", "dataclasses", "datetime", "http.client", "json", "os",
+    "__future__", "builtins", "collections.abc", "copy", "dataclasses", "datetime", "http.client", "json", "logging", "os",
     "random", "re", "time", "typing", "typing_extensions", "unicodedata", "urllib.parse",
     "warnings",
 ]

@@ -29,7 +29,7 @@ from urllib.parse import urlsplit
 from .errors import InvenioRDMError, is_transient
 from .http import Response, send
 from .record import Draft, DraftFiles, Record, RecordFiles
-from .utils import load_json, merge
+from .utils import load_json, logger, merge
 
 
 class NoNextPageError(Exception):
@@ -91,6 +91,10 @@ class InvenioRDM:
 
     The methods accept a `token`, `params` and `headers` that hold for that call and for the object
     it returns. Without them, the ones given to the client are used.
+
+    When the service limits the requests (status 429), the client says so in the log, waits the time
+    that the service tells and sends the request again, also for a write. After 5 waits, or at once
+    when the wait is longer than about an hour, it raises `InvenioRDMError`.
 
     Args:
         base_url (str): The address of the service, such as 'https://zenodo.org'.
@@ -239,7 +243,7 @@ class InvenioRDM:
         body = dict(access=access_public(), files=dict(enabled=True), metadata=metadata)
         draft = Draft(api.http_post(self._url('/api/records'), json=body).json(), api)
         if not quietly:
-            print(f"Draft (id={draft.id}) created.")
+            logger.info(f"Draft (id={draft.id}) created.")
         return draft
 
     def get_draft(
@@ -289,7 +293,7 @@ class InvenioRDM:
             raise ValueError(f"The draft of '{filename}' is not from {self.base_url}: {link}")
         draft = self.get_draft(data['id'], token, params, headers)
         if not quietly:
-            print(f"Draft (id={draft.id}) loaded from '{filename}'.")
+            logger.info(f"Draft (id={draft.id}) loaded from '{filename}'.")
         return draft
 
     def load_or_create_draft(
@@ -318,7 +322,7 @@ class InvenioRDM:
         draft = self.create_draft(token, params, headers, quietly)
         draft.to_json(filename)
         if not quietly:
-            print(f"Draft saved at '{filename}'.")
+            logger.info(f"Draft saved at '{filename}'.")
         return draft
 
     def list_draft_files(
@@ -392,7 +396,7 @@ class InvenioRDM:
         headers: dict[str, str] | None = None,
     ) -> list[dict[str, Any]]:
         """Gets the entries of a vocabulary of the service. The `id` of an entry is the value that a
-        field of the metadata takes.
+        field of the metadata takes. Its `title` is a dict, with the text in each language.
 
         Args:
             name (str): The vocabulary, such as 'resourcetypes', 'creatorsroles',
@@ -412,10 +416,14 @@ class InvenioRDM:
         if q is not None:
             query['q'] = q
         api = self._client(token, params, headers)
-        data = api.http_get(self._url(f'/api/vocabularies/{name}'), params=query).json()
+        # In the format of InvenioRDM an entry has its title in one language only, as `title_l10n`
+        asked = api._headers.get('Accept')
+        plain = {'Accept': 'application/json'} if asked == self.accept else None
+        url = self._url(f'/api/vocabularies/{name}')
+        data = api.http_get(url, params=query, headers=plain).json()
         entries = list(data['hits']['hits'])
         while (data.get('links') or {}).get('next'):
-            data = api.next_page(data)
+            data = api.next_page(data, headers=plain)
             entries.extend(data['hits']['hits'])
         return entries
 

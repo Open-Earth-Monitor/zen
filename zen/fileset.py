@@ -34,7 +34,7 @@ from urllib.parse import unquote, urlsplit
 from typing_extensions import Self
 
 from .http import read_headers
-from .utils import checksum, download_file, find_placeholders, load_json, valid_schemas
+from .utils import checksum, download_file, find_placeholders, load_json, logger, valid_schemas
 
 
 class DraftLike(Protocol):
@@ -140,7 +140,7 @@ class SourceFile(dict):
 
     @property
     def source(self) -> str:
-        """Where the file is read: a path or a URL."""
+        """Where the file is read, a path or a URL."""
         return self['source']
 
     @property
@@ -239,13 +239,18 @@ class FileSet:
 
         2. From files that exist:
 
-        >>> files = FileSet(glob.glob('wv/*.tif'), template='wv_{stat}_{start}_{end}.tif')
+        >>> import glob
+        >>> files = FileSet(sorted(glob.glob('maps/*.tif')), template='lc_{year}.tif')
+        >>> len(files)
+        21
 
-        3. The files of a part:
+        3. The files of a part, and the summary of their properties:
 
-        >>> part = files.filter(stat='m', start=('20000101', '20021231'))
+        >>> part = files.filter(year=('2000', '2010'))
+        >>> len(part)
+        11
         >>> part.summary()
-        {'start_min': '20000101', 'start_max': '20000201', ...}
+        {'year_min': '2000', 'year_max': '2010'}
 
     """
 
@@ -351,13 +356,20 @@ class FileSet:
         Args:
             function (Optional[Callable]=None): Takes a file and says if it is in.
             **conditions: For each property, a value; a list or a range of values; a tuple
-                `(first, last)`; or a function of the value. Numbers and texts compare alike.
+                `(first, last)`; or a function of the value. A value or a list compares as
+                texts, so 5 and '5' match. For a property that is a number, the ends of a
+                tuple must be numbers.
 
         Examples:
 
-            >>> files.filter(stat='m', start=('20000101', '20021231'))
-            >>> files.filter(year=range(2000, 2011))
-            >>> files.filter(lambda file: file.name.endswith('.tif'))
+            >>> files = FileSet.from_template('lc_{stat}_{year}.tif')
+            >>> files = files.expand(stat=['m', 'sd']).expand(year=range(2000, 2021))
+            >>> len(files.filter(stat='m', year=(2000, 2002)))
+            3
+            >>> len(files.filter(year=range(2000, 2011)))
+            22
+            >>> len(files.filter(lambda file: file.name.endswith('_m_2020.tif')))
+            1
 
         """
         self._ready()
@@ -455,7 +467,7 @@ class FileSet:
                     and file.get('size') in (None, sent.size)
                 ):
                     if not quietly:
-                        print(f"File '{file.name}' is already in the draft.")
+                        logger.info(f"File '{file.name}' is already in the draft.")
                     continue
             sent = draft.upload_file(file.source, key=file.name, quietly=quietly, **retries)
             file['checksum'] = sent.checksum.removeprefix('md5:')

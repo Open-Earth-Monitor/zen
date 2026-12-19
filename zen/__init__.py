@@ -1,4 +1,4 @@
-__version__ = '0.7.0'
+__version__ = '0.7.1'
 
 from .api import Zenodo
 from .dataset import LocalFiles

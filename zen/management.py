@@ -15,12 +15,15 @@ Examples:
 
         from zen import DatasetRecord, FileSet, Metadata, Zenodo
 
-        zen = Zenodo(token=token)
+        # The sandbox is a Zenodo for tests. Use Zenodo.url for the real one
+        zen = Zenodo(Zenodo.sandbox_url, token)
         files = FileSet.from_template('lc_{year}.tif', root='maps/')
         files.expand(year=list(range(2000, 2021)))
         lc = DatasetRecord('lc.json', files, Metadata(
             resource_type='dataset',
             title='Land cover of the Cerrado, {year_min} to {year_max}',
+            publication_date='2021-06-30',
+            creators=['Silva, Ana'],
         ))
         print(lc.plan(zen))   # what would change, without changing anything
         lc.sync(zen)          # create the draft or open it, send what changed
@@ -39,7 +42,7 @@ from typing import Any, Protocol
 from .description import Metadata
 from .errors import InvenioRDMError
 from .fileset import FileSet
-from .utils import load_json, save_json
+from .utils import load_json, logger, save_json, size_text
 
 
 class Client(Protocol):
@@ -61,14 +64,6 @@ def _composed(name: str) -> str:
 def _plain(data: Any) -> Any:
     """The data as it comes back from a JSON file."""
     return json.loads(json.dumps(data))
-
-
-def _size(size: int) -> str:
-    for unit in ('bytes', 'KB', 'MB', 'GB'):
-        if size < 1000 or unit == 'GB':
-            return f'{size} {unit}' if unit == 'bytes' else f'{size:.1f} {unit}'
-        size /= 1000
-    return f'{size:.1f} TB'
 
 
 @dataclass
@@ -109,7 +104,7 @@ class Plan:
         if self.metadata:
             parts.append('metadata')
         if self.send:
-            parts.append(f'{len(self.send)} file(s) to send, {_size(self.size)}')
+            parts.append(f'{len(self.send)} file(s) to send, {size_text(self.size)}')
         if self.remove:
             parts.append(f'{len(self.remove)} file(s) to remove')
         text = f"{self.name}: {record}, {', '.join(parts) if parts else 'nothing to do'}"
@@ -282,7 +277,7 @@ class DatasetRecord:
         """
         plan, remote = self._plan(zen)
         if not quietly:
-            print(plan)
+            logger.info(str(plan))
         if plan.blocked or not plan.changes:
             return plan
         self._state['service'] = zen.base_url
@@ -402,7 +397,7 @@ class CollectionPlan(list):
         files = sum(len(plan.send) for plan in self)
         size = sum(plan.size for plan in self)
         lines = [str(plan) for plan in self]
-        lines.append(f'{len(self)} record(s), {files} file(s) to send, {_size(size)}.')
+        lines.append(f'{len(self)} record(s), {files} file(s) to send, {size_text(size)}.')
         return '\n'.join(lines)
 
 
@@ -424,16 +419,21 @@ class DatasetCollection:
     Examples:
         ::
 
-            wv = DatasetCollection('wv/', metadata=Metadata(
+            from zen import DatasetCollection, FileSet, Metadata
+
+            maps = FileSet.from_template('lc_{year}.tif', root='maps/')
+            maps.expand(year=list(range(2000, 2021)))
+            lc = DatasetCollection('lc/', metadata=Metadata(
                 resource_type='dataset',
-                title='Water vapor: {part} ({year_min}-{year_max})',
+                title='Land cover: {part} ({year_min}-{year_max})',
+                publication_date='2021-06-30',
+                creators=['Silva, Ana'],
             ))
-            wv.add('Long-term data', long_term, preview='wv/long-term.png')
-            for first in range(2000, 2023, 3):
-                wv.add('Monthly time-series', monthly.filter(year=range(first, first + 3)))
-            print(wv.plan(zen))
-            wv.sync(zen)
-            wv.publish(zen)     # after your review on the website
+            for first in range(2000, 2021, 7):
+                lc.add('Maps by year', maps.filter(year=range(first, first + 7)))
+            print(lc.plan(zen))
+            lc.sync(zen)
+            lc.publish(zen)     # after your review on the website
 
     """
 
@@ -513,8 +513,8 @@ class DatasetCollection:
             size = record.files.size
             if size > self.limit:
                 raise ValueError(
-                    f'Part {number} ({part}) has {_size(size)}, more than the '
-                    + f'{_size(self.limit)} of a record.'
+                    f'Part {number} ({part}) has {size_text(size)}, more than the '
+                    + f'{size_text(self.limit)} of a record.'
                 )
             for name in record.files.names:
                 if name in self._previews[number - 1]:
@@ -565,7 +565,7 @@ class DatasetCollection:
         plans = self.plan(zen)
         if plans.blocked:
             if not quietly:
-                print(plans)
+                logger.info(str(plans))
             return plans
         os.makedirs(self.folder, exist_ok=True)
         if self.metadata is not None:

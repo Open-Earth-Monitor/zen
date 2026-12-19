@@ -1,12 +1,14 @@
+import hashlib
 import inspect
 import os
 import tempfile
 import unittest
+import warnings
 from unittest.mock import patch
 
 import zen
 from tests.fake_service import NATIVE, TOKEN, FakeService
-from zen import InvenioRDM, InvenioRDMError, Zenodo
+from zen import InvenioRDM, InvenioRDMError, Metadata, Zenodo
 from zen.errors import UploadError
 
 
@@ -24,6 +26,9 @@ class ServiceTest(unittest.TestCase):
         read_sleep = patch('zen.invenioRDM.sleep')
         self.read_sleep = read_sleep.start()
         self.addCleanup(read_sleep.stop)
+        http_sleep = patch('zen.http.sleep')
+        self.http_sleep = http_sleep.start()
+        self.addCleanup(http_sleep.stop)
 
     def path(self, name, content=None):
         path = os.path.join(self.dir, name)
@@ -34,6 +39,21 @@ class ServiceTest(unittest.TestCase):
 
     def draft(self):
         return self.zen.create_draft(quietly=True)
+
+    def fill(self, draft=None):
+        """A draft with the fields that a publish needs, not sent yet."""
+        draft = draft or self.draft()
+        draft.metadata.resource_type = 'dataset'
+        draft.metadata.title = 'A title'
+        draft.metadata.publication_date = '2024-01-01'
+        draft.metadata.creators.add('Silva, Ana')
+        return draft
+
+    def ready(self, draft=None):
+        """A draft with the fields and the file that a publish needs, sent to the service."""
+        draft = self.fill(draft).update(quietly=True)
+        draft.upload_file(self.path('a.csv', b'a'), quietly=True)
+        return draft
 
 
 class TestDraft(ServiceTest):
@@ -58,33 +78,50 @@ class TestDraft(ServiceTest):
         self.assertNotIn('Authorization', other.requests[0]['headers'])
 
     def test_update_sends_the_metadata_and_keeps_the_doi(self):
-        draft = self.draft().reserve_doi(quietly=True)
-        draft.metadata['title'] = 'A title'
+        draft = self.fill(self.draft().reserve_doi(quietly=True)).update(quietly=True)
+        draft.metadata['title'] = 'Other title'
         draft.update(quietly=True)
         again = self.zen.get_draft(draft.id)
-        self.assertEqual(again.title, 'A title')
+        self.assertEqual(again.title, 'Other title')
         self.assertEqual(again.doi, f'10.5072/{draft.id}')
-        self.assertEqual(draft.errors, [])
+        self.assertEqual([error['field'] for error in draft.errors], ['files.enabled'])
 
     def test_a_license_can_be_sent_back(self):
-        draft = self.draft()
+        draft = self.fill()
         draft.metadata.update(
             title='A title', rights=[{'id': 'cc-by-nc-sa-4.0'}, {'title': {'en': 'My own license'}}]
         )
         draft.update(quietly=True)
         self.assertIn('icon', draft.metadata['rights'][0])
         draft.update(quietly=True)
-        self.assertEqual(draft.errors, [])
+        self.assertNotIn('metadata.rights.0.icon', [error['field'] for error in draft.errors])
         self.assertEqual(draft.metadata['rights'][1]['title'], {'en': 'My own license'})
 
     def test_update_warns_about_invalid_fields(self):
-        draft = self.draft()
+        draft = self.fill()
+        del draft.metadata['title']
         with self.assertWarnsRegex(UserWarning, 'metadata.title: Missing data'):
             draft.update(quietly=True)
         self.assertEqual(draft.errors[0]['field'], 'metadata.title')
 
+    def test_update_does_not_warn_about_files_not_sent_yet(self):
+        draft = self.fill()
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter('always')
+            draft.update(quietly=True)
+        self.assertEqual(caught, [])
+        self.assertEqual([error['field'] for error in draft.errors], ['files.enabled'])
+
+    def test_edit_says_it_opens_the_record(self):
+        draft = self.ready()
+        draft.publish(quietly=True)
+        with self.assertLogs('zen', 'INFO') as logs:
+            edit = draft.edit()
+        self.assertEqual(edit.id, draft.id)
+        self.assertIn('opened to edit', logs.output[0])
+
     def test_publish_edit_and_new_version(self):
-        draft = self.draft()
+        draft = self.ready()
         self.assertFalse(draft.is_published)
         draft.publish(quietly=True)
         self.assertTrue(draft.is_published)
@@ -94,6 +131,14 @@ class TestDraft(ServiceTest):
         self.assertNotEqual(version.id, record.id)
         self.assertEqual(version.concept_id, record.concept_id)
         self.assertTrue(record.edit(quietly=True).is_editing)
+
+    def test_the_delete_of_an_edit_keeps_the_published_record(self):
+        record = self.ready().publish(quietly=True)
+        record.edit(quietly=True).delete(quietly=True)
+        self.assertTrue(self.zen.get_record(record.id).is_published)
+        with self.assertRaises(InvenioRDMError) as context:
+            self.zen.get_draft(record.id)
+        self.assertEqual(context.exception.status_code, 404)
 
     def test_delete(self):
         draft = self.draft()
@@ -142,6 +187,162 @@ class TestPublisher(ServiceTest):
         draft = InvenioRDM(self.service.url, TOKEN).create_draft(quietly=True)
         with self.assertRaisesRegex(InvenioRDMError, 'publisher'):
             draft.publish(quietly=True)
+
+    def sent_metadata(self, draft):
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore')  # The metadata is partial on purpose
+            draft.update(quietly=True)
+        return self.service.sent('PUT')[-1]['json']['metadata']
+
+    def test_a_metadata_without_publisher_keeps_the_one_of_the_draft(self):
+        draft = self.draft()
+        meta = Metadata(title='A title')
+        draft.metadata = meta
+        self.assertEqual(draft.metadata.publisher, 'Zenodo')
+        self.assertEqual(self.sent_metadata(draft)['publisher'], 'Zenodo')
+        self.assertNotIn('publisher', meta)
+
+    def test_a_dict_without_publisher_keeps_the_one_of_the_draft(self):
+        draft = self.draft()
+        draft.metadata = {'title': 'A title'}
+        self.assertEqual(draft.metadata.publisher, 'Zenodo')
+        self.assertEqual(self.sent_metadata(draft)['publisher'], 'Zenodo')
+
+    def test_a_publisher_in_the_metadata_wins(self):
+        for value in (
+            Metadata(title='A title', publisher='OpenGeoHub'),
+            {'title': 'A title', 'publisher': 'OpenGeoHub'},
+        ):
+            with self.subTest(type=type(value).__name__):
+                draft = self.draft()
+                draft.metadata = value
+                self.assertEqual(self.sent_metadata(draft)['publisher'], 'OpenGeoHub')
+
+    def test_the_publisher_can_be_removed_after_the_metadata_is_set(self):
+        draft = self.draft()
+        draft.metadata = Metadata(title='A title')
+        draft.metadata.publisher = None
+        self.assertNotIn('publisher', self.sent_metadata(draft))
+
+    def test_a_draft_of_a_service_without_publisher_gets_none(self):
+        draft = InvenioRDM(self.service.url, TOKEN).create_draft(quietly=True)
+        draft.metadata = Metadata(title='A title')
+        self.assertIsNone(draft.metadata.publisher)
+        self.assertNotIn('publisher', self.sent_metadata(draft))
+
+    def test_the_path_of_the_readme_publishes(self):
+        draft = self.draft()
+        draft.metadata = Metadata(
+            resource_type='dataset',
+            title='A title',
+            publication_date='2024-01-01',
+            creators=['Silva, Ana'],
+        )
+        draft.update(quietly=True)
+        draft.upload_file(self.path('a.csv', b'a'), quietly=True)
+        draft.publish(quietly=True)
+        record = self.zen.get_record(draft.id)
+        self.assertTrue(record.is_published)
+        self.assertEqual(record.metadata.publisher, 'Zenodo')
+
+
+class TestNewVersionDate(ServiceTest):
+    """The fake service follows the real one: a new version has no publication date."""
+
+    def test_a_new_version_without_a_date_is_refused_at_publish_and_accepted_after_the_date(self):
+        draft = self.ready()
+        draft.publish(quietly=True)
+        version = self.zen.get_record(draft.id).new_version(quietly=True)
+        self.assertEqual(version.metadata.title, 'A title')
+        self.assertNotIn('publication_date', version.metadata)
+        self.assertNotIn('version', version.metadata)
+        with self.assertWarnsRegex(UserWarning, 'metadata.publication_date: Missing data'):
+            version.update(quietly=True)
+        version.import_files(quietly=True)
+        with self.assertRaisesRegex(InvenioRDMError, 'publication_date'):
+            version.publish(quietly=True)
+        version.metadata.publication_date = '2024-02-01'
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter('always')
+            version.update(quietly=True)
+        self.assertEqual(caught, [])
+        self.assertTrue(version.publish(quietly=True).is_published)
+        self.assertEqual(self.zen.get_record(draft.id).metadata.publication_date, '2024-01-01')
+
+    def test_a_new_version_keeps_the_custom_fields_of_the_record(self):
+        draft = self.fill()
+        draft.metadata.custom_fields.code_repository = 'https://example.com/r'
+        draft.update(quietly=True)
+        draft.upload_file(self.path('a.csv', b'a'), quietly=True)
+        draft.publish(quietly=True)
+        version = self.zen.get_record(draft.id).new_version(quietly=True)
+        self.assertEqual(version.metadata.custom_fields.code_repository, 'https://example.com/r')
+        version.metadata.publication_date = '2024-02-01'
+        version.metadata.custom_fields.code_repository = 'https://example.com/other'
+        version.update(quietly=True)
+        old = self.zen.get_record(draft.id)
+        self.assertEqual(old.metadata.custom_fields.code_repository, 'https://example.com/r')
+
+    def test_an_update_lists_each_missing_field_but_the_publisher(self):
+        draft = self.draft()
+        with self.assertWarns(UserWarning):
+            draft.update(quietly=True)
+        fields = [error['field'] for error in draft.errors]
+        self.assertEqual(
+            fields,
+            [
+                'metadata.resource_type',
+                'metadata.title',
+                'metadata.publication_date',
+                'metadata.creators',
+                'files.enabled',
+            ],
+        )
+
+    def test_a_publish_names_each_missing_field(self):
+        draft = self.draft()
+        with self.assertRaises(InvenioRDMError) as caught:
+            draft.publish(quietly=True)
+        message = str(caught.exception)
+        self.assertIn('A validation error occurred.', message)
+        for field in ('resource_type', 'title', 'publication_date', 'creators'):
+            self.assertIn(f'metadata.{field}', message)
+        self.assertNotIn('metadata.publisher', message)
+
+    def test_a_publish_without_files_is_refused(self):
+        draft = self.fill().update(quietly=True)
+        with self.assertRaisesRegex(InvenioRDMError, 'files.enabled.*Missing uploaded files'):
+            draft.publish(quietly=True)
+
+
+class TestPublicReads(ServiceTest):
+    """What is published is read without a token; a draft is not."""
+
+    def setUp(self):
+        super().setUp()
+        self.anyone = Zenodo(self.service.url)
+        self.id = self.ready().publish(quietly=True).id
+
+    def test_a_record_and_its_files(self):
+        record = self.anyone.get_record(self.id)
+        self.assertEqual(record.title, 'A title')
+        self.assertEqual(record.files.keys(), ['a.csv'])
+        path = record.files['a.csv'].download(self.path('copy.csv'))
+        with open(path, 'rb') as file:
+            self.assertEqual(file.read(), b'a')
+
+    def test_the_search_gives_only_what_is_published(self):
+        draft = self.ready()
+        hits = self.anyone.search_records('a title')['hits']['hits']
+        self.assertEqual([hit['id'] for hit in hits], [self.id])
+        self.assertIn('/uploads/', draft.links['self_html'])
+
+    def test_a_draft_needs_the_token(self):
+        draft = self.ready()
+        for read in (self.anyone.get_draft, self.anyone.get_record, self.anyone.list_draft_files):
+            with self.subTest(read=read.__name__), self.assertRaises(InvenioRDMError) as caught:
+                read(draft.id)
+            self.assertEqual(caught.exception.status_code, 403)
 
 
 class TestUploadFile(ServiceTest):
@@ -219,6 +420,126 @@ class TestUploadFile(ServiceTest):
         with self.assertRaises(ValueError):
             self.new.upload_file(self.path('missing.zip'))
 
+    def changing(self, *contents, keep_date=False):
+        """Each call of `DraftFile.upload` first writes the next content in the file."""
+        original, pending = zen.record.DraftFile.upload, list(contents)
+        before = os.stat(self.file)
+
+        def upload(file, filename, quietly=False):
+            if pending:
+                self.path('data.zip', pending.pop(0))
+                if keep_date:
+                    os.utime(self.file, ns=(before.st_atime_ns, before.st_mtime_ns))
+            return original(file, filename, quietly)
+
+        return patch('zen.record.DraftFile.upload', upload)
+
+    def in_the_draft(self):
+        file = self.zen.get_draft(self.new.id).files['data.zip']
+        return file.size, file.checksum, file.status
+
+    def ends_with(self, content):
+        md5 = hashlib.md5(content).hexdigest()
+        self.assertEqual(self.in_the_draft(), (len(content), f'md5:{md5}', 'completed'))
+
+    def test_a_file_that_changes_in_size_during_the_first_try_ends_in_the_draft(self):
+        with self.changing(b'a shorter content'):
+            self.upload()
+        self.ends_with(b'a shorter content')
+
+    def test_a_file_that_changes_with_the_same_size_and_date_ends_in_the_draft(self):
+        other = os.urandom(len(self.content))
+        with self.changing(other, keep_date=True):
+            self.upload()
+        self.ends_with(other)
+
+    def test_a_file_that_changes_in_a_try_that_fails_for_another_reason_ends_in_the_draft(self):
+        self.service.failures = [('PUT', '/content', 504)]
+        with self.changing(b'changed before the PUT'):
+            self.upload()
+        self.ends_with(b'changed before the PUT')
+        # The size and the date are compared after the failure, so the second try already expects
+        # the new content
+        self.assertEqual(self.contents_sent(), 2)
+        self.assertEqual(self.sleep.call_count, 1)  # Only the try with the 504 failed
+
+    def test_a_change_of_the_file_is_warned_in_the_log_unless_quietly(self):
+        with self.changing(b'a shorter content'), self.assertLogs('zen', 'WARNING') as logs:
+            self.new.upload_file(self.file)
+        self.assertIn('changed during the upload', '\n'.join(logs.output))
+        self.path('data.zip', self.content)
+        self.new = self.draft()
+        with self.changing(b'another content'), self.assertNoLogs('zen', 'WARNING'):
+            self.upload()
+
+    def test_a_file_that_changes_in_each_try_stops_and_says_so(self):
+        original, sizes = zen.record.DraftFile.upload, iter(range(100, 200))
+
+        def upload(file, filename, quietly=False):
+            # Still being written: it changes before and after its content is read
+            self.path('data.zip', os.urandom(next(sizes)))
+            original(file, filename, quietly)
+            self.path('data.zip', os.urandom(next(sizes)))
+            return file
+
+        with patch('zen.record.DraftFile.upload', upload):
+            with self.assertRaises(UploadError) as caught:
+                self.upload(max_retries=3)
+        self.assertIn('3 tries', str(caught.exception))
+        self.assertRegex(str(caught.exception), 'chang(ed|ing)')
+
+    def test_a_file_that_does_not_change_is_read_once_for_its_checksum(self):
+        self.service.failures = [('PUT', '/content', 504)] * 3
+        with patch('zen.record.checksum', wraps=zen.record.checksum) as read:
+            self.assertEqual(self.upload().status, 'completed')
+        self.assertEqual(read.call_count, 1)
+
+    def test_a_file_at_a_url_is_downloaded_and_sent(self):
+        self.service.public['remote.zip'] = b'a remote file'
+        self.addCleanup(os.chdir, os.getcwd())
+        os.chdir(self.dir)
+        file = self.new.upload_file(self.service.url + '/public/remote.zip', quietly=True)
+        self.assertEqual((file.key, file.size, file.status), ('remote.zip', 13, 'completed'))
+        self.assertEqual(os.listdir('.zen'), [])
+
+    def lasting(self, *seconds):
+        """Each try lasts the given seconds, by the clock of the upload."""
+        times = []
+        for number, length in enumerate(seconds):
+            times += [number * 1000, number * 1000 + length]
+        return patch('zen.record.monotonic', side_effect=times)
+
+    def test_the_last_failure_tells_the_file_the_draft_and_what_to_do(self):
+        self.service.failures = [('PUT', '/content', 500)] * 3
+        with self.lasting(5, 40, 12), self.assertRaises(UploadError) as caught:
+            self.upload(max_retries=3)
+        message = str(caught.exception)
+        for text in ('data.zip', f'draft {self.new.id}', '3 tries', '500', 'Nothing was published'):
+            self.assertIn(text, message)
+        self.assertIsInstance(caught.exception.error, InvenioRDMError)
+        self.assertNotIn('..', message)
+
+    def test_tries_cut_after_the_same_time_stop_early(self):
+        self.service.failures = [('PUT', '/content', 500)] * 15
+        with self.lasting(30, 31, 30), self.assertRaises(UploadError) as caught:
+            self.upload()
+        self.assertEqual(self.contents_sent(), 3)
+        self.assertIn('each try stopped after about 30 s', str(caught.exception))
+        self.assertIn('limits how long a request may take', str(caught.exception))
+
+    def test_tries_of_other_lengths_go_on(self):
+        self.service.failures = [('PUT', '/content', 500)] * 3
+        with self.lasting(30, 5, 30, 1):
+            self.assertEqual(self.upload().status, 'completed')
+
+    def test_the_messages_go_to_the_zen_logger(self):
+        self.service.failures = [('PUT', '/content', 500)]
+        with self.assertLogs('zen', 'INFO') as logs:
+            self.new.upload_file(self.file)
+        text = '\n'.join(logs.output)
+        self.assertIn("WARNING:zen:'data.zip', try 1 of 15, failed after", text)
+        self.assertIn("INFO:zen:File 'data.zip' uploaded.", text)
+
 
 class TestReads(ServiceTest):
     def setUp(self):
@@ -279,7 +600,7 @@ class TestFileNames(ServiceTest):
 
 class TestImportFiles(ServiceTest):
     def test_a_new_version_gets_the_files_of_the_one_before(self):
-        draft = self.draft()
+        draft = self.ready()
         draft.upload_file(self.path('a.csv', b'a'), quietly=True)
         draft.upload_file(self.path('b.csv', b'b'), quietly=True)
         draft.publish(quietly=True)

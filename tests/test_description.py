@@ -5,6 +5,7 @@ import tempfile
 import unittest
 
 import zen
+from tests.fake_service import NATIVE
 from tests.test_draft import ServiceTest
 from zen import CustomFields, Metadata, Organization, Person, Placeholder
 
@@ -285,18 +286,26 @@ class TestCustomFields(unittest.TestCase):
 class TestDraftMetadata(ServiceTest):
     def test_a_metadata_goes_to_the_draft_and_is_sent(self):
         draft = self.draft()
-        meta = Metadata(resource_type='dataset', title='Land cover', creators=['Silva, Ana'])
+        meta = Metadata(
+            resource_type='dataset',
+            title='Land cover',
+            publication_date='2024-01-01',
+            creators=['Silva, Ana'],
+        )
         meta.custom_fields.journal = {'title': 'Remote Sensing'}
         draft.metadata = meta
         draft.update(quietly=True)
         body = self.service.sent('PUT')[-1]['json']
-        self.assertEqual(body['metadata'], meta)
+        self.assertEqual(body['metadata'], {**meta, 'publisher': 'Zenodo'})
+        self.assertNotIn('publisher', meta)
         self.assertEqual(body['custom_fields'], {'journal:journal': {'title': 'Remote Sensing'}})
         meta.title = 'Changed later'
         self.assertEqual(draft.metadata.title, 'Land cover')
 
     def test_the_metadata_of_a_draft_is_a_documented_dict(self):
         draft = self.draft()
+        draft.metadata.resource_type = 'dataset'
+        draft.metadata.publication_date = '2024-01-01'
         draft.metadata['title'] = 'Old way'
         draft.metadata.creators.add('Silva, Ana')
         draft.metadata.custom_fields.code_repository = 'https://example.com/r'
@@ -322,3 +331,42 @@ class TestVocabulary(ServiceTest):
     def test_the_query_goes_to_the_service(self):
         self.service.vocabularies['licenses'] = [{'id': 'cc-by-4.0'}, {'id': 'mit'}]
         self.assertEqual(self.zen.vocabulary('licenses', q='cc'), [{'id': 'cc-by-4.0'}])
+
+    def _licenses(self, count=30):
+        self.service.vocabularies['licenses'] = [
+            {'id': f'l{n}', 'title': {'en': f'License {n}'}} for n in range(count)
+        ]
+
+    def test_the_entries_have_the_title_in_all_the_languages(self):
+        self._licenses()
+        entries = self.zen.vocabulary('licenses')
+        self.assertEqual(len(entries), 30)
+        self.assertEqual(entries[0]['title'], {'en': 'License 0'})
+        self.assertEqual(entries[-1]['title'], {'en': 'License 29'})
+        self.assertNotIn('title_l10n', entries[0])
+
+    def test_each_request_asks_for_json_and_not_for_the_native_type(self):
+        self._licenses()
+        self.zen.vocabulary('licenses', token='good-token')
+        requests = self.service.sent('GET', '/licenses')
+        self.assertEqual(len(requests), 2)
+        for request in requests:
+            accept = request['headers']['Accept']
+            self.assertIn('application/json', accept)
+            self.assertNotIn(NATIVE, accept)
+            self.assertEqual(request['headers']['Authorization'], 'Bearer good-token')
+
+    def test_the_accept_of_the_user_wins(self):
+        self._licenses()
+        accept = NATIVE
+        entries = self.zen.vocabulary('licenses', headers={'Accept': accept})
+        self.assertEqual(entries[0]['title_l10n'], 'License 0')
+        for request in self.service.sent('GET', '/licenses'):
+            self.assertEqual(request['headers']['Accept'], accept)
+
+    def test_the_other_calls_keep_the_native_type(self):
+        self._licenses()
+        self.zen.vocabulary('licenses')
+        self.draft()
+        request = self.service.sent('POST', '/records')[-1]
+        self.assertTrue(request['headers']['Accept'].startswith(NATIVE))

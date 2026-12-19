@@ -14,7 +14,10 @@ Examples:
         draft = zen.load_or_create_draft('draft.json')
 
         # Change its metadata and send it
-        draft.metadata['title'] = 'My dataset'
+        draft.metadata.title = 'My dataset'
+        draft.metadata.resource_type = 'dataset'
+        draft.metadata.publication_date = '2021-06-30'
+        draft.metadata.creators.add('Silva, Ana')
         draft.update()
 
         # Upload a file
@@ -33,19 +36,43 @@ import warnings
 from collections.abc import Iterator
 from copy import deepcopy
 from random import randint
-from time import sleep
+from time import monotonic, sleep
 from typing import Any
+from urllib.parse import urlsplit
 
 from typing_extensions import Self
 
 from .description import CustomFields, Metadata
 from .errors import UploadError, is_transient
 from .http import Client
-from .utils import FileReader, checksum, download_file, save_json, valid_schemas
+from .utils import (
+    FileReader,
+    checksum,
+    download_file,
+    logger,
+    save_json,
+    size_text,
+    valid_schemas,
+)
 
 
 def _composed(name: str) -> str:
     return unicodedata.normalize('NFC', name)
+
+
+# Tries that fail with the same error after the same time do not work by trying again
+_CUT_TRIES = 3
+_CUT_MIN_SECONDS = 10
+
+
+def _cut_after(lengths: list[float], errors: list[str]) -> float | None:
+    """The seconds after which the last tries were all cut, or None."""
+    if len(lengths) < _CUT_TRIES or len(set(errors[-_CUT_TRIES:])) != 1:
+        return None
+    last = lengths[-_CUT_TRIES:]
+    if min(last) < _CUT_MIN_SECONDS or max(last) - min(last) > max(2, min(last) / 10):
+        return None
+    return sum(last) / len(last)
 
 
 class RecordFile:
@@ -95,12 +122,12 @@ class RecordFile:
 
     @property
     def checksum(self) -> str | None:
-        """The checksum of the file, such as 'md5:<hash>'."""
+        """The checksum of the file, such as ``md5:<hash>``."""
         return self._data.get('checksum')
 
     @property
     def status(self) -> str | None:
-        """The status of the upload: 'pending' or 'completed'."""
+        """The status of the upload, 'pending' or 'completed'."""
         return self._data.get('status')
 
     @property
@@ -153,14 +180,14 @@ class DraftFile(RecordFile):
         """
         self._data = self.api.http_post(self.links['commit']).json()
         if not quietly:
-            print(f"File '{self.key}' uploaded.")
+            logger.info(f"File '{self.key}' uploaded.")
         return self
 
     def delete(self, quietly: bool = False) -> None:
         """Deletes the file from the draft."""
         self.api.http_delete(self.links['self'])
         if not quietly:
-            print(f"File '{self.key}' deleted.")
+            logger.info(f"File '{self.key}' deleted.")
 
 
 class RecordFiles:
@@ -307,7 +334,7 @@ class Record:
         """
         draft = Draft(self.api.http_post(self.links['draft']).json(), self.api)
         if not quietly:
-            print(f"Draft (id={draft.id}) created.")
+            logger.info(f"Draft (id={draft.id}) opened to edit the published record.")
         return draft
 
     def new_version(self, quietly: bool = False) -> Draft:
@@ -319,7 +346,7 @@ class Record:
         """
         draft = Draft(self.api.http_post(self.links['versions']).json(), self.api)
         if not quietly:
-            print(f"Draft (id={draft.id}) created.")
+            logger.info(f"Draft (id={draft.id}) created.")
         return draft
 
     @property
@@ -408,12 +435,19 @@ class Draft(Record):
         >>> zen = Zenodo(url=Zenodo.sandbox_url, token='your_access_token')
         >>> draft = zen.create_draft()
         >>> draft.metadata.title = 'My dataset'
+        >>> draft.metadata.resource_type = 'dataset'
+        >>> draft.metadata.publication_date = '2021-06-30'
         >>> draft.metadata.creators.add('Silva, Ana')
         >>> draft.update()
 
         Or give it a `Metadata`:
 
-        >>> draft.metadata = Metadata(resource_type='dataset', title='My dataset')
+        >>> draft.metadata = Metadata(
+        ...     resource_type='dataset',
+        ...     title='My dataset',
+        ...     publication_date='2021-06-30',
+        ...     creators=['Silva, Ana'],
+        ... )
         >>> draft.update()
 
         2. Upload a file:
@@ -429,9 +463,17 @@ class Draft(Record):
     _files_class = DraftFiles
 
     def _set_metadata(self, value: dict[str, Any]) -> None:
-        """Gives the draft a copy of a metadata. The custom fields of a `Metadata` go with it."""
+        """Gives the draft a copy of a metadata. The custom fields of a `Metadata` go with it.
+
+        A metadata with no publisher keeps the one of the draft. Set `metadata.publisher = None`
+        to remove it.
+        """
+        publisher = (self._data.get('metadata') or {}).get('publisher')
         if not isinstance(value, Metadata):
-            self._data['metadata'] = Metadata(deepcopy(value))
+            copy = Metadata(deepcopy(value))
+            if publisher and not copy.get('publisher'):
+                copy['publisher'] = publisher
+            self._data['metadata'] = copy
             return
         if value.placeholders:
             raise ValueError(
@@ -439,15 +481,22 @@ class Draft(Record):
                 + 'Fill them with `render()` first.'
             )
         copy = deepcopy(value)
+        if publisher and not copy.get('publisher'):
+            copy['publisher'] = publisher
         self._data['metadata'], self._data['custom_fields'] = copy, copy.custom_fields
 
     metadata = Record.metadata.setter(_set_metadata)
+    metadata.__doc__ = (
+        (Record.metadata.__doc__ or '')  # None with `python -OO`
+        + ' A new metadata with no publisher keeps the one of the draft.'
+    )
 
     def update(self, quietly: bool = False) -> Self:
         """Sends the changes made to the draft.
 
         The service saves the draft even when some fields are missing or invalid. They are listed
-        in `errors`, with a warning, and must be fixed before `publish()`.
+        in `errors`, with a warning, and must be fixed before `publish()`. Files not sent yet are
+        in `errors` too, with no warning.
 
         Returns:
             Draft: The current object.
@@ -475,11 +524,13 @@ class Draft(Record):
         self._set_data(self.api.http_put(self.links['self'], json=body).json())
         self._files = files
         if not quietly:
-            print(f"Draft (id={self.id}) updated.")
-        if self.errors:
+            logger.info(f"Draft (id={self.id}) updated.")
+        # Files are sent after the metadata: their absence is not warned, and publish() refuses it
+        invalid = [error for error in self.errors if error.get('field') != 'files.enabled']
+        if invalid:
             fields = '; '.join(
                 f"{error.get('field')}: {' '.join(error.get('messages') or [])}"
-                for error in self.errors
+                for error in invalid
             )
             warnings.warn(f"The draft has invalid fields. {fields}", stacklevel=2)
         return self
@@ -501,7 +552,7 @@ class Draft(Record):
             self._set_data(self.api.http_post(self.links['reserve_doi']).json())
             self._files = files
             if not quietly:
-                print(f"DOI {self.doi} reserved.")
+                logger.info(f"DOI {self.doi} reserved.")
         return self
 
     def publish(self, quietly: bool = False) -> Self:
@@ -513,7 +564,7 @@ class Draft(Record):
         """
         self._set_data(self.api.http_post(self.links['publish']).json())
         if not quietly:
-            print(f"Draft (id={self.id}) published.")
+            logger.info(f"Draft (id={self.id}) published.")
         return self
 
     def import_files(self, quietly: bool = False) -> Self:
@@ -529,7 +580,7 @@ class Draft(Record):
         self.api.http_post(self.links['self'] + '/actions/files-import')
         self.refresh_files()
         if not quietly:
-            print(f"Draft (id={self.id}): {len(self.files)} file(s) imported.")
+            logger.info(f"Draft (id={self.id}): {len(self.files)} file(s) imported.")
         return self
 
     def delete(self, quietly: bool = False) -> None:
@@ -541,7 +592,7 @@ class Draft(Record):
         """
         self.api.http_delete(self.links['self'])
         if not quietly:
-            print(f"Draft (id={self.id}) deleted.")
+            logger.info(f"Draft (id={self.id}) deleted.")
 
     def upload_file(
         self,
@@ -557,7 +608,9 @@ class Draft(Record):
         A file that is already in the draft with the same content is not sent again. A file with the
         same name and other content is replaced. After the upload, the size and the checksum
         computed by the service must match the local file. The upload is tried again after a
-        connection or server failure, always from the start of the file.
+        connection or server failure, always from the start of the file. It is not tried again
+        after a 429: `zen.http` waited already, so the error is raised. If the file changes
+        during the upload, the next try sends the new content, and a warning tells it.
 
         Args:
             filename (str): The local file, or its URL.
@@ -584,24 +637,76 @@ class Draft(Record):
                 os.makedirs(tempdir, exist_ok=True)
                 tempfile = os.path.join(tempdir, os.path.basename(key))
                 filename = download_file(filename, tempfile)
-            size = os.path.getsize(filename)
+            # The date is read before the checksum: a change in between shows at the next try
+            stat = os.stat(filename)
+            size, date = stat.st_size, stat.st_mtime_ns
             md5 = checksum(filename, 'md5')
-            retries = 1
+            changed = False
+            lengths: list[float] = []
+            errors: list[str] = []
             while True:
+                start = monotonic()
                 try:
                     return self._upload_once(filename, key, size, md5, quietly)
                 except Exception as error:
-                    if not is_transient(error) or retries >= max_retries:
+                    if not is_transient(error):
                         raise
+                    lengths.append(monotonic() - start)
+                    errors.append(str(error).rstrip('.'))
+                    # A wrong size or checksum may come from a file that changed during the upload
+                    stat = os.stat(filename)
+                    if isinstance(error, UploadError) or (stat.st_size, stat.st_mtime_ns) != (
+                        size,
+                        date,
+                    ):
+                        size, date = stat.st_size, stat.st_mtime_ns
+                        new_md5 = checksum(filename, 'md5')
+                        if new_md5 != md5:
+                            changed = True
+                            md5 = new_md5
+                            if not quietly:
+                                logger.warning(f"The file '{filename}' changed during the upload.")
+                    cut = _cut_after(lengths, errors)
+                    if len(lengths) >= max_retries or cut is not None:
+                        failed = UploadError(
+                            self._not_sent(key, size, lengths, errors[-1], cut, changed)
+                        )
+                        failed.error = error  # The last error, kept out of the traceback
+                        raise failed from None
                     delay = randint(min_delay, max_delay)
                     if not quietly:
-                        print(f"Attempt {retries} failed: {error}")
-                        print(f"Retrying in {delay} seconds...")
+                        logger.warning(
+                            f"'{key}', try {len(lengths)} of {max_retries}, failed after "
+                            + f'{lengths[-1]:.0f} s: {errors[-1]}. Trying again in {delay} s.'
+                        )
                     sleep(delay)
-                    retries += 1
         finally:
             if tempfile is not None and os.path.isfile(tempfile):
                 os.remove(tempfile)
+
+    def _not_sent(
+        self,
+        key: str,
+        size: int,
+        lengths: list[float],
+        error: str,
+        cut: float | None,
+        changed: bool = False,
+    ) -> str:
+        """The message of an upload that failed: what, where, why, and what to do."""
+        host = urlsplit(self.links['self']).netloc
+        text = (
+            f"'{key}' ({size_text(size)}) was not sent to draft {self.id} ({host}): "
+            + f'{len(lengths)} tries failed. The last: {error}.'
+        )
+        if cut is not None:
+            text += (
+                f' With the same error, each try stopped after about {cut:.0f} s: something on '
+                + 'the way limits how long a request may take, such as a proxy or the service.'
+            )
+        if changed:
+            text += ' The file changed during the tries.'
+        return text + ' Nothing was published, and the draft stays open: run it again to go on.'
 
     def _upload_once(
         self, filename: str, key: str, size: int, md5: str, quietly: bool
@@ -615,7 +720,7 @@ class Draft(Record):
             file = self.files[key]
             if file.status == 'completed' and matches(file):
                 if not quietly:
-                    print(f"File '{key}' is already in the draft.")
+                    logger.info(f"File '{key}' is already in the draft.")
                 return file
             file.delete(quietly=True)
         file = self.files.create(key)
@@ -627,6 +732,6 @@ class Draft(Record):
                 + f"{file.checksum}. Expecting size {size} and checksum md5:{md5}."
             )
         if not quietly:
-            print(f"File '{key}' uploaded.")
+            logger.info(f"File '{key}' uploaded.")
         self.refresh_files()
         return file

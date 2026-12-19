@@ -70,6 +70,7 @@ Examples:
 
         # Upload only new/modified files to Zenodo deposition
         ds.upload()
+        dep.refresh()  # A file that is sent again has another id
 
         # Delete a file from Zenodo deposition
         # This does not affect the local files dataset
@@ -85,13 +86,13 @@ Examples:
         dep.metadata.license = 'cc-by-4.0'
         dep.update()
 
-        # Interacting with Zenodo deposition
-        # Discard any edition in the deposition from Zenodo
-        # If the deposition is not published, delete it from Zenodo
-        dep.discard()
         # Publish the deposition
         # After publication, you cannot add, remove, or update any files
         dep.publish()
+        # Open the published deposition to edit its metadata, and discard the edition
+        # If a deposition was never published, `discard()` deletes it from Zenodo
+        dep.edit()
+        dep.discard()
         # Create a new version of the deposition to add more files
         dep.new_version()
 
@@ -586,6 +587,7 @@ class ZenodoFile(BaseFile):
 
         Raises:
             ValueError: If directory does not exist or file has not a valid download link.
+            APIResponseError: If the service refuses the download of a draft file.
 
         """
         if dirname is None:
@@ -593,11 +595,14 @@ class ZenodoFile(BaseFile):
         if not os.path.isdir(dirname):
             raise ValueError(f"Invalid `dirname` parameter. Directory '{dirname}' is invalid.")
         dest_file = os.path.join(dirname, self['filename'])
-        # Support for draft files
-        url = self.url
-        if url.find('draft/files') > -1:
-            url = self._deposition.api.api.url_token(url)
-        return __utils__.download_file(url, dest_file)
+        if 'draft/files' not in self.url:
+            return __utils__.download_file(self.url, dest_file)
+        # The files of a draft need the token, which the client sends in the header
+        with self._deposition.api.api.request.get(self.url, stream=True) as response:
+            with open(dest_file, 'wb') as file:
+                for chunk in response.iter_content(chunk_size=4096):
+                    file.write(chunk)
+        return dest_file
 
     def refresh(self) -> Self:
         """Refresh the file data from Zenodo."""
@@ -763,7 +768,8 @@ class LocalFiles(_FileDataset):
         >>> local_file_paths = ['examples/file1.csv', 'examples/file2.csv']
         >>> ds = LocalFiles(local_file_paths, dataset_path='examples/dataset.json')
 
-        2. Create or retrieve a deposition
+        2. Create or retrieve a deposition:
+
         >>> zen = Zenodo(url=Zenodo.sandbox_url, token='your_api_token')
         >>> ds.set_deposition(api=zen, create_if_not_exists=True)
         >>> dep = ds.deposition
@@ -827,8 +833,8 @@ class LocalFiles(_FileDataset):
 
         Example:
             >>> ds = LocalFiles.from_template('file{index}_{year}.csv')
-            >>> print(ds.placeholders)
-            {'index', 'year'}
+            >>> print(sorted(ds.placeholders))
+            ['index', 'year']
             >>> ds.expand(index=[10, 20, 30])
             >>> ds.expand(year=['2019', '2020'])
             >>> print(len(ds))
@@ -852,8 +858,11 @@ class LocalFiles(_FileDataset):
             LocalFiles: A new object with the dataset loaded from file.
 
         Example:
-            >>> ds = LocalFiles.from_file('examples/dataset.json')
+            >>> new = LocalFiles(['land_cover.tif'], dataset_path='dataset.json')
+            >>> saved = new.save()
+            >>> ds = LocalFiles.from_file('dataset.json')
             >>> ds.filenames
+            ['land_cover.tif']
 
         """
         warnings.warn(
@@ -1418,13 +1427,14 @@ class LocalFiles(_FileDataset):
             1. Upload files to a Zenodo deposition:
 
             >>> from zen import LocalFiles, Zenodo
-            >>> ds = LocalFiles.from_file('examples/dataset.json)
-            >>> ds.set_deposition(Zenodo.sandbox_url, token='your_api_token')
+            >>> zen = Zenodo(Zenodo.sandbox_url, 'your_api_token')
+            >>> ds = LocalFiles(['land_cover.tif'], dataset_path='dataset.json')
+            >>> ds = ds.set_deposition(zen, create_if_not_exists=True)
             >>> ds.upload()
 
-            This example uploads files to the specified Zenodo deposition (`my_deposition`) and
-            shows a progress bar during the upload. It won't re-upload files that already exist
-            in the deposition.
+            This example creates a deposition in the sandbox, links it to the dataset and uploads
+            the files. It shows a progress bar during the upload. It won't re-upload files that
+            already exist in the deposition.
 
             2. Forcefully re-upload all files to a Zenodo deposition:
 
@@ -1494,7 +1504,7 @@ class LocalFiles(_FileDataset):
             >>> ds = LocalFiles.from_template('file{index}.csv')
             >>> ds.expand(index=[1, 2, 3])
             >>> ds.summary()
-            {'index_min': '1', 'index_max': '3'}
+            {'index_min': 1, 'index_max': 3}
 
             2. Create a templated metadata and render personalized description
 

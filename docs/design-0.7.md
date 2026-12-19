@@ -1,6 +1,6 @@
 # zen 0.7.0: three layers
 
-Draft for review. Nothing here is code yet.
+This is the design of 0.7.0, as released.
 
 zen was made to publish large datasets: hundreds of files, named by a convention, in many records
 that each make sense alone and link to the others. You describe the dataset once. zen knows what is
@@ -51,8 +51,9 @@ part = monthly.filter(start=('20000101', '20021231'))
 - `summary` gives the values for the placeholders of the metadata.
 - A file can be local or at a URL. One at a URL is downloaded just before its upload.
 
-`FileSet` is today's `LocalFiles`, without the tie to a deposition, and `SourceFile` is its
-`LocalFile`. `LocalFiles` stays for the old API. `FileSet.from_file` reads its `dataset.json`.
+`FileSet` takes the place of `LocalFiles`, without the tie to a deposition, and `SourceFile` the
+place of `LocalFile`. `LocalFiles` stays for the old API. `FileSet.from_file` reads the
+`dataset.json` of `LocalFiles`.
 
 ### Documented metadata
 
@@ -98,15 +99,17 @@ records below it, and each keeps its own file. When the collection is in your wa
 ### A dataset record
 
 ```python
-from zen import FileSet, Metadata, DatasetRecord, Zenodo
+from zen import FileSet, Metadata, Person, DatasetRecord, Zenodo
 
-zen = Zenodo(token=token)
+zen = Zenodo(url=Zenodo.sandbox_url, token=token)
 files = FileSet.from_template('lc_{year}.tif', root='maps/')
 files.expand(year=range(2000, 2021))
 
 lc = DatasetRecord('lc.json', files, metadata=Metadata(
     resource_type='dataset',
     title='Land cover of the Cerrado, {year_min} to {year_max}',
+    publication_date='2026-12-17',
+    creators=[Person('Silva, Ana')],
 ))
 lc.plan(zen)       # what would change, without changing anything
 lc.sync(zen)       # create the draft or open it, send the metadata and the changed files
@@ -120,29 +123,33 @@ The water vapor dataset of 2023, published in 11 records
 collection:
 
 ```python
-from zen import DatasetCollection, Metadata, Zenodo
+from zen import DatasetCollection, Metadata, Person, Zenodo
 
 wv = DatasetCollection(
     'wv/',      # one state file per record in this folder
     metadata=Metadata(
         resource_type='dataset',
-        title='Monthly aggregated Water Vapor MODIS MCD19A2 (1 km): {part} ({year_min}-{year_max})',
+        publication_date='2026-12-17',
+        creators=[Person('Silva, Ana')],
+        title='Monthly aggregated Water Vapor MODIS MCD19A2 (1 km): {part} ({start_min}-{end_max})',
         description=open('wv/description.html').read(),
-        dates=[{'date': '{start_min}/{end_max}', 'type': 'collected'}],
+        dates=[{'date': '2000/2022', 'type': {'id': 'collected'}}],
     ),
 )
 wv.add('Long-term data', long_term, preview='wv/preview_long-term.png')
 for first in range(2000, 2023, 3):
-    wv.add('Monthly time-series', monthly.filter(year=range(first, first + 3)),
-           preview='wv/preview_monthly.png')
-wv.add('Yearly time-series', yearly.filter(year=range(2000, 2012)), preview='wv/preview_yearly.png')
-wv.add('Yearly time-series', yearly.filter(year=range(2012, 2023)), preview='wv/preview_yearly.png')
+    years = (f'{first}0101', f'{first + 2}1231')
+    wv.add('Monthly time-series', monthly.filter(start=years), preview='wv/preview_monthly.png')
+for years in (('20000101', '20111231'), ('20120101', '20221231')):
+    wv.add('Yearly time-series', yearly.filter(start=years), preview='wv/preview_yearly.png')
 
-zen = Zenodo(token=token)
+zen = Zenodo(url=Zenodo.sandbox_url, token=token)
 wv.plan(zen)
 wv.sync(zen)
 wv.publish(zen)     # after your review
 ```
+
+`monthly` is the set of files above; `long_term` and `yearly` are made the same way.
 
 `plan` says what `sync` would do, part by part. With the sizes of those records:
 
@@ -186,24 +193,28 @@ wv.publish(zen)
 
 ### The state file
 
-The state file of a dataset record is a small database. For each file it keeps the checksum, size and date of
-the local file, and the checksum of what was sent; and it keeps what Zenodo answered about the
-record. `sync` compares them, so it knows, without asking, what is new, what changed, what was
-removed, and what is already there.
+The state file of a dataset record is a small database. For each file it keeps one checksum, with the
+size and the date of the file. It also keeps what the service answered about the record, and the last
+metadata sent. Each time, `sync` asks the service for the record and its files, and compares their
+checksums with the ones of the state. So it knows what is new, what changed, what was removed, and
+what is already there.
 
 This covers what happens while a dataset is made:
 
 - **A file changes in the middle of a sync.** Someone finds a problem, the file is made again. If it
   was already sent, the next `sync` sees the new checksum and sends it again. If it changes during its
-  upload, the check after the upload fails, and the file is sent again.
+  upload, the check after the upload fails. The next try reads the size, the date and the checksum of
+  the file again, warns that it changed, and sends the new content. If it changes in each try, the
+  sync stops with an error. Run it again when the file is ready.
 - **A file leaves the dataset.** `plan` shows it, and `sync` removes it from the draft.
 - **A new version.** Zenodo starts a new version without files. `new_version` brings the files of the
   version before (the action `files-import`, the same that the website uses), so `sync` sends only the
   files that changed, and removes the ones that left.
 - **A sync that stops.** The file is saved after each upload, so the next run goes on from there.
 
-The file is only a cache: if it is lost, `sync` rebuilds it from the checksums on Zenodo, and sends
-nothing that is already there.
+If the state file is lost, give the id of the record:
+`DatasetRecord('lc.json', files, metadata, record='<id>')`. The files already there are not sent
+again. Without the id, `sync` makes a new record.
 
 ## The old API
 
@@ -227,18 +238,6 @@ at the top that points to it.
 
 The schemas and the Zenodo code that zen follows, each from a fixed commit, and the vocabularies of
 the day. `make reference` downloads them again. They stay in the repository, out of the package.
-
-## Order of the work
-
-Each step is one pull request; 0.7.0 is tagged after the last.
-
-1. Layer 1 fixes, and `reference/`.
-2. Layer 2: `Metadata`, `Person`, `Organization`, custom fields, vocabularies, placeholders on drafts.
-3. Layer 2: `FileSet`, from `LocalFiles`, with `upload(draft)`.
-4. Layer 3: `DatasetRecord`, with its state file, `plan`, `sync`, `publish` and `new_version`.
-5. Layer 3: `DatasetCollection`, with the links and the checks across records.
-6. The warnings, `docs/migrate.md`, and the note in `docs/old-api.md`.
-7. The README.
 
 ## Decided
 

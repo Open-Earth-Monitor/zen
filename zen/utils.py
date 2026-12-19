@@ -7,10 +7,7 @@ Examples:
     The primary purpose of these functions is for internal use by the package, but users can also
     utilize them::
 
-        from zen.api import load_json, save_json, download_file, checksum
-
-        # Load JSON data from a file
-        data = load_json('data.json')
+        from zen.utils import load_json, save_json, download_file, checksum
 
         # Create a dictionary to save as JSON
         data = {'name': 'John', 'age': 30}
@@ -18,13 +15,16 @@ Examples:
         # Save the dictionary as JSON to a file
         save_json(data, 'data.json')
 
+        # Load JSON data from a file
+        data = load_json('data.json')
+
         # Download a file from a URL and save it locally
-        url = 'https://example.com/file1.csv'
-        dest_file = 'file1.csv'
+        url = 'https://zenodo.org/api/records/123456/files/land_cover.tif/content'
+        dest_file = 'land_cover_copy.tif'
         download_file(url, dest_file)
 
         # Calculate the MD5 checksum hash of a local file
-        filename = 'file1.csv'
+        filename = 'land_cover_copy.tif'
         hash_value = checksum(filename, 'md5')
         print(f"MD5 hash of file '{filename}': {hash_value}")
 
@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import os
 import re
 import sys
@@ -56,6 +57,10 @@ def merge(dict1: dict[str, Any] | None, dict2: dict[str, Any] | None) -> dict[st
 class FileReader:
     """Reads a file in chunks, to be sent as the body of a request, with an optional progress bar.
 
+    Each iteration starts at the beginning of the file and of the bar, with the present size of
+    the open file as its total, so a request that the service refused can be sent again, also when
+    the file changed during the wait. `len()` is that size too.
+
     Args:
         filename (str): The file to read.
         chunk_size (int): The number of bytes of each chunk.
@@ -75,6 +80,8 @@ class FileReader:
         )
 
     def __iter__(self):
+        self.file.seek(0)
+        self.progress.reset(total=len(self))
         while True:
             data = self.file.read(self.chunk_size)
             if not data:
@@ -84,7 +91,7 @@ class FileReader:
             self.progress.update(len(data))
 
     def __len__(self) -> int:
-        return self.file_size
+        return os.fstat(self.file.fileno()).st_size
 
     def __enter__(self):
         return self
@@ -171,8 +178,9 @@ def download_file(url: str, dest_file: str) -> str:
             'http://').
 
     Example:
-        >>> download_file('https://example.com/file.txt', 'local_file.txt')
-        'local_file.txt'
+        >>> url = 'https://zenodo.org/api/records/123456/files/land_cover.tif/content'
+        >>> download_file(url, 'local_file.tif')
+        'local_file.tif'
 
     """
     if not url.startswith(valid_schemas):
@@ -244,8 +252,8 @@ class Placeholder(dict):
 
         >>> from zen import Metadata, Placeholder
         >>> template = Metadata(title='Water vapor {period}', creators=Placeholder('authors'))
-        >>> template.placeholders
-        {'period', 'authors'}
+        >>> sorted(template.placeholders)
+        ['authors', 'period']
         >>> meta = template.render({'period': '2000-2022', 'authors': ['Silva, Ana']})
 
     """
@@ -263,9 +271,9 @@ def replace(obj: Any, replacements: dict[str, Any], schema: str | None = 'zen:')
     A placeholder is a special identifier used within a text or data structure that serves as a
     temporary representation. They mark values that need to be replaced with specific content or
     data during processing. This function identifies and lists all string and dictionary
-    placeholders found within the `obj` value. A placeholder name must start with a letter or digit
-    [a-zA-Z0-9] and can be followed by letters, digits, or underscore character. For example, valid
-    placeholder names include 'var1', '_age_' and 'full_name', but not '9fields'.
+    placeholders found within the `obj` value. A placeholder name must start with a letter or an
+    underscore (``[a-zA-Z_]``) and can be followed by letters, digits, or underscore character. For
+    example, valid placeholder names include 'var1', '_age_' and 'full_name', but not '9fields'.
 
     There are two types of placeholders that this function can handle:
 
@@ -296,8 +304,8 @@ def replace(obj: Any, replacements: dict[str, Any], schema: str | None = 'zen:')
         obj (Any): The data object containing strings or dictionary placeholders to be replaced.
         replacements (Dict[str, Any]): A dictionary mapping placeholder names to their replacement
             values.
-        schema (Optional[str]='zen:'): URI schema to match dictionary placeholders. None value
-        disable dictionary placeholders.
+        schema (Optional[str]): URI schema to match dictionary placeholders. The default is
+            'zen:'. None leaves the dictionary placeholders out.
 
     Returns:
         Any: The data object with replaced string placeholders.
@@ -312,7 +320,7 @@ def replace(obj: Any, replacements: dict[str, Any], schema: str | None = 'zen:')
 
         >>> result = replace(data, replacements)
         >>> print(result)
-        {'name': 'Alice', 'age': 25}
+        {'name': 'Alice', 'age': '25'}
 
         The function can handle nested dictionaries and lists:
 
@@ -324,7 +332,7 @@ def replace(obj: Any, replacements: dict[str, Any], schema: str | None = 'zen:')
 
         >>> result = replace(data, replacements)
         >>> print(result)
-        {'name': 'Hello, Alice!', 'info': {'age': 25}, 'scores': [85, 90, '95']}
+        {'name': 'Hello, Alice!', 'info': {'age': '25'}, 'scores': [85, 90, '95']}
 
         Note that 'score' placeholder was converted to string as it is a string placeholder, despite
         the replacing value is a number. To replace values to types other than strings, please use
@@ -333,10 +341,12 @@ def replace(obj: Any, replacements: dict[str, Any], schema: str | None = 'zen:')
         Dictionary placeholder examples:
 
         >>> data = {
-            "$ref": "zen:external_ref",
-            "name": "John",
-            "age": 30
-        }
+        ...     "$ref": "zen:external_ref",
+        ...     "name": "John",
+        ...     "age": 30
+        ... }
+        >>> replace(data, {'external_ref': {'id': 1}})
+        {'id': 1}
 
         In this example, the '$ref' key replaces the entire object with the content of
         'zen:external_ref', and the "name" and "age" properties are discarded.
@@ -384,9 +394,9 @@ def find_placeholders(obj: Any, schema: str | None = 'zen:') -> set[str]:
     A placeholder is a special identifier used within a text or data structure that serves as a
     temporary representation. They mark values that need to be replaced with specific content or
     data during processing. This function identifies and lists all string and dictionary
-    placeholders found within the `obj` value. A placeholder name must start with a letter or digit
-    [a-zA-Z0-9] and can be followed by letters, digits, or underscore character. For example, valid
-    placeholder names include 'var1', '_age_' and 'full_name', but not '9fields'.
+    placeholders found within the `obj` value. A placeholder name must start with a letter or an
+    underscore (``[a-zA-Z_]``) and can be followed by letters, digits, or underscore character. For
+    example, valid placeholder names include 'var1', '_age_' and 'full_name', but not '9fields'.
 
     There are two types of placeholders that this function can handle:
 
@@ -406,8 +416,8 @@ def find_placeholders(obj: Any, schema: str | None = 'zen:') -> set[str]:
     Args:
         obj (Any): Any data containing strings placeholders or dictionary placeholders to be
             identified.
-        schema (Optional[str]='zen:'): URI schema to match dictionary placeholders. None value
-        disable dictionary placeholders.
+        schema (Optional[str]): URI schema to match dictionary placeholders. The default is
+            'zen:'. None leaves the dictionary placeholders out.
 
     Returns:
         Set[str]: A set containing all placeholder names found in the `obj` value.
@@ -420,11 +430,11 @@ def find_placeholders(obj: Any, schema: str | None = 'zen:') -> set[str]:
         Calling `find_placeholders(data)` will identify the placeholders:
 
         >>> placeholders = find_placeholders(data)
-        >>> print(placeholders)
-        {'name', 'score', 'var1'}
+        >>> print(sorted(placeholders))
+        ['name', 'var1']
 
-        Note that in this example, the expantion of "var1" dictionary placeholder will discard the
-        'score' key.
+        Note that in this example, the expansion of the "var1" dictionary placeholder would discard
+        the 'score' key, so 'score' is not found.
 
         The function can handle nested dictionaries and lists:
 
@@ -433,8 +443,8 @@ def find_placeholders(obj: Any, schema: str | None = 'zen:') -> set[str]:
         Calling `find_placeholders(data_list)` will identify placeholders in nested structures:
 
         >>> placeholders = find_placeholders(data_list)
-        >>> print(placeholders)
-        {'greet', 'day'}
+        >>> print(sorted(placeholders))
+        ['day', 'greet']
 
     """
     placeholder_string = r'\{' + placeholder_name + r'\}'
@@ -588,3 +598,23 @@ def deprecated(old: str, new: str) -> None:
         DeprecationWarning,
         stacklevel=level,
     )
+
+
+def size_text(size: float) -> str:
+    """A size in bytes, as text in decimal units, such as '2.2 GB'."""
+    for unit in ('bytes', 'KB', 'MB', 'GB'):
+        if size < 1000 or unit == 'GB':
+            return f'{size} {unit}' if unit == 'bytes' else f'{size:.1f} {unit}'
+        size /= 1000
+    return f'{size:.1f} TB'
+
+
+# The messages of zen: what it does, and the tries that failed. They go to stderr by default, as the
+# progress bars. To handle them yourself: `logger.handlers.clear(); logger.propagate = True`.
+logger = logging.getLogger('zen')
+if not logger.handlers:
+    _handler = logging.StreamHandler()
+    _handler.setFormatter(logging.Formatter('%(message)s'))
+    logger.addHandler(_handler)
+    logger.setLevel(logging.INFO)
+    logger.propagate = False

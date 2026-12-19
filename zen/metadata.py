@@ -16,7 +16,7 @@ Examples:
             title='My Dataset',
             description='Description of the dataset',
             creators=[Creators.new(name='Doe, John')],
-            access_right='Open Access',
+            access_right='embargoed',
             license='cc-by',
             embargo_date='2024-01-01'
         )
@@ -26,14 +26,14 @@ Examples:
             title='My Dataset',
             description='Description of the {the_type} dataset',
             creators=Placeholder('the_authors'),
-            access_right='Open Access',
+            access_right='embargoed',
             license='cc-by',
             embargo_date='2024-01-01'
         )
 
         # Show placeholders
         print(meta.placeholders)
-        #> {'the_type', 'the_authors'}
+        #> {'the_type', 'the_authors'}, in any order
 
         # Render metadata
         replacements = {
@@ -1487,6 +1487,7 @@ class Metadata(_MetaBaseObject):
         Lists all the contributors of the deposition (e.g. editors, data curators, etc.).
 
         Each array element is an object with the attributes:
+
         * name: Name of creator in the format Family name, Given names
         * type: Contributor type. Controlled vocabulary (Please, see
           `Contributors.contributor_types`)
@@ -1652,8 +1653,8 @@ class Metadata(_MetaBaseObject):
         List of locations
             * lat (double): latitude
             * lon (double): longitude
-            * place (Type: string): place's name (required)
-            * description (Type: string): place's description (optional)
+            * place (text): place's name (required)
+            * description (text): place's description (optional)
 
         Example: [{"lat": 34.02577, "lon": -118.7804, "place": "Los Angeles"},
                   {"place": "Mt.Fuji, Japan",
@@ -1673,10 +1674,10 @@ class Metadata(_MetaBaseObject):
         """List of dates associated with the deposition.
 
         List of date intervals
-            * start (ISO date Type: string): start date (*)
-            * end (ISO date Type: string): end date (*)
+            * start (an ISO date): start date (*)
+            * end (an ISO date): end date (*)
             * type (Collected, Valid, Withdrawn): The interval's type (required)
-            * description (Type: string): The interval's description (optional)
+            * description (text): The interval's description (optional)
 
         Note that you have to specify at least a start or end date. For an exact date, use the
         same value for both start and end.

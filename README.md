@@ -16,7 +16,7 @@ of files, in many records, is kept in step with a few lines.
 ## Install
 
 ```bash
-pip install 'git+https://github.com/rolfsimoes/zen@v0.7.0'
+pip install 'git+https://github.com/rolfsimoes/zen@v0.7.1'
 ```
 
 ## Read a record
@@ -94,7 +94,9 @@ draft.publish()
 ```
 
 Run the script again and it goes on with the same draft, saved in `draft.json`. A file already there
-is not sent again. When it works, change `Zenodo.sandbox_url` to `Zenodo.url`.
+is not sent again. When it works, go to the real Zenodo: change `Zenodo.sandbox_url` to `Zenodo.url`,
+use a token made at https://zenodo.org, and another file in place of `draft.json`, which is of the
+sandbox.
 
 Each field of `Metadata` is documented: `help(Metadata.creators)` says what it takes. The values of
 a field such as `resource_type` or `rights` come from the vocabularies of Zenodo:
@@ -113,10 +115,13 @@ cc-by-nc-4.0
 
 ## A new version
 
+A new version starts without `publication_date` and `version`, so set both:
+
 ```python
 record = zen.get_record('123456')
 draft = record.new_version()
 draft.import_files()               # the files of the version before
+draft.metadata.publication_date = '2027-01-15'
 draft.metadata.version = 'v2'
 draft.update()
 draft.upload_file('land_cover.tif')
@@ -148,6 +153,9 @@ lc.publish(zen)         # after your review on the website
 
 `lc.json` keeps the record and the checksums. Change a file and run it again: `sync` sends only what
 changed. It never publishes, and on a published record it asks for `lc.new_version(zen)` first.
+
+When the service limits the requests, zen says so in the log, waits the time that the service tells
+and goes on.
 
 A record holds up to 50 GB on Zenodo. A larger dataset goes in parts, one record each, linked in
 order:
@@ -186,6 +194,8 @@ draft = rdm.create_draft()
 ## More
 
 - [examples/draft.py](examples/draft.py): a complete script that stops before publishing.
+- Notebooks in [examples/](examples/): `basics.ipynb` (search and publish), `files.ipynb` (files and
+  datasets in parts), `licenses.ipynb` (licenses) and `new_version.ipynb` (new versions).
 - [docs/migrate.md](docs/migrate.md): from the old API to this one, case by case.
 - [docs/old-api.md](docs/old-api.md): the old deposition API, which still works.
 - [docs/design-0.7.md](docs/design-0.7.md): how zen is built, in three layers.
@@ -193,6 +203,10 @@ draft = rdm.create_draft()
 
 ## License and funding
 
-MIT, © OpenGeoHub Foundation, 2023-2026. Funded by the European Commission through
+zen began in [Open-Earth-Monitor/zen](https://github.com/Open-Earth-Monitor/zen), at the OpenGeoHub
+Foundation. Since 2026 its author maintains it as a volunteer.
+
+MIT, © OpenGeoHub Foundation, 2023-2025, and Rolf Simoes, 2026. The work at the foundation was funded
+by the European Commission through
 [Open-Earth-Monitor](https://earthmonitor.org/) ([101059548](https://cordis.europa.eu/project/id/101059548))
 and [AI4SoilHealth](https://ai4soilhealth.eu/) ([101086179](https://cordis.europa.eu/project/id/101086179)).

@@ -1,5 +1,6 @@
 import json
 import os
+import warnings
 
 from tests.test_draft import ServiceTest
 from zen import DatasetRecord, FileSet, Metadata, Person
@@ -16,7 +17,12 @@ class RecordTest(ServiceTest):
         return FileSet.from_template('lc_{year}.tif', root=self.dir).expand(year=list(years))
 
     def template(self, title='Land cover, {year_min} to {year_max}'):
-        return Metadata(resource_type='dataset', title=title, creators=[Person('Silva, Ana')])
+        return Metadata(
+            resource_type='dataset',
+            title=title,
+            publication_date='2024-01-01',
+            creators=[Person('Silva, Ana')],
+        )
 
     def record(self, **kwargs):
         kwargs.setdefault('files', self.files())
@@ -31,6 +37,23 @@ class RecordTest(ServiceTest):
         record.sync(self.zen, quietly=True)
         record.publish(self.zen, quietly=True)
         return record
+
+
+class TestWarnings(RecordTest):
+    def caught(self, function):
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter('always')
+            function()
+        return [str(warning.message) for warning in caught]
+
+    def test_sync_does_not_warn_about_the_files_it_sends_after_the_metadata(self):
+        self.assertEqual(self.caught(lambda: self.record().sync(self.zen, quietly=True)), [])
+
+    def test_sync_warns_about_an_invalid_field_once(self):
+        record = self.record(metadata=Metadata(resource_type='dataset'))
+        (message,) = self.caught(lambda: record.sync(self.zen, quietly=True))
+        self.assertIn('metadata.title', message)
+        self.assertNotIn('files.enabled', message)
 
 
 class TestNewRecord(RecordTest):

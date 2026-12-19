@@ -23,6 +23,7 @@ class CollectionTest(ServiceTest):
             Metadata(
                 resource_type='dataset',
                 title='Land cover: {part}, {year_min} to {year_max}',
+                publication_date='2024-01-01',
                 creators=[Person('Silva, Ana')],
             ),
         )

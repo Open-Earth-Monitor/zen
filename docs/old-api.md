@@ -45,7 +45,7 @@ ds.set_deposition(api=zen, create_if_not_exists=True)
 ds.save()
 ds.upload()
 
-ds = LocalFiles.from_file('examples/dataset.json')
+ds = LocalFiles.from_file('examples/dataset.json')   # it also gives its own warning
 ds.set_deposition(api=zen)
 ds.add(['examples/file3.csv'])
 ds.save()
@@ -85,9 +85,6 @@ In both cases, `ds.summary()` gives the values for the placeholders of the metad
 dep.update(replacements=ds.summary())
 ```
 
-## Notebooks
+## A complete script
 
-- [examples/basics.ipynb](../examples/basics.ipynb), [examples/files.ipynb](../examples/files.ipynb),
-  [examples/licenses.ipynb](../examples/licenses.ipynb) and
-  [examples/new_version.ipynb](../examples/new_version.ipynb)
-- [examples/example.py](../examples/example.py): a script of the whole path
+- [examples/example.py](../examples/example.py): a script of the whole path with the old API

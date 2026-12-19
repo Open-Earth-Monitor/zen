@@ -13,7 +13,11 @@ Examples:
 
         from zen import Metadata, Organization, Person
 
-        meta = Metadata(resource_type='dataset', title='Land cover of the Cerrado')
+        meta = Metadata(
+            resource_type='dataset',
+            title='Land cover of the Cerrado',
+            publication_date='2021-06-30',
+        )
         meta.creators.add('Silva, Ana', orcid='0000-0002-1825-0097', affiliation='OpenGeoHub')
         meta.creators.add(Organization('OpenGeoHub'))
         meta.rights.add('cc-by-4.0')
@@ -580,7 +584,7 @@ def _nested(name: str, doc: str) -> property:
                 )
         self[key] = value
 
-    return property(get, put, doc=f"{doc} A dict with: {', '.join(keys)}.")
+    return property(get, put, doc=f"{doc} A dict with `{'`, `'.join(keys)}`.")
 
 
 class CustomFields(dict):
@@ -609,7 +613,7 @@ class CustomFields(dict):
 
     @property
     def code_repository(self) -> str | None:
-        """The address of the repository of the software ('code:codeRepository')."""
+        """The address of the repository of the software (``code:codeRepository``)."""
         return self.get('code:codeRepository')
 
     @code_repository.setter
@@ -618,7 +622,7 @@ class CustomFields(dict):
 
     @property
     def programming_languages(self) -> list[str] | None:
-        """The languages of the software, by id, such as 'python' ('code:programmingLanguage')."""
+        """The languages of the software, by id, such as 'python' (``code:programmingLanguage``)."""
         value = self.get('code:programmingLanguage')
         return (
             value
@@ -634,7 +638,7 @@ class CustomFields(dict):
 
     @property
     def development_status(self) -> str | None:
-        """The status of the software, by id, such as 'active' ('code:developmentStatus')."""
+        """The status of the software, by id, such as 'active' (``code:developmentStatus``)."""
         return _id_of(self.get('code:developmentStatus'))
 
     @development_status.setter
@@ -730,7 +734,7 @@ class Metadata(dict):
     description = _text('description', 'The description. It can have HTML.')
     publisher = _text(
         'publisher',
-        "Who publishes the work. A DOI is not registered without it: a draft created by `Zenodo` "
+        "Who publishes the work. A DOI is not registered without it. A draft created by `Zenodo` "
         + "starts with 'Zenodo'.",
     )
     publication_date = _text(

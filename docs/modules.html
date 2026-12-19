@@ -1,17 +1,17 @@
-
 <!DOCTYPE html>
 
-<html lang="en">
+<html lang="en" data-content_root="./">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>zen &#8212; zen  documentation</title>
-    <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
-    <link rel="stylesheet" type="text/css" href="_static/alabaster.css" />
-    <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
-    <script src="_static/doctools.js"></script>
-    <script src="_static/sphinx_highlight.js"></script>
+    <title>zen &#8212; zen 0.7.1 documentation</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=27fed22d" />
+    <script src="_static/documentation_options.js?v=5a057da9"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="api module" href="api.html" />
@@ -19,8 +19,9 @@
    
   <link rel="stylesheet" href="_static/custom.css" type="text/css" />
   
+
   
-  <meta name="viewport" content="width=device-width, initial-scale=0.9, maximum-scale=0.9" />
+  
 
   </head><body>
   
@@ -33,13 +34,12 @@
           <div class="body" role="main">
             
   <section id="zen">
-<h1>zen<a class="headerlink" href="#zen" title="Permalink to this heading">¶</a></h1>
+<h1>zen<a class="headerlink" href="#zen" title="Link to this heading">¶</a></h1>
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="api.html">api module</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="api.html#zen.api.APIResponseError"><code class="docutils literal notranslate"><span class="pre">APIResponseError</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="api.html#zen.api.APIResponseError.bad_status_codes"><code class="docutils literal notranslate"><span class="pre">APIResponseError.bad_status_codes</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="api.html#zen.api.APIResponseError.get_respose_description"><code class="docutils literal notranslate"><span class="pre">APIResponseError.get_respose_description()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="api.html#zen.api.APIZenodo"><code class="docutils literal notranslate"><span class="pre">APIZenodo</span></code></a><ul>
@@ -89,6 +89,7 @@
 <li class="toctree-l3"><a class="reference internal" href="api.html#zen.api.Zenodo.licenses"><code class="docutils literal notranslate"><span class="pre">Zenodo.licenses</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api.html#zen.api.Zenodo.max_deposition_files"><code class="docutils literal notranslate"><span class="pre">Zenodo.max_deposition_files</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api.html#zen.api.Zenodo.max_storage_size"><code class="docutils literal notranslate"><span class="pre">Zenodo.max_storage_size</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api.html#zen.api.Zenodo.publisher"><code class="docutils literal notranslate"><span class="pre">Zenodo.publisher</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api.html#zen.api.Zenodo.records"><code class="docutils literal notranslate"><span class="pre">Zenodo.records</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api.html#zen.api.Zenodo.sandbox_url"><code class="docutils literal notranslate"><span class="pre">Zenodo.sandbox_url</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api.html#zen.api.Zenodo.url"><code class="docutils literal notranslate"><span class="pre">Zenodo.url</span></code></a></li>
@@ -126,6 +127,11 @@
 <li class="toctree-l3"><a class="reference internal" href="dataset.html#zen.dataset.Deposition.refresh"><code class="docutils literal notranslate"><span class="pre">Deposition.refresh()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="dataset.html#zen.dataset.Deposition.title"><code class="docutils literal notranslate"><span class="pre">Deposition.title</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="dataset.html#zen.dataset.Deposition.update"><code class="docutils literal notranslate"><span class="pre">Deposition.update()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="dataset.html#zen.dataset.DepositionClient"><code class="docutils literal notranslate"><span class="pre">DepositionClient</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="dataset.html#zen.dataset.DepositionClient.api"><code class="docutils literal notranslate"><span class="pre">DepositionClient.api</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="dataset.html#zen.dataset.DepositionClient.depositions"><code class="docutils literal notranslate"><span class="pre">DepositionClient.depositions</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="dataset.html#zen.dataset.DepositionFiles"><code class="docutils literal notranslate"><span class="pre">DepositionFiles</span></code></a><ul>
@@ -178,6 +184,270 @@
 <li class="toctree-l3"><a class="reference internal" href="dataset.html#zen.dataset.ZenodoFile.delete"><code class="docutils literal notranslate"><span class="pre">ZenodoFile.delete()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="dataset.html#zen.dataset.ZenodoFile.download"><code class="docutils literal notranslate"><span class="pre">ZenodoFile.download()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="dataset.html#zen.dataset.ZenodoFile.refresh"><code class="docutils literal notranslate"><span class="pre">ZenodoFile.refresh()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="description.html">description module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="description.html#zen.description.AdditionalDescriptions"><code class="docutils literal notranslate"><span class="pre">AdditionalDescriptions</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.AdditionalDescriptions.key"><code class="docutils literal notranslate"><span class="pre">AdditionalDescriptions.key</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.AdditionalDescriptions.new"><code class="docutils literal notranslate"><span class="pre">AdditionalDescriptions.new()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="description.html#zen.description.AdditionalTitles"><code class="docutils literal notranslate"><span class="pre">AdditionalTitles</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.AdditionalTitles.key"><code class="docutils literal notranslate"><span class="pre">AdditionalTitles.key</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.AdditionalTitles.new"><code class="docutils literal notranslate"><span class="pre">AdditionalTitles.new()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="description.html#zen.description.Contributors"><code class="docutils literal notranslate"><span class="pre">Contributors</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Contributors.key"><code class="docutils literal notranslate"><span class="pre">Contributors.key</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Contributors.new"><code class="docutils literal notranslate"><span class="pre">Contributors.new()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="description.html#zen.description.Creators"><code class="docutils literal notranslate"><span class="pre">Creators</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Creators.key"><code class="docutils literal notranslate"><span class="pre">Creators.key</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Creators.new"><code class="docutils literal notranslate"><span class="pre">Creators.new()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="description.html#zen.description.CustomFields"><code class="docutils literal notranslate"><span class="pre">CustomFields</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.CustomFields.code_repository"><code class="docutils literal notranslate"><span class="pre">CustomFields.code_repository</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.CustomFields.development_status"><code class="docutils literal notranslate"><span class="pre">CustomFields.development_status</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.CustomFields.fields"><code class="docutils literal notranslate"><span class="pre">CustomFields.fields</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.CustomFields.imprint"><code class="docutils literal notranslate"><span class="pre">CustomFields.imprint</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.CustomFields.journal"><code class="docutils literal notranslate"><span class="pre">CustomFields.journal</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.CustomFields.keys_of"><code class="docutils literal notranslate"><span class="pre">CustomFields.keys_of</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.CustomFields.meeting"><code class="docutils literal notranslate"><span class="pre">CustomFields.meeting</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.CustomFields.programming_languages"><code class="docutils literal notranslate"><span class="pre">CustomFields.programming_languages</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.CustomFields.thesis"><code class="docutils literal notranslate"><span class="pre">CustomFields.thesis</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="description.html#zen.description.Dates"><code class="docutils literal notranslate"><span class="pre">Dates</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Dates.key"><code class="docutils literal notranslate"><span class="pre">Dates.key</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Dates.new"><code class="docutils literal notranslate"><span class="pre">Dates.new()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="description.html#zen.description.Formats"><code class="docutils literal notranslate"><span class="pre">Formats</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Formats.key"><code class="docutils literal notranslate"><span class="pre">Formats.key</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="description.html#zen.description.Funding"><code class="docutils literal notranslate"><span class="pre">Funding</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Funding.key"><code class="docutils literal notranslate"><span class="pre">Funding.key</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Funding.new"><code class="docutils literal notranslate"><span class="pre">Funding.new()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="description.html#zen.description.Identifiers"><code class="docutils literal notranslate"><span class="pre">Identifiers</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Identifiers.key"><code class="docutils literal notranslate"><span class="pre">Identifiers.key</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Identifiers.new"><code class="docutils literal notranslate"><span class="pre">Identifiers.new()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="description.html#zen.description.Languages"><code class="docutils literal notranslate"><span class="pre">Languages</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Languages.key"><code class="docutils literal notranslate"><span class="pre">Languages.key</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Languages.new"><code class="docutils literal notranslate"><span class="pre">Languages.new()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="description.html#zen.description.Locations"><code class="docutils literal notranslate"><span class="pre">Locations</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Locations.key"><code class="docutils literal notranslate"><span class="pre">Locations.key</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Locations.new"><code class="docutils literal notranslate"><span class="pre">Locations.new()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Locations.set"><code class="docutils literal notranslate"><span class="pre">Locations.set()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="description.html#zen.description.Metadata"><code class="docutils literal notranslate"><span class="pre">Metadata</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Metadata.additional_descriptions"><code class="docutils literal notranslate"><span class="pre">Metadata.additional_descriptions</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Metadata.additional_titles"><code class="docutils literal notranslate"><span class="pre">Metadata.additional_titles</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Metadata.contributors"><code class="docutils literal notranslate"><span class="pre">Metadata.contributors</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Metadata.copyright"><code class="docutils literal notranslate"><span class="pre">Metadata.copyright</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Metadata.creators"><code class="docutils literal notranslate"><span class="pre">Metadata.creators</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Metadata.dates"><code class="docutils literal notranslate"><span class="pre">Metadata.dates</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Metadata.description"><code class="docutils literal notranslate"><span class="pre">Metadata.description</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Metadata.formats"><code class="docutils literal notranslate"><span class="pre">Metadata.formats</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Metadata.from_file"><code class="docutils literal notranslate"><span class="pre">Metadata.from_file()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Metadata.funding"><code class="docutils literal notranslate"><span class="pre">Metadata.funding</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Metadata.identifiers"><code class="docutils literal notranslate"><span class="pre">Metadata.identifiers</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Metadata.languages"><code class="docutils literal notranslate"><span class="pre">Metadata.languages</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Metadata.locations"><code class="docutils literal notranslate"><span class="pre">Metadata.locations</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Metadata.placeholders"><code class="docutils literal notranslate"><span class="pre">Metadata.placeholders</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Metadata.publication_date"><code class="docutils literal notranslate"><span class="pre">Metadata.publication_date</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Metadata.publisher"><code class="docutils literal notranslate"><span class="pre">Metadata.publisher</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Metadata.references"><code class="docutils literal notranslate"><span class="pre">Metadata.references</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Metadata.related_identifiers"><code class="docutils literal notranslate"><span class="pre">Metadata.related_identifiers</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Metadata.render"><code class="docutils literal notranslate"><span class="pre">Metadata.render()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Metadata.resource_type"><code class="docutils literal notranslate"><span class="pre">Metadata.resource_type</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Metadata.rights"><code class="docutils literal notranslate"><span class="pre">Metadata.rights</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Metadata.sizes"><code class="docutils literal notranslate"><span class="pre">Metadata.sizes</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Metadata.subjects"><code class="docutils literal notranslate"><span class="pre">Metadata.subjects</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Metadata.title"><code class="docutils literal notranslate"><span class="pre">Metadata.title</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Metadata.version"><code class="docutils literal notranslate"><span class="pre">Metadata.version</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="description.html#zen.description.Organization"><code class="docutils literal notranslate"><span class="pre">Organization</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="description.html#zen.description.Person"><code class="docutils literal notranslate"><span class="pre">Person</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="description.html#zen.description.References"><code class="docutils literal notranslate"><span class="pre">References</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.References.key"><code class="docutils literal notranslate"><span class="pre">References.key</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.References.new"><code class="docutils literal notranslate"><span class="pre">References.new()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="description.html#zen.description.RelatedIdentifiers"><code class="docutils literal notranslate"><span class="pre">RelatedIdentifiers</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.RelatedIdentifiers.key"><code class="docutils literal notranslate"><span class="pre">RelatedIdentifiers.key</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.RelatedIdentifiers.new"><code class="docutils literal notranslate"><span class="pre">RelatedIdentifiers.new()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="description.html#zen.description.Rights"><code class="docutils literal notranslate"><span class="pre">Rights</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Rights.key"><code class="docutils literal notranslate"><span class="pre">Rights.key</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Rights.new"><code class="docutils literal notranslate"><span class="pre">Rights.new()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="description.html#zen.description.Sizes"><code class="docutils literal notranslate"><span class="pre">Sizes</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Sizes.key"><code class="docutils literal notranslate"><span class="pre">Sizes.key</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="description.html#zen.description.Subjects"><code class="docutils literal notranslate"><span class="pre">Subjects</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Subjects.key"><code class="docutils literal notranslate"><span class="pre">Subjects.key</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="description.html#zen.description.Subjects.new"><code class="docutils literal notranslate"><span class="pre">Subjects.new()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="draft.html">draft module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="draft.html#zen.draft.create_draft"><code class="docutils literal notranslate"><span class="pre">create_draft()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="draft.html#zen.draft.get_draft"><code class="docutils literal notranslate"><span class="pre">get_draft()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="draft.html#zen.draft.get_record"><code class="docutils literal notranslate"><span class="pre">get_record()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="draft.html#zen.draft.list_drafts"><code class="docutils literal notranslate"><span class="pre">list_drafts()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="draft.html#zen.draft.load_draft"><code class="docutils literal notranslate"><span class="pre">load_draft()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="draft.html#zen.draft.load_or_create_draft"><code class="docutils literal notranslate"><span class="pre">load_or_create_draft()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="draft.html#zen.draft.search_records"><code class="docutils literal notranslate"><span class="pre">search_records()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="draft.html#zen.draft.vocabulary"><code class="docutils literal notranslate"><span class="pre">vocabulary()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="errors.html">errors module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="errors.html#zen.errors.InvenioRDMError"><code class="docutils literal notranslate"><span class="pre">InvenioRDMError</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="errors.html#zen.errors.InvenioRDMError.bad_status_codes"><code class="docutils literal notranslate"><span class="pre">InvenioRDMError.bad_status_codes</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="errors.html#zen.errors.InvenioRDMError.get_response_description"><code class="docutils literal notranslate"><span class="pre">InvenioRDMError.get_response_description()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="errors.html#zen.errors.UploadError"><code class="docutils literal notranslate"><span class="pre">UploadError</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="errors.html#zen.errors.is_transient"><code class="docutils literal notranslate"><span class="pre">is_transient()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="fileset.html">fileset module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="fileset.html#zen.fileset.DraftLike"><code class="docutils literal notranslate"><span class="pre">DraftLike</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="fileset.html#zen.fileset.DraftLike.files"><code class="docutils literal notranslate"><span class="pre">DraftLike.files</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="fileset.html#zen.fileset.DraftLike.upload_file"><code class="docutils literal notranslate"><span class="pre">DraftLike.upload_file()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="fileset.html#zen.fileset.FileSet"><code class="docutils literal notranslate"><span class="pre">FileSet</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="fileset.html#zen.fileset.FileSet.add"><code class="docutils literal notranslate"><span class="pre">FileSet.add()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="fileset.html#zen.fileset.FileSet.data"><code class="docutils literal notranslate"><span class="pre">FileSet.data</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="fileset.html#zen.fileset.FileSet.expand"><code class="docutils literal notranslate"><span class="pre">FileSet.expand()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="fileset.html#zen.fileset.FileSet.filter"><code class="docutils literal notranslate"><span class="pre">FileSet.filter()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="fileset.html#zen.fileset.FileSet.from_file"><code class="docutils literal notranslate"><span class="pre">FileSet.from_file()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="fileset.html#zen.fileset.FileSet.from_template"><code class="docutils literal notranslate"><span class="pre">FileSet.from_template()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="fileset.html#zen.fileset.FileSet.merge"><code class="docutils literal notranslate"><span class="pre">FileSet.merge()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="fileset.html#zen.fileset.FileSet.names"><code class="docutils literal notranslate"><span class="pre">FileSet.names</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="fileset.html#zen.fileset.FileSet.placeholders"><code class="docutils literal notranslate"><span class="pre">FileSet.placeholders</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="fileset.html#zen.fileset.FileSet.properties"><code class="docutils literal notranslate"><span class="pre">FileSet.properties</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="fileset.html#zen.fileset.FileSet.remove"><code class="docutils literal notranslate"><span class="pre">FileSet.remove()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="fileset.html#zen.fileset.FileSet.size"><code class="docutils literal notranslate"><span class="pre">FileSet.size</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="fileset.html#zen.fileset.FileSet.summary"><code class="docutils literal notranslate"><span class="pre">FileSet.summary()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="fileset.html#zen.fileset.FileSet.upload"><code class="docutils literal notranslate"><span class="pre">FileSet.upload()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="fileset.html#zen.fileset.SourceFile"><code class="docutils literal notranslate"><span class="pre">SourceFile</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="fileset.html#zen.fileset.SourceFile.checksum"><code class="docutils literal notranslate"><span class="pre">SourceFile.checksum</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="fileset.html#zen.fileset.SourceFile.date"><code class="docutils literal notranslate"><span class="pre">SourceFile.date</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="fileset.html#zen.fileset.SourceFile.is_remote"><code class="docutils literal notranslate"><span class="pre">SourceFile.is_remote</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="fileset.html#zen.fileset.SourceFile.name"><code class="docutils literal notranslate"><span class="pre">SourceFile.name</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="fileset.html#zen.fileset.SourceFile.placeholders"><code class="docutils literal notranslate"><span class="pre">SourceFile.placeholders</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="fileset.html#zen.fileset.SourceFile.properties"><code class="docutils literal notranslate"><span class="pre">SourceFile.properties</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="fileset.html#zen.fileset.SourceFile.refresh"><code class="docutils literal notranslate"><span class="pre">SourceFile.refresh()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="fileset.html#zen.fileset.SourceFile.size"><code class="docutils literal notranslate"><span class="pre">SourceFile.size</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="fileset.html#zen.fileset.SourceFile.source"><code class="docutils literal notranslate"><span class="pre">SourceFile.source</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="http.html">http module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="http.html#zen.http.Client"><code class="docutils literal notranslate"><span class="pre">Client</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="http.html#zen.http.Client.http_delete"><code class="docutils literal notranslate"><span class="pre">Client.http_delete()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="http.html#zen.http.Client.http_get"><code class="docutils literal notranslate"><span class="pre">Client.http_get()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="http.html#zen.http.Client.http_post"><code class="docutils literal notranslate"><span class="pre">Client.http_post()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="http.html#zen.http.Client.http_put"><code class="docutils literal notranslate"><span class="pre">Client.http_put()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="http.html#zen.http.add_params"><code class="docutils literal notranslate"><span class="pre">add_params()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="http.html#zen.http.connection_errors"><code class="docutils literal notranslate"><span class="pre">connection_errors</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="http.html#zen.http.read_chunks"><code class="docutils literal notranslate"><span class="pre">read_chunks()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="http.html#zen.http.read_headers"><code class="docutils literal notranslate"><span class="pre">read_headers()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="http.html#zen.http.say_wait"><code class="docutils literal notranslate"><span class="pre">say_wait()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="http.html#zen.http.send"><code class="docutils literal notranslate"><span class="pre">send()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="http.html#zen.http.wait_time"><code class="docutils literal notranslate"><span class="pre">wait_time()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="invenioRDM.html">invenioRDM module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="invenioRDM.html#zen.invenioRDM.InvenioRDM"><code class="docutils literal notranslate"><span class="pre">InvenioRDM</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="invenioRDM.html#zen.invenioRDM.InvenioRDM.accept"><code class="docutils literal notranslate"><span class="pre">InvenioRDM.accept</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="invenioRDM.html#zen.invenioRDM.InvenioRDM.create_draft"><code class="docutils literal notranslate"><span class="pre">InvenioRDM.create_draft()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="invenioRDM.html#zen.invenioRDM.InvenioRDM.get_draft"><code class="docutils literal notranslate"><span class="pre">InvenioRDM.get_draft()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="invenioRDM.html#zen.invenioRDM.InvenioRDM.get_record"><code class="docutils literal notranslate"><span class="pre">InvenioRDM.get_record()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="invenioRDM.html#zen.invenioRDM.InvenioRDM.http_delete"><code class="docutils literal notranslate"><span class="pre">InvenioRDM.http_delete()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="invenioRDM.html#zen.invenioRDM.InvenioRDM.http_get"><code class="docutils literal notranslate"><span class="pre">InvenioRDM.http_get()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="invenioRDM.html#zen.invenioRDM.InvenioRDM.http_post"><code class="docutils literal notranslate"><span class="pre">InvenioRDM.http_post()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="invenioRDM.html#zen.invenioRDM.InvenioRDM.http_put"><code class="docutils literal notranslate"><span class="pre">InvenioRDM.http_put()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="invenioRDM.html#zen.invenioRDM.InvenioRDM.list_draft_files"><code class="docutils literal notranslate"><span class="pre">InvenioRDM.list_draft_files()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="invenioRDM.html#zen.invenioRDM.InvenioRDM.list_drafts"><code class="docutils literal notranslate"><span class="pre">InvenioRDM.list_drafts()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="invenioRDM.html#zen.invenioRDM.InvenioRDM.list_record_files"><code class="docutils literal notranslate"><span class="pre">InvenioRDM.list_record_files()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="invenioRDM.html#zen.invenioRDM.InvenioRDM.load_draft"><code class="docutils literal notranslate"><span class="pre">InvenioRDM.load_draft()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="invenioRDM.html#zen.invenioRDM.InvenioRDM.load_or_create_draft"><code class="docutils literal notranslate"><span class="pre">InvenioRDM.load_or_create_draft()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="invenioRDM.html#zen.invenioRDM.InvenioRDM.next_page"><code class="docutils literal notranslate"><span class="pre">InvenioRDM.next_page()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="invenioRDM.html#zen.invenioRDM.InvenioRDM.publisher"><code class="docutils literal notranslate"><span class="pre">InvenioRDM.publisher</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="invenioRDM.html#zen.invenioRDM.InvenioRDM.read_tries"><code class="docutils literal notranslate"><span class="pre">InvenioRDM.read_tries</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="invenioRDM.html#zen.invenioRDM.InvenioRDM.search_records"><code class="docutils literal notranslate"><span class="pre">InvenioRDM.search_records()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="invenioRDM.html#zen.invenioRDM.InvenioRDM.timeout"><code class="docutils literal notranslate"><span class="pre">InvenioRDM.timeout</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="invenioRDM.html#zen.invenioRDM.InvenioRDM.vocabulary"><code class="docutils literal notranslate"><span class="pre">InvenioRDM.vocabulary()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="invenioRDM.html#zen.invenioRDM.NoNextPageError"><code class="docutils literal notranslate"><span class="pre">NoNextPageError</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="invenioRDM.html#zen.invenioRDM.access"><code class="docutils literal notranslate"><span class="pre">access()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="invenioRDM.html#zen.invenioRDM.access_public"><code class="docutils literal notranslate"><span class="pre">access_public()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="invenioRDM.html#zen.invenioRDM.access_restricted"><code class="docutils literal notranslate"><span class="pre">access_restricted()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="management.html">management module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="management.html#zen.management.Client"><code class="docutils literal notranslate"><span class="pre">Client</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="management.html#zen.management.CollectionPlan"><code class="docutils literal notranslate"><span class="pre">CollectionPlan</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="management.html#zen.management.CollectionPlan.blocked"><code class="docutils literal notranslate"><span class="pre">CollectionPlan.blocked</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="management.html#zen.management.CollectionPlan.changes"><code class="docutils literal notranslate"><span class="pre">CollectionPlan.changes</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="management.html#zen.management.DatasetCollection"><code class="docutils literal notranslate"><span class="pre">DatasetCollection</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="management.html#zen.management.DatasetCollection.add"><code class="docutils literal notranslate"><span class="pre">DatasetCollection.add()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="management.html#zen.management.DatasetCollection.check"><code class="docutils literal notranslate"><span class="pre">DatasetCollection.check()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="management.html#zen.management.DatasetCollection.new_version"><code class="docutils literal notranslate"><span class="pre">DatasetCollection.new_version()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="management.html#zen.management.DatasetCollection.plan"><code class="docutils literal notranslate"><span class="pre">DatasetCollection.plan()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="management.html#zen.management.DatasetCollection.publish"><code class="docutils literal notranslate"><span class="pre">DatasetCollection.publish()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="management.html#zen.management.DatasetCollection.sync"><code class="docutils literal notranslate"><span class="pre">DatasetCollection.sync()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="management.html#zen.management.DatasetRecord"><code class="docutils literal notranslate"><span class="pre">DatasetRecord</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="management.html#zen.management.DatasetRecord.doi"><code class="docutils literal notranslate"><span class="pre">DatasetRecord.doi</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="management.html#zen.management.DatasetRecord.new_version"><code class="docutils literal notranslate"><span class="pre">DatasetRecord.new_version()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="management.html#zen.management.DatasetRecord.plan"><code class="docutils literal notranslate"><span class="pre">DatasetRecord.plan()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="management.html#zen.management.DatasetRecord.publish"><code class="docutils literal notranslate"><span class="pre">DatasetRecord.publish()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="management.html#zen.management.DatasetRecord.record_id"><code class="docutils literal notranslate"><span class="pre">DatasetRecord.record_id</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="management.html#zen.management.DatasetRecord.rendered"><code class="docutils literal notranslate"><span class="pre">DatasetRecord.rendered()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="management.html#zen.management.DatasetRecord.reserve_doi"><code class="docutils literal notranslate"><span class="pre">DatasetRecord.reserve_doi()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="management.html#zen.management.DatasetRecord.save"><code class="docutils literal notranslate"><span class="pre">DatasetRecord.save()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="management.html#zen.management.DatasetRecord.sync"><code class="docutils literal notranslate"><span class="pre">DatasetRecord.sync()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="management.html#zen.management.Plan"><code class="docutils literal notranslate"><span class="pre">Plan</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="management.html#zen.management.Plan.name"><code class="docutils literal notranslate"><span class="pre">Plan.name</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="management.html#zen.management.Plan.record"><code class="docutils literal notranslate"><span class="pre">Plan.record</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="management.html#zen.management.Plan.metadata"><code class="docutils literal notranslate"><span class="pre">Plan.metadata</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="management.html#zen.management.Plan.send"><code class="docutils literal notranslate"><span class="pre">Plan.send</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="management.html#zen.management.Plan.remove"><code class="docutils literal notranslate"><span class="pre">Plan.remove</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="management.html#zen.management.Plan.size"><code class="docutils literal notranslate"><span class="pre">Plan.size</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="management.html#zen.management.Plan.blocked"><code class="docutils literal notranslate"><span class="pre">Plan.blocked</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="management.html#zen.management.Plan.changes"><code class="docutils literal notranslate"><span class="pre">Plan.changes</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -307,11 +577,6 @@
 <li class="toctree-l3"><a class="reference internal" href="metadata.html#zen.metadata.PhysicalObject.from_file"><code class="docutils literal notranslate"><span class="pre">PhysicalObject.from_file()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="metadata.html#zen.metadata.Placeholder"><code class="docutils literal notranslate"><span class="pre">Placeholder</span></code></a><ul>
-<li class="toctree-l3"><a class="reference internal" href="metadata.html#zen.metadata.Placeholder.json_key"><code class="docutils literal notranslate"><span class="pre">Placeholder.json_key</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="metadata.html#zen.metadata.Placeholder.schema"><code class="docutils literal notranslate"><span class="pre">Placeholder.schema</span></code></a></li>
-</ul>
-</li>
 <li class="toctree-l2"><a class="reference internal" href="metadata.html#zen.metadata.Poster"><code class="docutils literal notranslate"><span class="pre">Poster</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="metadata.html#zen.metadata.Poster.from_file"><code class="docutils literal notranslate"><span class="pre">Poster.from_file()</span></code></a></li>
 </ul>
@@ -360,16 +625,92 @@
 </li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="record.html">record module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="record.html#zen.record.Draft"><code class="docutils literal notranslate"><span class="pre">Draft</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.Draft.delete"><code class="docutils literal notranslate"><span class="pre">Draft.delete()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.Draft.errors"><code class="docutils literal notranslate"><span class="pre">Draft.errors</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.Draft.import_files"><code class="docutils literal notranslate"><span class="pre">Draft.import_files()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.Draft.metadata"><code class="docutils literal notranslate"><span class="pre">Draft.metadata</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.Draft.publish"><code class="docutils literal notranslate"><span class="pre">Draft.publish()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.Draft.reserve_doi"><code class="docutils literal notranslate"><span class="pre">Draft.reserve_doi()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.Draft.update"><code class="docutils literal notranslate"><span class="pre">Draft.update()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.Draft.upload_file"><code class="docutils literal notranslate"><span class="pre">Draft.upload_file()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="record.html#zen.record.DraftFile"><code class="docutils literal notranslate"><span class="pre">DraftFile</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.DraftFile.commit"><code class="docutils literal notranslate"><span class="pre">DraftFile.commit()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.DraftFile.delete"><code class="docutils literal notranslate"><span class="pre">DraftFile.delete()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.DraftFile.upload"><code class="docutils literal notranslate"><span class="pre">DraftFile.upload()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="record.html#zen.record.DraftFiles"><code class="docutils literal notranslate"><span class="pre">DraftFiles</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.DraftFiles.create"><code class="docutils literal notranslate"><span class="pre">DraftFiles.create()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="record.html#zen.record.Record"><code class="docutils literal notranslate"><span class="pre">Record</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.Record.access"><code class="docutils literal notranslate"><span class="pre">Record.access</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.Record.api"><code class="docutils literal notranslate"><span class="pre">Record.api</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.Record.concept_id"><code class="docutils literal notranslate"><span class="pre">Record.concept_id</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.Record.data"><code class="docutils literal notranslate"><span class="pre">Record.data</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.Record.doi"><code class="docutils literal notranslate"><span class="pre">Record.doi</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.Record.edit"><code class="docutils literal notranslate"><span class="pre">Record.edit()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.Record.files"><code class="docutils literal notranslate"><span class="pre">Record.files</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.Record.id"><code class="docutils literal notranslate"><span class="pre">Record.id</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.Record.is_editing"><code class="docutils literal notranslate"><span class="pre">Record.is_editing</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.Record.is_published"><code class="docutils literal notranslate"><span class="pre">Record.is_published</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.Record.links"><code class="docutils literal notranslate"><span class="pre">Record.links</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.Record.metadata"><code class="docutils literal notranslate"><span class="pre">Record.metadata</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.Record.new_version"><code class="docutils literal notranslate"><span class="pre">Record.new_version()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.Record.refresh"><code class="docutils literal notranslate"><span class="pre">Record.refresh()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.Record.refresh_files"><code class="docutils literal notranslate"><span class="pre">Record.refresh_files()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.Record.title"><code class="docutils literal notranslate"><span class="pre">Record.title</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.Record.to_json"><code class="docutils literal notranslate"><span class="pre">Record.to_json()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="record.html#zen.record.RecordFile"><code class="docutils literal notranslate"><span class="pre">RecordFile</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.RecordFile.api"><code class="docutils literal notranslate"><span class="pre">RecordFile.api</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.RecordFile.checksum"><code class="docutils literal notranslate"><span class="pre">RecordFile.checksum</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.RecordFile.data"><code class="docutils literal notranslate"><span class="pre">RecordFile.data</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.RecordFile.download"><code class="docutils literal notranslate"><span class="pre">RecordFile.download()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.RecordFile.key"><code class="docutils literal notranslate"><span class="pre">RecordFile.key</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.RecordFile.links"><code class="docutils literal notranslate"><span class="pre">RecordFile.links</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.RecordFile.size"><code class="docutils literal notranslate"><span class="pre">RecordFile.size</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.RecordFile.status"><code class="docutils literal notranslate"><span class="pre">RecordFile.status</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="record.html#zen.record.RecordFiles"><code class="docutils literal notranslate"><span class="pre">RecordFiles</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.RecordFiles.api"><code class="docutils literal notranslate"><span class="pre">RecordFiles.api</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.RecordFiles.data"><code class="docutils literal notranslate"><span class="pre">RecordFiles.data</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.RecordFiles.keys"><code class="docutils literal notranslate"><span class="pre">RecordFiles.keys()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="record.html#zen.record.RecordFiles.links"><code class="docutils literal notranslate"><span class="pre">RecordFiles.links</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="utils.html">utils module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="utils.html#zen.utils.FileReader"><code class="docutils literal notranslate"><span class="pre">FileReader</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="utils.html#zen.utils.FileReader.chunk_size"><code class="docutils literal notranslate"><span class="pre">FileReader.chunk_size</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="utils.html#zen.utils.FileReader.close"><code class="docutils literal notranslate"><span class="pre">FileReader.close()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="utils.html#zen.utils.Placeholder"><code class="docutils literal notranslate"><span class="pre">Placeholder</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="utils.html#zen.utils.Placeholder.json_key"><code class="docutils literal notranslate"><span class="pre">Placeholder.json_key</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="utils.html#zen.utils.Placeholder.schema"><code class="docutils literal notranslate"><span class="pre">Placeholder.schema</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="utils.html#zen.utils.checksum"><code class="docutils literal notranslate"><span class="pre">checksum()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="utils.html#zen.utils.date_seq"><code class="docutils literal notranslate"><span class="pre">date_seq()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="utils.html#zen.utils.deprecated"><code class="docutils literal notranslate"><span class="pre">deprecated()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="utils.html#zen.utils.download_file"><code class="docutils literal notranslate"><span class="pre">download_file()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="utils.html#zen.utils.find_placeholders"><code class="docutils literal notranslate"><span class="pre">find_placeholders()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="utils.html#zen.utils.is_iso8601_date"><code class="docutils literal notranslate"><span class="pre">is_iso8601_date()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="utils.html#zen.utils.is_iso8601_datetime"><code class="docutils literal notranslate"><span class="pre">is_iso8601_datetime()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="utils.html#zen.utils.load_json"><code class="docutils literal notranslate"><span class="pre">load_json()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="utils.html#zen.utils.merge"><code class="docutils literal notranslate"><span class="pre">merge()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="utils.html#zen.utils.replace"><code class="docutils literal notranslate"><span class="pre">replace()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="utils.html#zen.utils.save_json"><code class="docutils literal notranslate"><span class="pre">save_json()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="utils.html#zen.utils.size_text"><code class="docutils literal notranslate"><span class="pre">size_text()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="utils.html#zen.utils.track"><code class="docutils literal notranslate"><span class="pre">track()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -381,7 +722,7 @@
           
         </div>
       </div>
-      <div class="sphinxsidebar" role="navigation" aria-label="main navigation">
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
         <div class="sphinxsidebarwrapper">
 <h1 class="logo"><a href="index.html">zen</a></h1>
 
@@ -392,13 +733,30 @@
 
 
 
-<h3>Navigation</h3>
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
 <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current">
 <li class="toctree-l1 current"><a class="current reference internal" href="#">zen</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="api.html">api module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="dataset.html">dataset module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="description.html">description module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="draft.html">draft module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="errors.html">errors module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fileset.html">fileset module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="http.html">http module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="invenioRDM.html">invenioRDM module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="management.html">management module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="metadata.html">metadata module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="record.html">record module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="utils.html">utils module</a></li>
 </ul>
 </li>
@@ -413,16 +771,6 @@
   </ul></li>
 </ul>
 </div>
-<div id="searchbox" style="display: none" role="search">
-  <h3 id="searchlabel">Quick search</h3>
-    <div class="searchformwrapper">
-    <form class="search" action="search.html" method="get">
-      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
-      <input type="submit" value="Go" />
-    </form>
-    </div>
-</div>
-<script>document.getElementById('searchbox').style.display = "block"</script>
 
 
 
@@ -436,11 +784,11 @@
       <div class="clearer"></div>
     </div>
     <div class="footer">
-      &copy;2024, OpenGeoHub.
+      &#169;2023-2025, OpenGeoHub Foundation; 2026, Rolf Simoes.
       
       |
-      Powered by <a href="http://sphinx-doc.org/">Sphinx 6.2.1</a>
-      &amp; <a href="https://github.com/bitprophet/alabaster">Alabaster 0.7.13</a>
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.1</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
       
       |
       <a href="_sources/modules.rst.txt"

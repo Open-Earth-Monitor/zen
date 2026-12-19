@@ -9,11 +9,15 @@ Examples:
         # Create an instance of Zenodo with a base URL and token
         zen = Zenodo(url=Zenodo.sandbox_url, token='your_access_token')
 
-        # List all depositions of the authenticated user
+        # Create a deposition with empty metadata
+        new_dep = zen.depositions.create()
+
+        # List the depositions of the authenticated user
         deps = zen.depositions.list(sort="bestmatch", size=10)
 
-        # Retrieve the first deposition
-        dep = zen.depositions.retrieve(deps[0].id)
+        # Retrieve a deposition by its id, and discard it
+        dep = zen.depositions.retrieve(new_dep.id)
+        dep.discard()
 
 Note:
     - Before using this submodule, make sure you have a valid Zenodo account and access token.
@@ -29,6 +33,7 @@ import builtins
 import os
 from collections.abc import Iterator
 from typing import Any
+from urllib.parse import urlsplit
 
 from typing_extensions import Self
 
@@ -100,7 +105,7 @@ class APIResponseError(InvenioRDMError):
             "name": "Unprocessable Entity",
             "description": "Resumption tokens are only valid for 2 minutes.",
         },
-        429: {"name": "Too Many Requests", "description": "Request failed, due to rate limiting."},
+        429: {"name": "Too Many Requests"},
         500: {
             "name": "Internal Server Error",
             "description": "Request failed, due to an internal server error.",
@@ -108,10 +113,16 @@ class APIResponseError(InvenioRDMError):
     }
 
 
+def _origin(url: str) -> tuple[str, str]:
+    parts = urlsplit(url)
+    return parts.scheme, parts.netloc
+
+
 class _APIRequest:
     """Internal class for handling API
 
-    This class prepares HTTP requests and handles responses.
+    This class prepares HTTP requests and handles responses. The token goes only in the header, and
+    only to the host of `base_url`. Without a `base_url`, no request has the token.
     """
 
     def __init__(
@@ -119,12 +130,14 @@ class _APIRequest:
         token: str | None = None,
         params: dict[str, str] | None = None,
         headers: dict[str, str] | None = None,
+        base_url: str | None = None,
     ) -> None:
         if token is not None:
-            params = _APIRequest._merge_dicts(params, {'access_token': f'{token}'})
             headers = _APIRequest._merge_dicts(headers, {'Authorization': f'Bearer {token}'})
+        self._token = token
         self._params = params
         self._headers = headers
+        self._base_url = base_url
 
     @staticmethod
     def _merge_dicts(
@@ -137,10 +150,12 @@ class _APIRequest:
             merged_params.update(params2)
         return merged_params
 
-    def _prepare_params_headers(self, **kwargs) -> tuple[dict, dict, dict]:
+    def _prepare_params_headers(self, url: str, **kwargs) -> tuple[dict, dict, dict]:
         """Prepares the parameters and headers for the API request.
 
         Args:
+            url (str): The URL of the request. For another host than the one of the service, the
+                headers have no `Authorization`.
             **kwargs: Additional keyword arguments for the API request.
 
         Returns:
@@ -159,10 +174,15 @@ class _APIRequest:
         if 'headers' in kwargs:
             headers = _APIRequest._merge_dicts(headers, kwargs['headers'])
             del kwargs['headers']
+        if headers and (self._base_url is None or _origin(url) != _origin(self._base_url)):
+            headers = {k: v for k, v in headers.items() if k.lower() != 'authorization'}
         return params, headers, kwargs
 
     def url_token(self, url: str, **kwargs) -> str:
         """Returns a provided base url with the Zenodo API token as a query string parameter.
+
+        The address then holds the token: do not show it and do not share it. It is for old
+        scripts. The requests of zen do not need it: they send the token in the header.
 
         Args:
             url (str): The URL to send the GET request to.
@@ -172,8 +192,10 @@ class _APIRequest:
             str: The URL with 'access_token=<token>' parameter in the query string.
 
         """
-        params, _, _ = self._prepare_params_headers(**kwargs)
-        return add_params(url, params)
+        params = self._params
+        if self._token is not None:
+            params = _APIRequest._merge_dicts(params, {'access_token': f'{self._token}'})
+        return add_params(url, _APIRequest._merge_dicts(params, kwargs.get('params')))
 
     def get(self, url: str, **kwargs) -> Response:
         """Performs a GET request to the specified URL.
@@ -189,7 +211,7 @@ class _APIRequest:
             APIResponseError: If the response status code indicates an error.
 
         """
-        params, headers, kwargs = self._prepare_params_headers(**kwargs)
+        params, headers, kwargs = self._prepare_params_headers(url, **kwargs)
         response = send('GET', url, params=params, headers=headers, **kwargs)
         if response.status_code >= 400:
             raise APIResponseError(response)
@@ -209,7 +231,7 @@ class _APIRequest:
             APIResponseError: If the response status code indicates an error.
 
         """
-        params, headers, kwargs = self._prepare_params_headers(**kwargs)
+        params, headers, kwargs = self._prepare_params_headers(url, **kwargs)
         response = send('POST', url, params=params, headers=headers, **kwargs)
         if response.status_code >= 400:
             raise APIResponseError(response)
@@ -229,7 +251,7 @@ class _APIRequest:
             APIResponseError: If the response status code indicates an error.
 
         """
-        params, headers, kwargs = self._prepare_params_headers(**kwargs)
+        params, headers, kwargs = self._prepare_params_headers(url, **kwargs)
         response = send('PUT', url, params=params, headers=headers, **kwargs)
         if response.status_code >= 400:
             raise APIResponseError(response)
@@ -249,7 +271,7 @@ class _APIRequest:
             APIResponseError: If the response status code indicates an error.
 
         """
-        params, headers, kwargs = self._prepare_params_headers(**kwargs)
+        params, headers, kwargs = self._prepare_params_headers(url, **kwargs)
         response = send('DELETE', url, params=params, headers=headers, **kwargs)
         if response.status_code >= 400:
             raise APIResponseError(response)
@@ -280,10 +302,13 @@ class APIZenodo:
         headers: dict[str, str] | None = None,
     ) -> None:
         self.base_url = base_url.rstrip('/')
-        self._req = _APIRequest(token, params, headers)
+        self._req = _APIRequest(token, params, headers, self.base_url)
 
     def url_token(self, url: str, **kwargs) -> str:
         """Returns a provided base url with the Zenodo API token as a query string parameter.
+
+        The address then holds the token: do not show it and do not share it. It is for old
+        scripts. The requests of zen do not need it: they send the token in the header.
 
         Args:
             url (str): The URL to send the GET request to.
@@ -336,7 +361,8 @@ class APIZenodo:
         """
         if isinstance(license_id, dict):
             license_id = license_id['id']
-        url = f"{self.base_url}/api/licenses/{license_id}"
+        # Zenodo has the list at /api/licenses, but no address there for one license
+        url = f"{self.base_url}/api/vocabularies/licenses/{license_id}"
         response = self._req.get(url, **kwargs)
         return response.json()
 
@@ -822,7 +848,7 @@ class Depositions:
         1. Accessing the instance of the Deposition class:
 
         >>> from zen import Zenodo
-        >>> zen = Zenodo(url=Zenodo.sandbox_url, api_token='your_api_token')
+        >>> zen = Zenodo(url=Zenodo.sandbox_url, token='your_api_token')
         >>> zen.depositions  # Instance of class Depositions
 
         2. Retrieving a list of depositions that match a specific query:
@@ -904,16 +930,11 @@ class Depositions:
         """Creates a new deposition on the Zenodo API.
 
         Args:
-            local (str): The path to a JSON file where the local dataset will be stored to or
-                read from.
             metadata (Optional[Union[MetaGeneric,Dict[str,Any]]]=None): The metadata for the
                 new deposition.
 
         Returns:
             Deposition: A Deposition object representing the newly created deposition.
-
-        Raises:
-            None
 
         """
         if isinstance(metadata, Metadata):
@@ -1022,8 +1043,8 @@ class LicensesPage(_PagedData):
 class Licenses:
     """Interacting with licenses on the Zenodo API.
 
-    The Vocabularies class implements `vocabularies` endpoint of the Zenodo API. This class is
-    used by the `Zenodo` class to perform vocabularies queries on Zenodo API.
+    The Licenses class implements the `licenses` endpoint of the Zenodo API. This class is
+    used by the `Zenodo` class to perform license queries on Zenodo API.
 
     Args:
         api (Zenodo): The Zenodo instance used to interact with Zenodo API.
@@ -1033,16 +1054,16 @@ class Licenses:
         1. Accessing the instance of the Licenses class:
 
         >>> from zen import Zenodo
-        >>> zen = Zenodo(url=Zenodo.sandbox_url, api_token='your_api_token')
-        >>> zen.vocabularies  # Instance of class Vocabularies
+        >>> zen = Zenodo(url=Zenodo.sandbox_url, token='your_api_token')
+        >>> zen.licenses  # Instance of class Licenses
 
         2. Retrieving a list of licenses that match a specific query:
 
-        >>> zen.vocabularies.list(type='licenses', q='cc', size=25, page=2)
+        >>> zen.licenses.list(q='cc', size=25, page=2)
 
         3. Retrieving a Zenodo license:
 
-        >>> zen.vocabularies.retrieve(type='license', id='cc-zero')
+        >>> zen.licenses.retrieve('cc0-1.0')
 
     """
 
@@ -1078,8 +1099,8 @@ class Licenses:
         """Retrieves a specific license from the Zenodo API.
 
         Args:
-            license (Union[Deposition,Dict[str,Any],int]): The ID of the license to
-                retrieve, or a dictionary containing the license information.
+            license (Union[Dict[str,Any],str]): The ID of the license to retrieve, or a
+                dictionary with the license information, which has the key `id`.
 
         Returns:
             License: A License object representing the retrieved license.

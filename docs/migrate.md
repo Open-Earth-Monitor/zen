@@ -30,7 +30,12 @@ After:
 from zen import Metadata, Person
 
 draft = zen.create_draft()
-draft.metadata = Metadata(resource_type='dataset', title='My dataset', creators=[Person('Silva, Ana')])
+draft.metadata = Metadata(
+    resource_type='dataset',
+    title='My dataset',
+    publication_date='2026-12-17',
+    creators=[Person('Silva, Ana')],
+)
 draft.update()
 draft.upload_file('data.csv')
 ```
@@ -40,14 +45,28 @@ draft.upload_file('data.csv')
 Before:
 
 ```python
-meta = Dataset(title='Land cover, {year_min} to {year_max}', ...)
+from zen import LocalFiles
+from zen.metadata import Dataset
+
+ds = LocalFiles.from_template('maps/lc_{year}.tif')
+ds.expand(year=list(range(2000, 2021)))
+meta = Dataset(title='Land cover, {year_min} to {year_max}')
 dep.update(metadata=meta, replacements=ds.summary())
 ```
 
 After:
 
 ```python
-template = Metadata(resource_type='dataset', title='Land cover, {year_min} to {year_max}')
+from zen import FileSet, Metadata, Person
+
+files = FileSet.from_template('lc_{year}.tif', root='maps/')
+files.expand(year=list(range(2000, 2021)))
+template = Metadata(
+    resource_type='dataset',
+    title='Land cover, {year_min} to {year_max}',
+    publication_date='2026-12-17',
+    creators=[Person('Silva, Ana')],
+)
 draft.metadata = template.render(files.summary())
 draft.update()
 ```
@@ -57,7 +76,9 @@ draft.update()
 Before:
 
 ```python
-ds = LocalFiles.from_template('maps/lc_{year}.tif')
+from zen import LocalFiles
+
+ds = LocalFiles.from_template('maps/lc_{year}.tif', dataset_path='dataset.json')
 ds.expand(year=list(range(2000, 2021)))
 ds.set_deposition(api=zen, create_if_not_exists=True)
 ds.save()
@@ -67,10 +88,8 @@ ds.upload()
 After:
 
 ```python
-from zen import DatasetRecord, FileSet
+from zen import DatasetRecord
 
-files = FileSet.from_template('lc_{year}.tif', root='maps/')
-files.expand(year=list(range(2000, 2021)))
 lc = DatasetRecord('dataset.json', files, template)
 print(lc.plan(zen))
 lc.sync(zen)
@@ -90,10 +109,24 @@ template as an edit, with no new version:
 from zen import DatasetCollection
 
 wv = DatasetCollection('wv/', metadata=template)
-wv.add('Long-term data', long_term, record='8226282')
-wv.add('Monthly time-series', monthly.filter(year=range(2000, 2003)), record='8226283')
+wv.add('Maps 2000 to 2010', files.filter(year=range(2000, 2011)), record='8226282')
+wv.add('Maps 2011 to 2020', files.filter(year=range(2011, 2021)), record='8226283')
 print(wv.plan(zen))
 ```
+
+## A draft made with 0.7.0
+
+In 0.7.0 a draft could lose its publisher, and `publish()` was then refused. For such a draft, set
+`draft.metadata.publisher = 'Zenodo'`, call `draft.update()`, and publish again.
+
+## The token of the old API
+
+Since 0.7.1, the old API sends the token only in the header. Scripts need no change.
+
+## The titles of a vocabulary
+
+Since 0.7.1, the entries of `vocabulary()` have `title`, a dict with the text in each language, as in
+`entry['title']['en']`. In 0.7.0 they had `title_l10n`, a text in one language.
 
 ## Metadata fields
 

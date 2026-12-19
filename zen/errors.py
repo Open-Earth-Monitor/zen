@@ -8,6 +8,8 @@ from http.client import responses
 
 from .http import Response, connection_errors
 
+limit_text = 'The service limits the requests. Try again later: what was sent stays there.'
+
 
 class InvenioRDMError(Exception):
     """Exception for error responses of an InvenioRDM service.
@@ -56,6 +58,8 @@ class InvenioRDMError(Exception):
         except ValueError:
             content = None
         if not isinstance(content, dict) or not content.get('message'):
+            if self.status_code == 429:
+                return limit_text
             return known.get('description', 'Request failed.')
         description = [str(content['message'])]
         for error in content.get('errors') or []:
@@ -66,7 +70,8 @@ class InvenioRDMError(Exception):
 
 
 class UploadError(Exception):
-    """The service stored a file that differs from the local one."""
+    """A file was not sent: the service stored other content, or every try failed. The message says
+    which file, which draft, the last error and what to do."""
 
 
 def is_transient(error: Exception) -> bool:
@@ -77,9 +82,10 @@ def is_transient(error: Exception) -> bool:
 
     Returns:
         bool: `True` for a connection failure, a server failure or a wrong upload. `False` for a
-            request that the service refuses, such as one with a wrong token.
+            request that the service refuses, such as one with a wrong token. `False` also for a
+            429: `zen/http.py` waited and sent the request again before the error was raised.
 
     """
     if isinstance(error, InvenioRDMError):
-        return error.status_code in (408, 425, 429) or error.status_code >= 500
+        return error.status_code in (408, 425) or error.status_code >= 500
     return isinstance(error, (*connection_errors, UploadError))
