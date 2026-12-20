@@ -1,0 +1,112 @@
+[
+  {
+    "id": "accepted",
+    "title": {
+      "de": "Angenommen",
+      "en": "Accepted"
+    },
+    "props": {
+      "datacite": "Accepted"
+    }
+  },
+  {
+    "id": "available",
+    "title": {
+      "de": "Verfügbar",
+      "en": "Available"
+    },
+    "props": {
+      "datacite": "Available"
+    }
+  },
+  {
+    "id": "collected",
+    "title": {
+      "de": "Gesammelt",
+      "en": "Collected"
+    },
+    "props": {
+      "datacite": "Collected"
+    }
+  },
+  {
+    "id": "copyrighted",
+    "title": {
+      "de": "Mit Copyright versehen",
+      "en": "Copyrighted"
+    },
+    "props": {
+      "datacite": "Copyrighted"
+    }
+  },
+  {
+    "id": "created",
+    "title": {
+      "de": "Erstellt",
+      "en": "Created"
+    },
+    "props": {
+      "datacite": "Created"
+    }
+  },
+  {
+    "id": "issued",
+    "title": {
+      "de": "Veröffentlicht",
+      "en": "Issued"
+    },
+    "props": {
+      "datacite": "Issued"
+    }
+  },
+  {
+    "id": "other",
+    "title": {
+      "de": "Sonstiges",
+      "en": "Other"
+    },
+    "props": {
+      "datacite": "Other"
+    }
+  },
+  {
+    "id": "submitted",
+    "title": {
+      "de": "Eingereicht",
+      "en": "Submitted"
+    },
+    "props": {
+      "datacite": "Submitted"
+    }
+  },
+  {
+    "id": "updated",
+    "title": {
+      "de": "Aktualisiert",
+      "en": "Updated"
+    },
+    "props": {
+      "datacite": "Updated"
+    }
+  },
+  {
+    "id": "valid",
+    "title": {
+      "de": "Gültig",
+      "en": "Valid"
+    },
+    "props": {
+      "datacite": "Valid"
+    }
+  },
+  {
+    "id": "withdrawn",
+    "title": {
+      "de": "Zurückgezogen",
+      "en": "Withdrawn"
+    },
+    "props": {
+      "datacite": "Withdrawn"
+    }
+  }
+]

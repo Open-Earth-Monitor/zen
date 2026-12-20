@@ -5,8 +5,7 @@
     "creators": {
         "$ref": "zen:the_authors"
     },
-    "access_right": "Open Access",
+    "access_right": "open",
     "license": "cc-by",
-    "embargo_date": "2024-01-01",
     "prereserve_doi": true
 }

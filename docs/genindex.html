@@ -1,23 +1,24 @@
-
 <!DOCTYPE html>
 
-<html lang="en">
+<html lang="en" data-content_root="./">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Index &#8212; zen  documentation</title>
-    <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
-    <link rel="stylesheet" type="text/css" href="_static/alabaster.css" />
-    <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
-    <script src="_static/doctools.js"></script>
-    <script src="_static/sphinx_highlight.js"></script>
+    <title>Index &#8212; zen 0.8.0 documentation</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=27fed22d" />
+    <script src="_static/documentation_options.js?v=486e5634"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <link rel="index" title="Index" href="#" />
     <link rel="search" title="Search" href="search.html" />
    
   <link rel="stylesheet" href="_static/custom.css" type="text/css" />
   
+
   
-  <meta name="viewport" content="width=device-width, initial-scale=0.9, maximum-scale=0.9" />
+  
 
   </head><body>
   
@@ -40,6 +41,7 @@
  | <a href="#E"><strong>E</strong></a>
  | <a href="#F"><strong>F</strong></a>
  | <a href="#G"><strong>G</strong></a>
+ | <a href="#H"><strong>H</strong></a>
  | <a href="#I"><strong>I</strong></a>
  | <a href="#J"><strong>J</strong></a>
  | <a href="#K"><strong>K</strong></a>
@@ -53,13 +55,24 @@
  | <a href="#T"><strong>T</strong></a>
  | <a href="#U"><strong>U</strong></a>
  | <a href="#V"><strong>V</strong></a>
+ | <a href="#W"><strong>W</strong></a>
  | <a href="#Z"><strong>Z</strong></a>
  
 </div>
 <h2 id="A">A</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="invenioRDM.html#zen.invenioRDM.InvenioRDM.accept">accept (zen.invenioRDM.InvenioRDM attribute)</a>
+</li>
+      <li><a href="record.html#zen.record.Record.access">access (zen.record.Record property)</a>
+</li>
+      <li><a href="invenioRDM.html#zen.invenioRDM.access">access() (in module zen.invenioRDM)</a>
+</li>
       <li><a href="metadata.html#zen.metadata.Metadata.access_conditions">access_conditions (zen.metadata.Metadata property)</a>
+</li>
+      <li><a href="invenioRDM.html#zen.invenioRDM.access_public">access_public() (in module zen.invenioRDM)</a>
+</li>
+      <li><a href="invenioRDM.html#zen.invenioRDM.access_restricted">access_restricted() (in module zen.invenioRDM)</a>
 </li>
       <li><a href="metadata.html#zen.metadata.Dataset.access_right">access_right (zen.metadata.Dataset property)</a>
 
@@ -74,6 +87,10 @@
       <li><a href="dataset.html#zen.dataset.LocalFiles.add">add() (zen.dataset.LocalFiles method)</a>
 
       <ul>
+        <li><a href="fileset.html#zen.fileset.FileSet.add">(zen.fileset.FileSet method)</a>
+</li>
+        <li><a href="management.html#zen.management.DatasetCollection.add">(zen.management.DatasetCollection method)</a>
+</li>
         <li><a href="metadata.html#zen.metadata.Communities.add">(zen.metadata.Communities method)</a>
 </li>
         <li><a href="metadata.html#zen.metadata.Contributors.add">(zen.metadata.Contributors method)</a>
@@ -99,10 +116,28 @@
       </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="http.html#zen.http.add_params">add_params() (in module zen.http)</a>
+</li>
+      <li><a href="description.html#zen.description.Metadata.additional_descriptions">additional_descriptions (zen.description.Metadata property)</a>
+</li>
+      <li><a href="description.html#zen.description.Metadata.additional_titles">additional_titles (zen.description.Metadata property)</a>
+</li>
+      <li><a href="description.html#zen.description.AdditionalDescriptions">AdditionalDescriptions (class in zen.description)</a>
+</li>
+      <li><a href="description.html#zen.description.AdditionalTitles">AdditionalTitles (class in zen.description)</a>
+</li>
       <li><a href="api.html#zen.api.Zenodo.api">api (zen.api.Zenodo property)</a>
 
       <ul>
         <li><a href="dataset.html#zen.dataset.Deposition.api">(zen.dataset.Deposition property)</a>
+</li>
+        <li><a href="dataset.html#zen.dataset.DepositionClient.api">(zen.dataset.DepositionClient property)</a>
+</li>
+        <li><a href="record.html#zen.record.Record.api">(zen.record.Record property)</a>
+</li>
+        <li><a href="record.html#zen.record.RecordFile.api">(zen.record.RecordFile property)</a>
+</li>
+        <li><a href="record.html#zen.record.RecordFiles.api">(zen.record.RecordFiles property)</a>
 </li>
       </ul></li>
       <li><a href="api.html#zen.api.APIResponseError">APIResponseError</a>
@@ -116,17 +151,37 @@
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api.html#zen.api.APIResponseError.bad_status_codes">bad_status_codes (zen.api.APIResponseError attribute)</a>
+
+      <ul>
+        <li><a href="errors.html#zen.errors.InvenioRDMError.bad_status_codes">(zen.errors.InvenioRDMError attribute)</a>
 </li>
+      </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="dataset.html#zen.dataset.BaseFile">BaseFile (class in zen.dataset)</a>
 </li>
+      <li><a href="management.html#zen.management.CollectionPlan.blocked">blocked (zen.management.CollectionPlan property)</a>
+
+      <ul>
+        <li><a href="management.html#zen.management.Plan.blocked">(zen.management.Plan property)</a>
+</li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
 <h2 id="C">C</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="errors.html#zen.errors.can_be_done">can_be_done() (in module zen.errors)</a>
+</li>
+      <li><a href="management.html#zen.management.CollectionPlan.changes">changes (zen.management.CollectionPlan property)</a>
+
+      <ul>
+        <li><a href="management.html#zen.management.Plan.changes">(zen.management.Plan property)</a>
+</li>
+      </ul></li>
+      <li><a href="management.html#zen.management.DatasetCollection.check">check() (zen.management.DatasetCollection method)</a>
+</li>
       <li><a href="dataset.html#zen.dataset.BaseFile.checksum">checksum (zen.dataset.BaseFile property)</a>
 
       <ul>
@@ -134,10 +189,16 @@
 </li>
         <li><a href="dataset.html#zen.dataset.ZenodoFile.checksum">(zen.dataset.ZenodoFile property)</a>
 </li>
+        <li><a href="fileset.html#zen.fileset.SourceFile.checksum">(zen.fileset.SourceFile property)</a>
+</li>
+        <li><a href="record.html#zen.record.RecordFile.checksum">(zen.record.RecordFile property)</a>
+</li>
       </ul></li>
       <li><a href="utils.html#zen.utils.checksum">checksum() (in module zen.utils)</a>
 </li>
       <li><a href="api.html#zen.api.APIZenodo.checksum_deposition_file">checksum_deposition_file() (zen.api.APIZenodo method)</a>
+</li>
+      <li><a href="utils.html#zen.utils.FileReader.chunk_size">chunk_size (zen.utils.FileReader attribute)</a>
 </li>
       <li><a href="metadata.html#zen.metadata.Communities.clear">clear() (zen.metadata.Communities method)</a>
 
@@ -159,14 +220,32 @@
         <li><a href="metadata.html#zen.metadata.ThesisSupervisors.clear">(zen.metadata.ThesisSupervisors method)</a>
 </li>
       </ul></li>
+      <li><a href="http.html#zen.http.Client">Client (class in zen.http)</a>
+
+      <ul>
+        <li><a href="management.html#zen.management.Client">(class in zen.management)</a>
+</li>
+      </ul></li>
+      <li><a href="utils.html#zen.utils.FileReader.close">close() (zen.utils.FileReader method)</a>
+</li>
+      <li><a href="description.html#zen.description.CustomFields.code_repository">code_repository (zen.description.CustomFields property)</a>
+</li>
+      <li><a href="management.html#zen.management.CollectionPlan">CollectionPlan (class in zen.management)</a>
+</li>
+      <li><a href="record.html#zen.record.DraftFile.commit">commit() (zen.record.DraftFile method)</a>
+</li>
       <li><a href="metadata.html#zen.metadata.Communities">Communities (class in zen.metadata)</a>
 </li>
       <li><a href="metadata.html#zen.metadata.Metadata.communities">communities (zen.metadata.Metadata property)</a>
 </li>
+      <li><a href="dataset.html#zen.dataset.Deposition.concept_id">concept_id (zen.dataset.Deposition property)</a>
+
+      <ul>
+        <li><a href="record.html#zen.record.Record.concept_id">(zen.record.Record property)</a>
+</li>
+      </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="dataset.html#zen.dataset.Deposition.concept_id">concept_id (zen.dataset.Deposition property)</a>
-</li>
       <li><a href="metadata.html#zen.metadata.Metadata.conference_acronym">conference_acronym (zen.metadata.Metadata property)</a>
 </li>
       <li><a href="metadata.html#zen.metadata.Metadata.conference_dates">conference_dates (zen.metadata.Metadata property)</a>
@@ -181,25 +260,61 @@
 </li>
       <li><a href="metadata.html#zen.metadata.Metadata.conference_url">conference_url (zen.metadata.Metadata property)</a>
 </li>
+      <li><a href="settings.html#zen.settings.configure">configure() (in module zen.settings)</a>
+</li>
+      <li><a href="http.html#zen.http.connection_errors">connection_errors (in module zen.http)</a>
+</li>
+      <li><a href="http.html#zen.http.content_chunks">content_chunks() (in module zen.http)</a>
+</li>
       <li><a href="metadata.html#zen.metadata.Contributors.contributor_types">contributor_types (zen.metadata.Contributors attribute)</a>
 </li>
-      <li><a href="metadata.html#zen.metadata.Contributors">Contributors (class in zen.metadata)</a>
-</li>
-      <li><a href="metadata.html#zen.metadata.Metadata.contributors">contributors (zen.metadata.Metadata property)</a>
-</li>
-      <li><a href="api.html#zen.api.Depositions.create">create() (zen.api.Depositions method)</a>
+      <li><a href="description.html#zen.description.Contributors">Contributors (class in zen.description)</a>
 
       <ul>
+        <li><a href="metadata.html#zen.metadata.Contributors">(class in zen.metadata)</a>
+</li>
+      </ul></li>
+      <li><a href="description.html#zen.description.Metadata.contributors">contributors (zen.description.Metadata property)</a>
+
+      <ul>
+        <li><a href="metadata.html#zen.metadata.Metadata.contributors">(zen.metadata.Metadata property)</a>
+</li>
+      </ul></li>
+      <li><a href="description.html#zen.description.Metadata.copyright">copyright (zen.description.Metadata property)</a>
+</li>
+      <li><a href="settings.html#zen.settings.create">create() (in module zen.settings)</a>
+
+      <ul>
+        <li><a href="api.html#zen.api.Depositions.create">(zen.api.Depositions method)</a>
+</li>
         <li><a href="dataset.html#zen.dataset.DepositionFiles.create">(zen.dataset.DepositionFiles method)</a>
+</li>
+        <li><a href="record.html#zen.record.DraftFiles.create">(zen.record.DraftFiles method)</a>
 </li>
       </ul></li>
       <li><a href="api.html#zen.api.APIZenodo.create_deposition">create_deposition() (zen.api.APIZenodo method)</a>
 </li>
       <li><a href="api.html#zen.api.APIZenodo.create_deposition_file">create_deposition_file() (zen.api.APIZenodo method)</a>
 </li>
-      <li><a href="metadata.html#zen.metadata.Creators">Creators (class in zen.metadata)</a>
+      <li><a href="draft.html#zen.draft.create_draft">create_draft() (in module zen.draft)</a>
+
+      <ul>
+        <li><a href="invenioRDM.html#zen.invenioRDM.InvenioRDM.create_draft">(zen.invenioRDM.InvenioRDM method)</a>
 </li>
-      <li><a href="metadata.html#zen.metadata.Metadata.creators">creators (zen.metadata.Metadata property)</a>
+      </ul></li>
+      <li><a href="description.html#zen.description.Creators">Creators (class in zen.description)</a>
+
+      <ul>
+        <li><a href="metadata.html#zen.metadata.Creators">(class in zen.metadata)</a>
+</li>
+      </ul></li>
+      <li><a href="description.html#zen.description.Metadata.creators">creators (zen.description.Metadata property)</a>
+
+      <ul>
+        <li><a href="metadata.html#zen.metadata.Metadata.creators">(zen.metadata.Metadata property)</a>
+</li>
+      </ul></li>
+      <li><a href="description.html#zen.description.CustomFields">CustomFields (class in zen.description)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -212,20 +327,44 @@
       <ul>
         <li><a href="dataset.html#zen.dataset.DepositionFiles.data">(zen.dataset.DepositionFiles property)</a>
 </li>
+        <li><a href="fileset.html#zen.fileset.FileSet.data">(zen.fileset.FileSet property)</a>
+</li>
         <li><a href="metadata.html#zen.metadata.AccessRight.data">(zen.metadata.AccessRight property)</a>
+</li>
+        <li><a href="record.html#zen.record.Record.data">(zen.record.Record property)</a>
+</li>
+        <li><a href="record.html#zen.record.RecordFile.data">(zen.record.RecordFile property)</a>
+</li>
+        <li><a href="record.html#zen.record.RecordFiles.data">(zen.record.RecordFiles property)</a>
 </li>
       </ul></li>
       <li><a href="metadata.html#zen.metadata.Dataset">Dataset (class in zen.metadata)</a>
 </li>
       <li><a href="dataset.html#zen.dataset.LocalFiles.dataset_path">dataset_path (zen.dataset.LocalFiles property)</a>
 </li>
+      <li><a href="management.html#zen.management.DatasetCollection">DatasetCollection (class in zen.management)</a>
+</li>
+      <li><a href="management.html#zen.management.DatasetRecord">DatasetRecord (class in zen.management)</a>
+</li>
+      <li><a href="fileset.html#zen.fileset.SourceFile.date">date (zen.fileset.SourceFile property)</a>
+</li>
       <li><a href="utils.html#zen.utils.date_seq">date_seq() (in module zen.utils)</a>
 </li>
       <li><a href="metadata.html#zen.metadata.Dates.date_types">date_types (zen.metadata.Dates attribute)</a>
 </li>
-      <li><a href="metadata.html#zen.metadata.Dates">Dates (class in zen.metadata)</a>
+      <li><a href="description.html#zen.description.Dates">Dates (class in zen.description)</a>
+
+      <ul>
+        <li><a href="metadata.html#zen.metadata.Dates">(class in zen.metadata)</a>
 </li>
-      <li><a href="metadata.html#zen.metadata.Metadata.dates">dates (zen.metadata.Metadata property)</a>
+      </ul></li>
+      <li><a href="description.html#zen.description.Metadata.dates">dates (zen.description.Metadata property)</a>
+
+      <ul>
+        <li><a href="metadata.html#zen.metadata.Metadata.dates">(zen.metadata.Metadata property)</a>
+</li>
+      </ul></li>
+      <li><a href="settings.html#zen.settings.default">default() (in module zen.settings)</a>
 </li>
       <li><a href="dataset.html#zen.dataset.Deposition.delete">delete() (zen.dataset.Deposition method)</a>
 
@@ -233,6 +372,10 @@
         <li><a href="dataset.html#zen.dataset.DepositionFiles.delete">(zen.dataset.DepositionFiles method)</a>
 </li>
         <li><a href="dataset.html#zen.dataset.ZenodoFile.delete">(zen.dataset.ZenodoFile method)</a>
+</li>
+        <li><a href="record.html#zen.record.Draft.delete">(zen.record.Draft method)</a>
+</li>
+        <li><a href="record.html#zen.record.DraftFile.delete">(zen.record.DraftFile method)</a>
 </li>
       </ul></li>
   </ul></td>
@@ -245,23 +388,55 @@
 </li>
       <li><a href="dataset.html#zen.dataset.LocalFiles.deposition">deposition (zen.dataset.LocalFiles property)</a>
 </li>
+      <li><a href="dataset.html#zen.dataset.DepositionClient">DepositionClient (class in zen.dataset)</a>
+</li>
       <li><a href="dataset.html#zen.dataset.DepositionFiles">DepositionFiles (class in zen.dataset)</a>
 </li>
       <li><a href="api.html#zen.api.Depositions">Depositions (class in zen.api)</a>
 </li>
       <li><a href="api.html#zen.api.Zenodo.depositions">depositions (zen.api.Zenodo property)</a>
+
+      <ul>
+        <li><a href="dataset.html#zen.dataset.DepositionClient.depositions">(zen.dataset.DepositionClient property)</a>
 </li>
-      <li><a href="metadata.html#zen.metadata.Metadata.description">description (zen.metadata.Metadata property)</a>
+      </ul></li>
+      <li><a href="utils.html#zen.utils.deprecated">deprecated() (in module zen.utils)</a>
+</li>
+      <li><a href="description.html#zen.description.Metadata.description">description (zen.description.Metadata property)</a>
+
+      <ul>
+        <li><a href="metadata.html#zen.metadata.Metadata.description">(zen.metadata.Metadata property)</a>
+</li>
+      </ul></li>
+      <li><a href="description.html#zen.description.CustomFields.development_status">development_status (zen.description.CustomFields property)</a>
 </li>
       <li><a href="dataset.html#zen.dataset.Deposition.discard">discard() (zen.dataset.Deposition method)</a>
 </li>
       <li><a href="api.html#zen.api.APIZenodo.discard_deposition">discard_deposition() (zen.api.APIZenodo method)</a>
 </li>
       <li><a href="dataset.html#zen.dataset.Deposition.doi">doi (zen.dataset.Deposition property)</a>
+
+      <ul>
+        <li><a href="management.html#zen.management.DatasetRecord.doi">(zen.management.DatasetRecord property)</a>
 </li>
+        <li><a href="record.html#zen.record.Record.doi">(zen.record.Record property)</a>
+</li>
+      </ul></li>
       <li><a href="dataset.html#zen.dataset.ZenodoFile.download">download() (zen.dataset.ZenodoFile method)</a>
+
+      <ul>
+        <li><a href="record.html#zen.record.RecordFile.download">(zen.record.RecordFile method)</a>
 </li>
+      </ul></li>
       <li><a href="utils.html#zen.utils.download_file">download_file() (in module zen.utils)</a>
+</li>
+      <li><a href="record.html#zen.record.Draft">Draft (class in zen.record)</a>
+</li>
+      <li><a href="record.html#zen.record.DraftFile">DraftFile (class in zen.record)</a>
+</li>
+      <li><a href="record.html#zen.record.DraftFiles">DraftFiles (class in zen.record)</a>
+</li>
+      <li><a href="fileset.html#zen.fileset.DraftLike">DraftLike (class in zen.fileset)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -270,21 +445,35 @@
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="dataset.html#zen.dataset.Deposition.edit">edit() (zen.dataset.Deposition method)</a>
+
+      <ul>
+        <li><a href="record.html#zen.record.Record.edit">(zen.record.Record method)</a>
 </li>
+      </ul></li>
       <li><a href="api.html#zen.api.APIZenodo.edit_deposition">edit_deposition() (zen.api.APIZenodo method)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="metadata.html#zen.metadata.Metadata.embargo_date">embargo_date (zen.metadata.Metadata property)</a>
 </li>
-      <li><a href="dataset.html#zen.dataset.LocalFiles.expand">expand() (zen.dataset.LocalFiles method)</a>
+      <li><a href="record.html#zen.record.Draft.errors">errors (zen.record.Draft property)</a>
 </li>
+      <li><a href="dataset.html#zen.dataset.LocalFiles.expand">expand() (zen.dataset.LocalFiles method)</a>
+
+      <ul>
+        <li><a href="fileset.html#zen.fileset.FileSet.expand">(zen.fileset.FileSet method)</a>
+</li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
 <h2 id="F">F</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="description.html#zen.description.CustomFields.fields">fields (zen.description.CustomFields attribute)</a>
+</li>
+      <li><a href="utils.html#zen.utils.file_name">file_name() (in module zen.utils)</a>
+</li>
       <li><a href="dataset.html#zen.dataset.BaseFile.filedate">filedate (zen.dataset.BaseFile property)</a>
 
       <ul>
@@ -295,7 +484,17 @@
 </li>
       <li><a href="dataset.html#zen.dataset.LocalFiles.filenames">filenames (zen.dataset.LocalFiles property)</a>
 </li>
+      <li><a href="utils.html#zen.utils.FileReader">FileReader (class in zen.utils)</a>
+</li>
       <li><a href="dataset.html#zen.dataset.Deposition.files">files (zen.dataset.Deposition property)</a>
+
+      <ul>
+        <li><a href="fileset.html#zen.fileset.DraftLike.files">(zen.fileset.DraftLike property)</a>
+</li>
+        <li><a href="record.html#zen.record.Record.files">(zen.record.Record property)</a>
+</li>
+      </ul></li>
+      <li><a href="fileset.html#zen.fileset.FileSet">FileSet (class in zen.fileset)</a>
 </li>
       <li><a href="dataset.html#zen.dataset.BaseFile.filesize">filesize (zen.dataset.BaseFile property)</a>
 
@@ -304,12 +503,26 @@
 </li>
       </ul></li>
       <li><a href="dataset.html#zen.dataset.LocalFiles.filter">filter() (zen.dataset.LocalFiles method)</a>
+
+      <ul>
+        <li><a href="fileset.html#zen.fileset.FileSet.filter">(zen.fileset.FileSet method)</a>
 </li>
+      </ul></li>
       <li><a href="utils.html#zen.utils.find_placeholders">find_placeholders() (in module zen.utils)</a>
 </li>
+      <li><a href="description.html#zen.description.Formats">Formats (class in zen.description)</a>
+</li>
+      <li><a href="description.html#zen.description.Metadata.formats">formats (zen.description.Metadata property)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="dataset.html#zen.dataset.LocalFiles.from_file">from_file() (zen.dataset.LocalFiles class method)</a>
 
       <ul>
+        <li><a href="description.html#zen.description.Metadata.from_file">(zen.description.Metadata class method)</a>
+</li>
+        <li><a href="fileset.html#zen.fileset.FileSet.from_file">(zen.fileset.FileSet class method)</a>
+</li>
         <li><a href="metadata.html#zen.metadata.Dataset.from_file">(zen.metadata.Dataset class method)</a>
 </li>
         <li><a href="metadata.html#zen.metadata.Image.from_file">(zen.metadata.Image class method)</a>
@@ -333,9 +546,15 @@
         <li><a href="metadata.html#zen.metadata.Video.from_file">(zen.metadata.Video class method)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="dataset.html#zen.dataset.LocalFiles.from_template">from_template() (zen.dataset.LocalFiles class method)</a>
+
+      <ul>
+        <li><a href="fileset.html#zen.fileset.FileSet.from_template">(zen.fileset.FileSet class method)</a>
+</li>
+      </ul></li>
+      <li><a href="description.html#zen.description.Funding">Funding (class in zen.description)</a>
+</li>
+      <li><a href="description.html#zen.description.Metadata.funding">funding (zen.description.Metadata property)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -343,12 +562,30 @@
 <h2 id="G">G</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="settings.html#zen.settings.get">get() (in module zen.settings)</a>
+</li>
       <li><a href="api.html#zen.api.APIZenodo.get_deposition_bucket">get_deposition_bucket() (zen.api.APIZenodo method)</a>
 </li>
-      <li><a href="api.html#zen.api.APIResponseError.get_respose_description">get_respose_description() (zen.api.APIResponseError method)</a>
+      <li><a href="draft.html#zen.draft.get_draft">get_draft() (in module zen.draft)</a>
+
+      <ul>
+        <li><a href="invenioRDM.html#zen.invenioRDM.InvenioRDM.get_draft">(zen.invenioRDM.InvenioRDM method)</a>
 </li>
+      </ul></li>
+      <li><a href="draft.html#zen.draft.get_record">get_record() (in module zen.draft)</a>
+
+      <ul>
+        <li><a href="invenioRDM.html#zen.invenioRDM.InvenioRDM.get_record">(zen.invenioRDM.InvenioRDM method)</a>
+</li>
+      </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#zen.api.APIResponseError.get_response_description">get_response_description() (zen.api.APIResponseError method)</a>
+
+      <ul>
+        <li><a href="errors.html#zen.errors.InvenioRDMError.get_response_description">(zen.errors.InvenioRDMError method)</a>
+</li>
+      </ul></li>
       <li><a href="metadata.html#zen.metadata.Grants">Grants (class in zen.metadata)</a>
 </li>
       <li><a href="metadata.html#zen.metadata.Metadata.grants">grants (zen.metadata.Metadata property)</a>
@@ -356,16 +593,62 @@
   </ul></td>
 </tr></table>
 
+<h2 id="H">H</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="http.html#zen.http.Client.http_delete">http_delete() (zen.http.Client method)</a>
+
+      <ul>
+        <li><a href="invenioRDM.html#zen.invenioRDM.InvenioRDM.http_delete">(zen.invenioRDM.InvenioRDM method)</a>
+</li>
+      </ul></li>
+      <li><a href="http.html#zen.http.Client.http_get">http_get() (zen.http.Client method)</a>
+
+      <ul>
+        <li><a href="invenioRDM.html#zen.invenioRDM.InvenioRDM.http_get">(zen.invenioRDM.InvenioRDM method)</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="http.html#zen.http.Client.http_post">http_post() (zen.http.Client method)</a>
+
+      <ul>
+        <li><a href="invenioRDM.html#zen.invenioRDM.InvenioRDM.http_post">(zen.invenioRDM.InvenioRDM method)</a>
+</li>
+      </ul></li>
+      <li><a href="http.html#zen.http.Client.http_put">http_put() (zen.http.Client method)</a>
+
+      <ul>
+        <li><a href="invenioRDM.html#zen.invenioRDM.InvenioRDM.http_put">(zen.invenioRDM.InvenioRDM method)</a>
+</li>
+      </ul></li>
+  </ul></td>
+</tr></table>
+
 <h2 id="I">I</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="dataset.html#zen.dataset.Deposition.id">id (zen.dataset.Deposition property)</a>
+
+      <ul>
+        <li><a href="record.html#zen.record.Record.id">(zen.record.Record property)</a>
+</li>
+      </ul></li>
+      <li><a href="description.html#zen.description.Identifiers">Identifiers (class in zen.description)</a>
+</li>
+      <li><a href="description.html#zen.description.Metadata.identifiers">identifiers (zen.description.Metadata property)</a>
+</li>
+      <li><a href="http.html#zen.http.identity">identity (in module zen.http)</a>
 </li>
       <li><a href="metadata.html#zen.metadata.Image">Image (class in zen.metadata)</a>
 </li>
       <li><a href="metadata.html#zen.metadata.Metadata.image_type">image_type (zen.metadata.Metadata property)</a>
 </li>
       <li><a href="metadata.html#zen.metadata.Image.image_types">image_types (zen.metadata.Image attribute)</a>
+</li>
+      <li><a href="record.html#zen.record.Draft.import_files">import_files() (zen.record.Draft method)</a>
+</li>
+      <li><a href="description.html#zen.description.CustomFields.imprint">imprint (zen.description.CustomFields property)</a>
 </li>
       <li><a href="metadata.html#zen.metadata.Metadata.imprint_isbn">imprint_isbn (zen.metadata.Metadata property)</a>
 </li>
@@ -377,8 +660,16 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="dataset.html#zen.dataset.DepositionFiles.index">index (zen.dataset.DepositionFiles property)</a>
 </li>
-      <li><a href="dataset.html#zen.dataset.Deposition.is_editing">is_editing (zen.dataset.Deposition property)</a>
+      <li><a href="invenioRDM.html#zen.invenioRDM.InvenioRDM">InvenioRDM (class in zen.invenioRDM)</a>
 </li>
+      <li><a href="errors.html#zen.errors.InvenioRDMError">InvenioRDMError</a>
+</li>
+      <li><a href="dataset.html#zen.dataset.Deposition.is_editing">is_editing (zen.dataset.Deposition property)</a>
+
+      <ul>
+        <li><a href="record.html#zen.record.Record.is_editing">(zen.record.Record property)</a>
+</li>
+      </ul></li>
       <li><a href="utils.html#zen.utils.is_iso8601_date">is_iso8601_date() (in module zen.utils)</a>
 </li>
       <li><a href="utils.html#zen.utils.is_iso8601_datetime">is_iso8601_datetime() (in module zen.utils)</a>
@@ -386,8 +677,18 @@
       <li><a href="dataset.html#zen.dataset.BaseFile.is_local">is_local (zen.dataset.BaseFile property)</a>
 </li>
       <li><a href="dataset.html#zen.dataset.Deposition.is_published">is_published (zen.dataset.Deposition property)</a>
+
+      <ul>
+        <li><a href="record.html#zen.record.Record.is_published">(zen.record.Record property)</a>
 </li>
+      </ul></li>
       <li><a href="dataset.html#zen.dataset.BaseFile.is_remote">is_remote (zen.dataset.BaseFile property)</a>
+
+      <ul>
+        <li><a href="fileset.html#zen.fileset.SourceFile.is_remote">(zen.fileset.SourceFile property)</a>
+</li>
+      </ul></li>
+      <li><a href="errors.html#zen.errors.is_transient">is_transient() (in module zen.errors)</a>
 </li>
       <li><a href="api.html#zen.api.APIZenodo.iter_pagination">iter_pagination() (zen.api.APIZenodo method)</a>
 </li>
@@ -397,6 +698,8 @@
 <h2 id="J">J</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="description.html#zen.description.CustomFields.journal">journal (zen.description.CustomFields property)</a>
+</li>
       <li><a href="metadata.html#zen.metadata.Metadata.journal_issue">journal_issue (zen.metadata.Metadata property)</a>
 </li>
       <li><a href="metadata.html#zen.metadata.Metadata.journal_pages">journal_pages (zen.metadata.Metadata property)</a>
@@ -407,7 +710,7 @@
 </li>
       <li><a href="metadata.html#zen.metadata.Metadata.journal_volume">journal_volume (zen.metadata.Metadata property)</a>
 </li>
-      <li><a href="metadata.html#zen.metadata.Placeholder.json_key">json_key (zen.metadata.Placeholder attribute)</a>
+      <li><a href="utils.html#zen.utils.Placeholder.json_key">json_key (zen.utils.Placeholder attribute)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -415,10 +718,48 @@
 <h2 id="K">K</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="metadata.html#zen.metadata.Keywords">Keywords (class in zen.metadata)</a>
+      <li><a href="description.html#zen.description.AdditionalDescriptions.key">key (zen.description.AdditionalDescriptions attribute)</a>
+
+      <ul>
+        <li><a href="description.html#zen.description.AdditionalTitles.key">(zen.description.AdditionalTitles attribute)</a>
 </li>
+        <li><a href="description.html#zen.description.Contributors.key">(zen.description.Contributors attribute)</a>
+</li>
+        <li><a href="description.html#zen.description.Creators.key">(zen.description.Creators attribute)</a>
+</li>
+        <li><a href="description.html#zen.description.Dates.key">(zen.description.Dates attribute)</a>
+</li>
+        <li><a href="description.html#zen.description.Formats.key">(zen.description.Formats attribute)</a>
+</li>
+        <li><a href="description.html#zen.description.Funding.key">(zen.description.Funding attribute)</a>
+</li>
+        <li><a href="description.html#zen.description.Identifiers.key">(zen.description.Identifiers attribute)</a>
+</li>
+        <li><a href="description.html#zen.description.Languages.key">(zen.description.Languages attribute)</a>
+</li>
+        <li><a href="description.html#zen.description.Locations.key">(zen.description.Locations attribute)</a>
+</li>
+        <li><a href="description.html#zen.description.References.key">(zen.description.References attribute)</a>
+</li>
+        <li><a href="description.html#zen.description.RelatedIdentifiers.key">(zen.description.RelatedIdentifiers attribute)</a>
+</li>
+        <li><a href="description.html#zen.description.Rights.key">(zen.description.Rights attribute)</a>
+</li>
+        <li><a href="description.html#zen.description.Sizes.key">(zen.description.Sizes attribute)</a>
+</li>
+        <li><a href="description.html#zen.description.Subjects.key">(zen.description.Subjects attribute)</a>
+</li>
+        <li><a href="record.html#zen.record.RecordFile.key">(zen.record.RecordFile property)</a>
+</li>
+      </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="record.html#zen.record.RecordFiles.keys">keys() (zen.record.RecordFiles method)</a>
+</li>
+      <li><a href="description.html#zen.description.CustomFields.keys_of">keys_of (zen.description.CustomFields attribute)</a>
+</li>
+      <li><a href="metadata.html#zen.metadata.Keywords">Keywords (class in zen.metadata)</a>
+</li>
       <li><a href="metadata.html#zen.metadata.Metadata.keywords">keywords (zen.metadata.Metadata property)</a>
 </li>
   </ul></td>
@@ -428,6 +769,10 @@
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="metadata.html#zen.metadata.Metadata.language">language (zen.metadata.Metadata property)</a>
+</li>
+      <li><a href="description.html#zen.description.Languages">Languages (class in zen.description)</a>
+</li>
+      <li><a href="description.html#zen.description.Metadata.languages">languages (zen.description.Metadata property)</a>
 </li>
       <li><a href="metadata.html#zen.metadata.Lesson">Lesson (class in zen.metadata)</a>
 </li>
@@ -442,7 +787,15 @@
       <li><a href="api.html#zen.api.LicensesPage">LicensesPage (class in zen.api)</a>
 </li>
       <li><a href="dataset.html#zen.dataset.BaseFile.links">links (zen.dataset.BaseFile property)</a>
+
+      <ul>
+        <li><a href="record.html#zen.record.Record.links">(zen.record.Record property)</a>
 </li>
+        <li><a href="record.html#zen.record.RecordFile.links">(zen.record.RecordFile property)</a>
+</li>
+        <li><a href="record.html#zen.record.RecordFiles.links">(zen.record.RecordFiles property)</a>
+</li>
+      </ul></li>
       <li><a href="api.html#zen.api.Depositions.list">list() (zen.api.Depositions method)</a>
 
       <ul>
@@ -451,42 +804,96 @@
         <li><a href="dataset.html#zen.dataset.DepositionFiles.list">(zen.dataset.DepositionFiles method)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api.html#zen.api.APIZenodo.list_deposition_files">list_deposition_files() (zen.api.APIZenodo method)</a>
 </li>
       <li><a href="api.html#zen.api.APIZenodo.list_depositions">list_depositions() (zen.api.APIZenodo method)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="invenioRDM.html#zen.invenioRDM.InvenioRDM.list_draft_files">list_draft_files() (zen.invenioRDM.InvenioRDM method)</a>
+</li>
+      <li><a href="draft.html#zen.draft.list_drafts">list_drafts() (in module zen.draft)</a>
+
+      <ul>
+        <li><a href="invenioRDM.html#zen.invenioRDM.InvenioRDM.list_drafts">(zen.invenioRDM.InvenioRDM method)</a>
+</li>
+      </ul></li>
       <li><a href="api.html#zen.api.APIZenodo.list_licenses">list_licenses() (zen.api.APIZenodo method)</a>
+</li>
+      <li><a href="invenioRDM.html#zen.invenioRDM.InvenioRDM.list_record_files">list_record_files() (zen.invenioRDM.InvenioRDM method)</a>
 </li>
       <li><a href="api.html#zen.api.APIZenodo.list_records">list_records() (zen.api.APIZenodo method)</a>
 </li>
+      <li><a href="draft.html#zen.draft.load_draft">load_draft() (in module zen.draft)</a>
+
+      <ul>
+        <li><a href="invenioRDM.html#zen.invenioRDM.InvenioRDM.load_draft">(zen.invenioRDM.InvenioRDM method)</a>
+</li>
+      </ul></li>
       <li><a href="utils.html#zen.utils.load_json">load_json() (in module zen.utils)</a>
+</li>
+      <li><a href="draft.html#zen.draft.load_or_create_draft">load_or_create_draft() (in module zen.draft)</a>
+
+      <ul>
+        <li><a href="invenioRDM.html#zen.invenioRDM.InvenioRDM.load_or_create_draft">(zen.invenioRDM.InvenioRDM method)</a>
+</li>
+      </ul></li>
+      <li><a href="utils.html#zen.utils.local_name">local_name() (in module zen.utils)</a>
 </li>
       <li><a href="dataset.html#zen.dataset.LocalFile">LocalFile (class in zen.dataset)</a>
 </li>
       <li><a href="dataset.html#zen.dataset.LocalFiles">LocalFiles (class in zen.dataset)</a>
 </li>
-      <li><a href="metadata.html#zen.metadata.Locations">Locations (class in zen.metadata)</a>
+      <li><a href="description.html#zen.description.Locations">Locations (class in zen.description)</a>
+
+      <ul>
+        <li><a href="metadata.html#zen.metadata.Locations">(class in zen.metadata)</a>
 </li>
-      <li><a href="metadata.html#zen.metadata.Metadata.locations">locations (zen.metadata.Metadata property)</a>
+      </ul></li>
+      <li><a href="description.html#zen.description.Metadata.locations">locations (zen.description.Metadata property)</a>
+
+      <ul>
+        <li><a href="metadata.html#zen.metadata.Metadata.locations">(zen.metadata.Metadata property)</a>
 </li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
 <h2 id="M">M</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="settings.html#zen.settings.main">main() (in module zen.settings)</a>
+</li>
       <li><a href="api.html#zen.api.Zenodo.max_deposition_files">max_deposition_files (zen.api.Zenodo attribute)</a>
 </li>
       <li><a href="api.html#zen.api.Zenodo.max_storage_size">max_storage_size (zen.api.Zenodo attribute)</a>
 </li>
-      <li><a href="dataset.html#zen.dataset.LocalFiles.merge">merge() (zen.dataset.LocalFiles method)</a>
+      <li><a href="description.html#zen.description.CustomFields.meeting">meeting (zen.description.CustomFields property)</a>
 </li>
-      <li><a href="metadata.html#zen.metadata.Metadata">Metadata (class in zen.metadata)</a>
+      <li><a href="utils.html#zen.utils.merge">merge() (in module zen.utils)</a>
+
+      <ul>
+        <li><a href="dataset.html#zen.dataset.LocalFiles.merge">(zen.dataset.LocalFiles method)</a>
 </li>
+        <li><a href="fileset.html#zen.fileset.FileSet.merge">(zen.fileset.FileSet method)</a>
+</li>
+      </ul></li>
+      <li><a href="description.html#zen.description.Metadata">Metadata (class in zen.description)</a>
+
+      <ul>
+        <li><a href="metadata.html#zen.metadata.Metadata">(class in zen.metadata)</a>
+</li>
+      </ul></li>
       <li><a href="dataset.html#zen.dataset.Deposition.metadata">metadata (zen.dataset.Deposition property)</a>
+
+      <ul>
+        <li><a href="management.html#zen.management.Plan.metadata">(zen.management.Plan attribute)</a>
 </li>
+        <li><a href="record.html#zen.record.Draft.metadata">(zen.record.Draft property)</a>
+</li>
+        <li><a href="record.html#zen.record.Record.metadata">(zen.record.Record property)</a>
+</li>
+      </ul></li>
       <li><a href="metadata.html#zen.metadata.Metadata.method">method (zen.metadata.Metadata property)</a>
 </li>
   </ul></td>
@@ -501,7 +908,25 @@
 </li>
         <li><a href="dataset.html#module-zen.dataset">zen.dataset</a>
 </li>
+        <li><a href="description.html#module-zen.description">zen.description</a>
+</li>
+        <li><a href="draft.html#module-zen.draft">zen.draft</a>
+</li>
+        <li><a href="errors.html#module-zen.errors">zen.errors</a>
+</li>
+        <li><a href="fileset.html#module-zen.fileset">zen.fileset</a>
+</li>
+        <li><a href="http.html#module-zen.http">zen.http</a>
+</li>
+        <li><a href="invenioRDM.html#module-zen.invenioRDM">zen.invenioRDM</a>
+</li>
+        <li><a href="management.html#module-zen.management">zen.management</a>
+</li>
         <li><a href="metadata.html#module-zen.metadata">zen.metadata</a>
+</li>
+        <li><a href="record.html#module-zen.record">zen.record</a>
+</li>
+        <li><a href="settings.html#module-zen.settings">zen.settings</a>
 </li>
         <li><a href="utils.html#module-zen.utils">zen.utils</a>
 </li>
@@ -512,9 +937,43 @@
 <h2 id="N">N</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="metadata.html#zen.metadata.Communities.new">new() (zen.metadata.Communities class method)</a>
+      <li><a href="fileset.html#zen.fileset.SourceFile.name">name (zen.fileset.SourceFile property)</a>
 
       <ul>
+        <li><a href="management.html#zen.management.Plan.name">(zen.management.Plan attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="fileset.html#zen.fileset.FileSet.names">names (zen.fileset.FileSet property)</a>
+</li>
+      <li><a href="description.html#zen.description.AdditionalDescriptions.new">new() (zen.description.AdditionalDescriptions method)</a>
+
+      <ul>
+        <li><a href="description.html#zen.description.AdditionalTitles.new">(zen.description.AdditionalTitles method)</a>
+</li>
+        <li><a href="description.html#zen.description.Contributors.new">(zen.description.Contributors method)</a>
+</li>
+        <li><a href="description.html#zen.description.Creators.new">(zen.description.Creators method)</a>
+</li>
+        <li><a href="description.html#zen.description.Dates.new">(zen.description.Dates method)</a>
+</li>
+        <li><a href="description.html#zen.description.Funding.new">(zen.description.Funding method)</a>
+</li>
+        <li><a href="description.html#zen.description.Identifiers.new">(zen.description.Identifiers method)</a>
+</li>
+        <li><a href="description.html#zen.description.Languages.new">(zen.description.Languages method)</a>
+</li>
+        <li><a href="description.html#zen.description.Locations.new">(zen.description.Locations method)</a>
+</li>
+        <li><a href="description.html#zen.description.References.new">(zen.description.References method)</a>
+</li>
+        <li><a href="description.html#zen.description.RelatedIdentifiers.new">(zen.description.RelatedIdentifiers method)</a>
+</li>
+        <li><a href="description.html#zen.description.Rights.new">(zen.description.Rights method)</a>
+</li>
+        <li><a href="description.html#zen.description.Subjects.new">(zen.description.Subjects method)</a>
+</li>
+        <li><a href="metadata.html#zen.metadata.Communities.new">(zen.metadata.Communities class method)</a>
+</li>
         <li><a href="metadata.html#zen.metadata.Contributors.new">(zen.metadata.Contributors class method)</a>
 </li>
         <li><a href="metadata.html#zen.metadata.Creators.new">(zen.metadata.Creators class method)</a>
@@ -539,8 +998,20 @@
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="dataset.html#zen.dataset.Deposition.new_version">new_version() (zen.dataset.Deposition method)</a>
+
+      <ul>
+        <li><a href="management.html#zen.management.DatasetCollection.new_version">(zen.management.DatasetCollection method)</a>
 </li>
+        <li><a href="management.html#zen.management.DatasetRecord.new_version">(zen.management.DatasetRecord method)</a>
+</li>
+        <li><a href="record.html#zen.record.Record.new_version">(zen.record.Record method)</a>
+</li>
+      </ul></li>
       <li><a href="api.html#zen.api.APIZenodo.new_version_deposition">new_version_deposition() (zen.api.APIZenodo method)</a>
+</li>
+      <li><a href="invenioRDM.html#zen.invenioRDM.InvenioRDM.next_page">next_page() (zen.invenioRDM.InvenioRDM method)</a>
+</li>
+      <li><a href="invenioRDM.html#zen.invenioRDM.NoNextPageError">NoNextPageError</a>
 </li>
       <li><a href="metadata.html#zen.metadata.Metadata.notes">notes (zen.metadata.Metadata property)</a>
 </li>
@@ -549,6 +1020,10 @@
 
 <h2 id="O">O</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="description.html#zen.description.Organization">Organization (class in zen.description)</a>
+</li>
+  </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="metadata.html#zen.metadata.Other">Other (class in zen.metadata)</a>
 </li>
@@ -564,75 +1039,171 @@
 </li>
       <li><a href="metadata.html#zen.metadata.Metadata.partof_title">partof_title (zen.metadata.Metadata property)</a>
 </li>
+      <li><a href="description.html#zen.description.Person">Person (class in zen.description)</a>
+</li>
       <li><a href="metadata.html#zen.metadata.PhysicalObject">PhysicalObject (class in zen.metadata)</a>
 </li>
-      <li><a href="metadata.html#zen.metadata.Placeholder">Placeholder (class in zen.metadata)</a>
+      <li><a href="utils.html#zen.utils.Placeholder">Placeholder (class in zen.utils)</a>
 </li>
       <li><a href="dataset.html#zen.dataset.LocalFile.placeholders">placeholders (zen.dataset.LocalFile property)</a>
 
       <ul>
         <li><a href="dataset.html#zen.dataset.LocalFiles.placeholders">(zen.dataset.LocalFiles property)</a>
 </li>
+        <li><a href="description.html#zen.description.Metadata.placeholders">(zen.description.Metadata property)</a>
+</li>
+        <li><a href="fileset.html#zen.fileset.FileSet.placeholders">(zen.fileset.FileSet property)</a>
+</li>
+        <li><a href="fileset.html#zen.fileset.SourceFile.placeholders">(zen.fileset.SourceFile property)</a>
+</li>
         <li><a href="metadata.html#zen.metadata.Metadata.placeholders">(zen.metadata.Metadata property)</a>
+</li>
+      </ul></li>
+      <li><a href="management.html#zen.management.Plan">Plan (class in zen.management)</a>
+</li>
+      <li><a href="management.html#zen.management.DatasetCollection.plan">plan() (zen.management.DatasetCollection method)</a>
+
+      <ul>
+        <li><a href="management.html#zen.management.DatasetRecord.plan">(zen.management.DatasetRecord method)</a>
 </li>
       </ul></li>
       <li><a href="metadata.html#zen.metadata.Poster">Poster (class in zen.metadata)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="metadata.html#zen.metadata.Metadata.prereserve_doi">prereserve_doi (zen.metadata.Metadata property)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="metadata.html#zen.metadata.Presentation">Presentation (class in zen.metadata)</a>
+</li>
+      <li><a href="description.html#zen.description.CustomFields.programming_languages">programming_languages (zen.description.CustomFields property)</a>
 </li>
       <li><a href="dataset.html#zen.dataset.LocalFile.properties">properties (zen.dataset.LocalFile property)</a>
 
       <ul>
         <li><a href="dataset.html#zen.dataset.LocalFiles.properties">(zen.dataset.LocalFiles property)</a>
 </li>
+        <li><a href="fileset.html#zen.fileset.FileSet.properties">(zen.fileset.FileSet property)</a>
+</li>
+        <li><a href="fileset.html#zen.fileset.SourceFile.properties">(zen.fileset.SourceFile property)</a>
+</li>
       </ul></li>
       <li><a href="metadata.html#zen.metadata.Publication">Publication (class in zen.metadata)</a>
+</li>
+      <li><a href="description.html#zen.description.Metadata.publication_date">publication_date (zen.description.Metadata property)</a>
 </li>
       <li><a href="metadata.html#zen.metadata.Metadata.publication_type">publication_type (zen.metadata.Metadata property)</a>
 </li>
       <li><a href="metadata.html#zen.metadata.Publication.publication_types">publication_types (zen.metadata.Publication attribute)</a>
 </li>
       <li><a href="dataset.html#zen.dataset.Deposition.publish">publish() (zen.dataset.Deposition method)</a>
+
+      <ul>
+        <li><a href="management.html#zen.management.DatasetCollection.publish">(zen.management.DatasetCollection method)</a>
 </li>
+        <li><a href="management.html#zen.management.DatasetRecord.publish">(zen.management.DatasetRecord method)</a>
+</li>
+        <li><a href="record.html#zen.record.Draft.publish">(zen.record.Draft method)</a>
+</li>
+      </ul></li>
       <li><a href="api.html#zen.api.APIZenodo.publish_deposition">publish_deposition() (zen.api.APIZenodo method)</a>
 </li>
+      <li><a href="api.html#zen.api.Zenodo.publisher">publisher (zen.api.Zenodo attribute)</a>
+
+      <ul>
+        <li><a href="description.html#zen.description.Metadata.publisher">(zen.description.Metadata property)</a>
+</li>
+        <li><a href="invenioRDM.html#zen.invenioRDM.InvenioRDM.publisher">(zen.invenioRDM.InvenioRDM attribute)</a>
+</li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
 <h2 id="R">R</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="http.html#zen.http.read_chunks">read_chunks() (in module zen.http)</a>
+</li>
+      <li><a href="http.html#zen.http.read_headers">read_headers() (in module zen.http)</a>
+</li>
+      <li><a href="invenioRDM.html#zen.invenioRDM.InvenioRDM.read_tries">read_tries (zen.invenioRDM.InvenioRDM attribute)</a>
+</li>
+      <li><a href="record.html#zen.record.Record">Record (class in zen.record)</a>
+</li>
+      <li><a href="management.html#zen.management.Plan.record">record (zen.management.Plan attribute)</a>
+</li>
+      <li><a href="management.html#zen.management.DatasetRecord.record_id">record_id (zen.management.DatasetRecord property)</a>
+</li>
+      <li><a href="record.html#zen.record.RecordFile">RecordFile (class in zen.record)</a>
+</li>
+      <li><a href="record.html#zen.record.RecordFiles">RecordFiles (class in zen.record)</a>
+</li>
       <li><a href="api.html#zen.api.Zenodo.records">records (zen.api.Zenodo property)</a>
 </li>
-      <li><a href="metadata.html#zen.metadata.References">References (class in zen.metadata)</a>
+      <li><a href="description.html#zen.description.References">References (class in zen.description)</a>
+
+      <ul>
+        <li><a href="metadata.html#zen.metadata.References">(class in zen.metadata)</a>
 </li>
-      <li><a href="metadata.html#zen.metadata.Metadata.references">references (zen.metadata.Metadata property)</a>
+      </ul></li>
+      <li><a href="description.html#zen.description.Metadata.references">references (zen.description.Metadata property)</a>
+
+      <ul>
+        <li><a href="metadata.html#zen.metadata.Metadata.references">(zen.metadata.Metadata property)</a>
 </li>
+      </ul></li>
       <li><a href="dataset.html#zen.dataset.Deposition.refresh">refresh() (zen.dataset.Deposition method)</a>
 
       <ul>
         <li><a href="dataset.html#zen.dataset.ZenodoFile.refresh">(zen.dataset.ZenodoFile method)</a>
 </li>
+        <li><a href="fileset.html#zen.fileset.SourceFile.refresh">(zen.fileset.SourceFile method)</a>
+</li>
+        <li><a href="record.html#zen.record.Record.refresh">(zen.record.Record method)</a>
+</li>
       </ul></li>
-      <li><a href="metadata.html#zen.metadata.Metadata.related_identifiers">related_identifiers (zen.metadata.Metadata property)</a>
+      <li><a href="record.html#zen.record.Record.refresh_files">refresh_files() (zen.record.Record method)</a>
 </li>
+      <li><a href="description.html#zen.description.Metadata.related_identifiers">related_identifiers (zen.description.Metadata property)</a>
+
+      <ul>
+        <li><a href="metadata.html#zen.metadata.Metadata.related_identifiers">(zen.metadata.Metadata property)</a>
+</li>
+      </ul></li>
       <li><a href="metadata.html#zen.metadata.RelatedIdent">RelatedIdent (class in zen.metadata)</a>
-</li>
-      <li><a href="metadata.html#zen.metadata.RelatedIdent.relations">relations (zen.metadata.RelatedIdent attribute)</a>
-</li>
-      <li><a href="dataset.html#zen.dataset.LocalFiles.remove">remove() (zen.dataset.LocalFiles method)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="metadata.html#zen.metadata.Metadata.render">render() (zen.metadata.Metadata method)</a>
+      <li><a href="description.html#zen.description.RelatedIdentifiers">RelatedIdentifiers (class in zen.description)</a>
+</li>
+      <li><a href="metadata.html#zen.metadata.RelatedIdent.relations">relations (zen.metadata.RelatedIdent attribute)</a>
+</li>
+      <li><a href="management.html#zen.management.Plan.remove">remove (zen.management.Plan attribute)</a>
+</li>
+      <li><a href="dataset.html#zen.dataset.LocalFiles.remove">remove() (zen.dataset.LocalFiles method)</a>
+
+      <ul>
+        <li><a href="fileset.html#zen.fileset.FileSet.remove">(zen.fileset.FileSet method)</a>
+</li>
+      </ul></li>
+      <li><a href="description.html#zen.description.Metadata.render">render() (zen.description.Metadata method)</a>
+
+      <ul>
+        <li><a href="metadata.html#zen.metadata.Metadata.render">(zen.metadata.Metadata method)</a>
+</li>
+      </ul></li>
+      <li><a href="management.html#zen.management.DatasetRecord.rendered">rendered() (zen.management.DatasetRecord method)</a>
 </li>
       <li><a href="utils.html#zen.utils.replace">replace() (in module zen.utils)</a>
 </li>
       <li><a href="api.html#zen.api.APIZenodo.request">request (zen.api.APIZenodo property)</a>
+</li>
+      <li><a href="management.html#zen.management.DatasetRecord.reserve_doi">reserve_doi() (zen.management.DatasetRecord method)</a>
+
+      <ul>
+        <li><a href="record.html#zen.record.Draft.reserve_doi">(zen.record.Draft method)</a>
+</li>
+      </ul></li>
+      <li><a href="description.html#zen.description.Metadata.resource_type">resource_type (zen.description.Metadata property)</a>
 </li>
       <li><a href="api.html#zen.api.Depositions.retrieve">retrieve() (zen.api.Depositions method)</a>
 
@@ -648,22 +1219,50 @@
 </li>
       <li><a href="api.html#zen.api.APIZenodo.retrieve_record">retrieve_record() (zen.api.APIZenodo method)</a>
 </li>
+      <li><a href="description.html#zen.description.Rights">Rights (class in zen.description)</a>
+</li>
+      <li><a href="description.html#zen.description.Metadata.rights">rights (zen.description.Metadata property)</a>
+</li>
   </ul></td>
 </tr></table>
 
 <h2 id="S">S</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="utils.html#zen.utils.same_content">same_content() (in module zen.utils)</a>
+</li>
       <li><a href="api.html#zen.api.Zenodo.sandbox_url">sandbox_url (zen.api.Zenodo attribute)</a>
 </li>
       <li><a href="dataset.html#zen.dataset.LocalFiles.save">save() (zen.dataset.LocalFiles method)</a>
+
+      <ul>
+        <li><a href="management.html#zen.management.DatasetRecord.save">(zen.management.DatasetRecord method)</a>
+</li>
+      </ul></li>
+      <li><a href="utils.html#zen.utils.save_chunks">save_chunks() (in module zen.utils)</a>
 </li>
       <li><a href="utils.html#zen.utils.save_json">save_json() (in module zen.utils)</a>
 </li>
-      <li><a href="metadata.html#zen.metadata.Placeholder.schema">schema (zen.metadata.Placeholder attribute)</a>
+      <li><a href="http.html#zen.http.say_wait">say_wait() (in module zen.http)</a>
 </li>
-      <li><a href="metadata.html#zen.metadata.AccessRight.set">set() (zen.metadata.AccessRight method)</a>
+      <li><a href="utils.html#zen.utils.Placeholder.schema">schema (zen.utils.Placeholder attribute)</a>
 </li>
+      <li><a href="draft.html#zen.draft.search_records">search_records() (in module zen.draft)</a>
+
+      <ul>
+        <li><a href="invenioRDM.html#zen.invenioRDM.InvenioRDM.search_records">(zen.invenioRDM.InvenioRDM method)</a>
+</li>
+      </ul></li>
+      <li><a href="management.html#zen.management.Plan.send">send (zen.management.Plan attribute)</a>
+</li>
+      <li><a href="http.html#zen.http.send">send() (in module zen.http)</a>
+</li>
+      <li><a href="description.html#zen.description.Locations.set">set() (zen.description.Locations method)</a>
+
+      <ul>
+        <li><a href="metadata.html#zen.metadata.AccessRight.set">(zen.metadata.AccessRight method)</a>
+</li>
+      </ul></li>
       <li><a href="metadata.html#zen.metadata.AccessRight.set_closed">set_closed() (zen.metadata.AccessRight method)</a>
 </li>
       <li><a href="dataset.html#zen.dataset.LocalFiles.set_dataset_path">set_dataset_path() (zen.dataset.LocalFiles method)</a>
@@ -674,15 +1273,39 @@
 </li>
       <li><a href="metadata.html#zen.metadata.AccessRight.set_open">set_open() (zen.metadata.AccessRight method)</a>
 </li>
+      <li><a href="metadata.html#zen.metadata.AccessRight.set_restricted">set_restricted() (zen.metadata.AccessRight method)</a>
+</li>
+      <li><a href="fileset.html#zen.fileset.FileSet.size">size (zen.fileset.FileSet property)</a>
+
+      <ul>
+        <li><a href="fileset.html#zen.fileset.SourceFile.size">(zen.fileset.SourceFile property)</a>
+</li>
+        <li><a href="management.html#zen.management.Plan.size">(zen.management.Plan attribute)</a>
+</li>
+        <li><a href="record.html#zen.record.RecordFile.size">(zen.record.RecordFile property)</a>
+</li>
+      </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="metadata.html#zen.metadata.AccessRight.set_restricted">set_restricted() (zen.metadata.AccessRight method)</a>
+      <li><a href="utils.html#zen.utils.size_text">size_text() (in module zen.utils)</a>
+</li>
+      <li><a href="description.html#zen.description.Sizes">Sizes (class in zen.description)</a>
+</li>
+      <li><a href="description.html#zen.description.Metadata.sizes">sizes (zen.description.Metadata property)</a>
 </li>
       <li><a href="metadata.html#zen.metadata.Software">Software (class in zen.metadata)</a>
 </li>
       <li><a href="api.html#zen.api.APIZenodo.sort_deposition_files">sort_deposition_files() (zen.api.APIZenodo method)</a>
 </li>
       <li><a href="api.html#zen.api.Depositions.sort_options">sort_options (zen.api.Depositions attribute)</a>
+</li>
+      <li><a href="fileset.html#zen.fileset.SourceFile.source">source (zen.fileset.SourceFile property)</a>
+</li>
+      <li><a href="settings.html#zen.settings.source">source() (in module zen.settings)</a>
+</li>
+      <li><a href="fileset.html#zen.fileset.SourceFile">SourceFile (class in zen.fileset)</a>
+</li>
+      <li><a href="record.html#zen.record.RecordFile.status">status (zen.record.RecordFile property)</a>
 </li>
       <li><a href="api.html#zen.api.Depositions.status_options">status_options (zen.api.Depositions attribute)</a>
 </li>
@@ -692,34 +1315,66 @@
         <li><a href="dataset.html#zen.dataset.LocalFiles.storage_size">(zen.dataset.LocalFiles property)</a>
 </li>
       </ul></li>
-      <li><a href="metadata.html#zen.metadata.Subjects">Subjects (class in zen.metadata)</a>
+      <li><a href="description.html#zen.description.Subjects">Subjects (class in zen.description)</a>
+
+      <ul>
+        <li><a href="metadata.html#zen.metadata.Subjects">(class in zen.metadata)</a>
 </li>
-      <li><a href="metadata.html#zen.metadata.Metadata.subjects">subjects (zen.metadata.Metadata property)</a>
+      </ul></li>
+      <li><a href="description.html#zen.description.Metadata.subjects">subjects (zen.description.Metadata property)</a>
+
+      <ul>
+        <li><a href="metadata.html#zen.metadata.Metadata.subjects">(zen.metadata.Metadata property)</a>
 </li>
+      </ul></li>
       <li><a href="dataset.html#zen.dataset.LocalFiles.summary">summary() (zen.dataset.LocalFiles method)</a>
+
+      <ul>
+        <li><a href="fileset.html#zen.fileset.FileSet.summary">(zen.fileset.FileSet method)</a>
 </li>
+      </ul></li>
       <li><a href="metadata.html#zen.metadata.RelatedIdent.supported_identifiers">supported_identifiers (zen.metadata.RelatedIdent attribute)</a>
 </li>
+      <li><a href="management.html#zen.management.DatasetCollection.sync">sync() (zen.management.DatasetCollection method)</a>
+
+      <ul>
+        <li><a href="management.html#zen.management.DatasetRecord.sync">(zen.management.DatasetRecord method)</a>
+</li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
 <h2 id="T">T</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="utils.html#zen.utils.temp_path">temp_path() (in module zen.utils)</a>
+</li>
+      <li><a href="description.html#zen.description.CustomFields.thesis">thesis (zen.description.CustomFields property)</a>
+</li>
       <li><a href="metadata.html#zen.metadata.Metadata.thesis_supervisors">thesis_supervisors (zen.metadata.Metadata property)</a>
 </li>
       <li><a href="metadata.html#zen.metadata.Metadata.thesis_university">thesis_university (zen.metadata.Metadata property)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="metadata.html#zen.metadata.ThesisSupervisors">ThesisSupervisors (class in zen.metadata)</a>
 </li>
+      <li><a href="invenioRDM.html#zen.invenioRDM.InvenioRDM.timeout">timeout (zen.invenioRDM.InvenioRDM attribute)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="dataset.html#zen.dataset.Deposition.title">title (zen.dataset.Deposition property)</a>
 
       <ul>
+        <li><a href="description.html#zen.description.Metadata.title">(zen.description.Metadata property)</a>
+</li>
         <li><a href="metadata.html#zen.metadata.Metadata.title">(zen.metadata.Metadata property)</a>
 </li>
+        <li><a href="record.html#zen.record.Record.title">(zen.record.Record property)</a>
+</li>
       </ul></li>
+      <li><a href="record.html#zen.record.Record.to_json">to_json() (zen.record.Record method)</a>
+</li>
+      <li><a href="utils.html#zen.utils.track">track() (in module zen.utils)</a>
+</li>
   </ul></td>
 </tr></table>
 
@@ -730,6 +1385,8 @@
 
       <ul>
         <li><a href="dataset.html#zen.dataset.LocalFile.update">(zen.dataset.LocalFile method)</a>
+</li>
+        <li><a href="record.html#zen.record.Draft.update">(zen.record.Draft method)</a>
 </li>
       </ul></li>
       <li><a href="api.html#zen.api.APIZenodo.update_deposition">update_deposition() (zen.api.APIZenodo method)</a>
@@ -745,12 +1402,28 @@
       <ul>
         <li><a href="dataset.html#zen.dataset.LocalFiles.upload">(zen.dataset.LocalFiles method)</a>
 </li>
+        <li><a href="fileset.html#zen.fileset.FileSet.upload">(zen.fileset.FileSet method)</a>
+</li>
+        <li><a href="record.html#zen.record.DraftFile.upload">(zen.record.DraftFile method)</a>
+</li>
+      </ul></li>
+      <li><a href="fileset.html#zen.fileset.DraftLike.upload_file">upload_file() (zen.fileset.DraftLike method)</a>
+
+      <ul>
+        <li><a href="record.html#zen.record.Draft.upload_file">(zen.record.Draft method)</a>
+</li>
       </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="utils.html#zen.utils.upload_rules">upload_rules() (in module zen.utils)</a>
+</li>
+      <li><a href="invenioRDM.html#zen.invenioRDM.InvenioRDM.upload_timeout">upload_timeout (zen.invenioRDM.InvenioRDM attribute)</a>
+</li>
       <li><a href="metadata.html#zen.metadata.Metadata.upload_type">upload_type (zen.metadata.Metadata property)</a>
 </li>
       <li><a href="metadata.html#zen.metadata.Metadata.upload_types">upload_types (zen.metadata.Metadata attribute)</a>
+</li>
+      <li><a href="errors.html#zen.errors.UploadError">UploadError</a>
 </li>
       <li><a href="api.html#zen.api.Zenodo.url">url (zen.api.Zenodo attribute)</a>
 
@@ -762,17 +1435,37 @@
       </ul></li>
       <li><a href="api.html#zen.api.APIZenodo.url_token">url_token() (zen.api.APIZenodo method)</a>
 </li>
+      <li><a href="settings.html#zen.settings.user_file">user_file() (in module zen.settings)</a>
+</li>
   </ul></td>
 </tr></table>
 
 <h2 id="V">V</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="metadata.html#zen.metadata.Metadata.version">version (zen.metadata.Metadata property)</a>
+      <li><a href="description.html#zen.description.Metadata.version">version (zen.description.Metadata property)</a>
+
+      <ul>
+        <li><a href="metadata.html#zen.metadata.Metadata.version">(zen.metadata.Metadata property)</a>
 </li>
+      </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="metadata.html#zen.metadata.Video">Video (class in zen.metadata)</a>
+</li>
+      <li><a href="draft.html#zen.draft.vocabulary">vocabulary() (in module zen.draft)</a>
+
+      <ul>
+        <li><a href="invenioRDM.html#zen.invenioRDM.InvenioRDM.vocabulary">(zen.invenioRDM.InvenioRDM method)</a>
+</li>
+      </ul></li>
+  </ul></td>
+</tr></table>
+
+<h2 id="W">W</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="http.html#zen.http.wait_time">wait_time() (in module zen.http)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -795,14 +1488,77 @@
 </li>
       </ul></li>
       <li>
+    zen.description
+
+      <ul>
+        <li><a href="description.html#module-zen.description">module</a>
+</li>
+      </ul></li>
+      <li>
+    zen.draft
+
+      <ul>
+        <li><a href="draft.html#module-zen.draft">module</a>
+</li>
+      </ul></li>
+      <li>
+    zen.errors
+
+      <ul>
+        <li><a href="errors.html#module-zen.errors">module</a>
+</li>
+      </ul></li>
+      <li>
+    zen.fileset
+
+      <ul>
+        <li><a href="fileset.html#module-zen.fileset">module</a>
+</li>
+      </ul></li>
+      <li>
+    zen.http
+
+      <ul>
+        <li><a href="http.html#module-zen.http">module</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li>
+    zen.invenioRDM
+
+      <ul>
+        <li><a href="invenioRDM.html#module-zen.invenioRDM">module</a>
+</li>
+      </ul></li>
+      <li>
+    zen.management
+
+      <ul>
+        <li><a href="management.html#module-zen.management">module</a>
+</li>
+      </ul></li>
+      <li>
     zen.metadata
 
       <ul>
         <li><a href="metadata.html#module-zen.metadata">module</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
+      <li>
+    zen.record
+
+      <ul>
+        <li><a href="record.html#module-zen.record">module</a>
+</li>
+      </ul></li>
+      <li>
+    zen.settings
+
+      <ul>
+        <li><a href="settings.html#module-zen.settings">module</a>
+</li>
+      </ul></li>
       <li>
     zen.utils
 
@@ -823,7 +1579,7 @@
           
         </div>
       </div>
-      <div class="sphinxsidebar" role="navigation" aria-label="main navigation">
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
         <div class="sphinxsidebarwrapper">
 <h1 class="logo"><a href="index.html">zen</a></h1>
 
@@ -834,7 +1590,16 @@
 
 
 
-<h3>Navigation</h3>
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
 <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="modules.html">zen</a></li>
@@ -847,16 +1612,6 @@
   </ul></li>
 </ul>
 </div>
-<div id="searchbox" style="display: none" role="search">
-  <h3 id="searchlabel">Quick search</h3>
-    <div class="searchformwrapper">
-    <form class="search" action="search.html" method="get">
-      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
-      <input type="submit" value="Go" />
-    </form>
-    </div>
-</div>
-<script>document.getElementById('searchbox').style.display = "block"</script>
 
 
 
@@ -870,11 +1625,11 @@
       <div class="clearer"></div>
     </div>
     <div class="footer">
-      &copy;2024, OpenGeoHub.
+      &#169;2023-2025, OpenGeoHub Foundation; 2026, Rolf Simoes.
       
       |
-      Powered by <a href="http://sphinx-doc.org/">Sphinx 6.2.1</a>
-      &amp; <a href="https://github.com/bitprophet/alabaster">Alabaster 0.7.13</a>
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.1</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
       
     </div>
 

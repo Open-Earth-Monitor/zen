@@ -1,0 +1,49 @@
+# The architecture of zen. The prumo checks in tests/prumo/ compare these tables with the code.
+package = "zen"
+
+# Any module can import these.
+pure = [
+    "__future__", "builtins", "collections.abc", "copy", "dataclasses", "datetime", "http.client", "json", "logging", "os",
+    "numbers", "random", "re", "sys", "tempfile", "time", "typing", "unicodedata",
+    "urllib.parse", "warnings",
+]
+
+# Each of these has one module that imports it.
+[owners]
+dateutil = "utils"
+difflib = "settings"
+hashlib = "utils"
+math = "settings"
+requests = "http"
+threading = "settings"
+tomllib = "settings"
+tqdm = "utils"
+
+# Exact internal imports of each module. "__init__" is the package itself.
+[imports]
+"__init__" = [
+    "api", "dataset", "description", "draft", "errors", "fileset", "invenioRDM", "management",
+    "record", "settings", "utils",
+]
+"__main__" = ["settings"]
+api = ["dataset", "errors", "http", "invenioRDM", "metadata", "utils"]
+dataset = ["errors", "http", "metadata", "utils"]
+description = ["utils"]
+draft = ["api", "invenioRDM", "record"]
+errors = ["http"]
+fileset = ["http", "utils"]
+http = ["settings"]
+invenioRDM = ["errors", "http", "record", "settings", "utils"]
+management = ["description", "errors", "fileset", "settings", "utils"]
+metadata = ["utils"]
+record = ["description", "errors", "http", "settings", "utils"]
+settings = []
+utils = ["http", "settings"]
+
+# No module starts or replaces a process.
+[restricted]
+"os.system" = []
+"os.fork" = []
+"os.popen" = []
+"os.exec*" = []
+"os.spawn*" = []

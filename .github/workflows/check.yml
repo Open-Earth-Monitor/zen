@@ -1,0 +1,76 @@
+name: Check
+
+# The checks of zen: install it with pip, as a user does, and run the tests. They need no network
+# and no token.
+#
+# It runs on each pull request, on a checkout. The release flow calls it with `tree`, the name of an
+# artifact whose file tree.tar holds the files of the release, and with `tag`, the release tag.
+# Then the checks run on those files, and fail unless the version of zen equals the tag.
+#
+# release.yml calls it with `tag` only: the checks run on a checkout of the tag.
+
+on:
+  pull_request:
+  workflow_call:
+    inputs:
+      tree:
+        description: The artifact with the files to check. Empty means a checkout.
+        type: string
+        required: false
+        default: ''
+      tag:
+        description: The release tag, such as v1.2.3.
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.11', '3.x']
+    steps:
+      - name: Check out
+        if: ${{ !inputs.tree }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: zen
+          persist-credentials: false
+
+      - name: Download the tree
+        if: ${{ inputs.tree }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ inputs.tree }}
+          path: tree
+
+      # The prumo checks read the files that git lists, and the tree has no .git.
+      - name: Extract the tree
+        if: ${{ inputs.tree }}
+        run: |
+          set -euo pipefail
+          git init -q zen
+          tar -C zen -xf tree/tree.tar
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install zen
+        run: |
+          set -euo pipefail
+          python -m pip install './zen[test]'
+          cd "$RUNNER_TEMP"
+          python -c 'import zen; print(zen.__version__, zen.__file__)'
+
+      - name: Run the tests
+        working-directory: zen
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: python -m pytest -v

@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>record module &#8212; zen 0.8.0 documentation</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=27fed22d" />
+    <script src="_static/documentation_options.js?v=486e5634"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="settings module" href="settings.html" />
+    <link rel="prev" title="metadata module" href="metadata.html" />
+   
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="module-zen.record">
+<span id="record-module"></span><h1>record module<a class="headerlink" href="#module-zen.record" title="Link to this heading">¶</a></h1>
+<p>This module implements the records and drafts of any InvenioRDM service, such as Zenodo.</p>
+<p>A <cite>Draft</cite> is a record that can still be changed. A <cite>Record</cite> is a published one. Both are created by
+the methods of <cite>InvenioRDM</cite> (or <cite>Zenodo</cite>), or by the functions of <cite>zen.draft</cite>.</p>
+<p class="rubric">Examples</p>
+<p>Make sure to run the examples in Zenodo’s sandbox:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">zen</span><span class="w"> </span><span class="kn">import</span> <span class="n">Zenodo</span>
+<span class="n">zen</span> <span class="o">=</span> <span class="n">Zenodo</span><span class="p">(</span><span class="n">url</span><span class="o">=</span><span class="n">Zenodo</span><span class="o">.</span><span class="n">sandbox_url</span><span class="p">,</span> <span class="n">token</span><span class="o">=</span><span class="s1">'your_access_token'</span><span class="p">)</span>
+
+<span class="c1"># Create the draft, or get it again if it was already created</span>
+<span class="n">draft</span> <span class="o">=</span> <span class="n">zen</span><span class="o">.</span><span class="n">load_or_create_draft</span><span class="p">(</span><span class="s1">'draft.json'</span><span class="p">)</span>
+
+<span class="c1"># Change its metadata and send it</span>
+<span class="n">draft</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">title</span> <span class="o">=</span> <span class="s1">'My dataset'</span>
+<span class="n">draft</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">resource_type</span> <span class="o">=</span> <span class="s1">'dataset'</span>
+<span class="n">draft</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">publication_date</span> <span class="o">=</span> <span class="s1">'2021-06-30'</span>
+<span class="n">draft</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">creators</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s1">'Silva, Ana'</span><span class="p">)</span>
+<span class="n">draft</span><span class="o">.</span><span class="n">update</span><span class="p">()</span>
+
+<span class="c1"># Upload a file</span>
+<span class="n">draft</span><span class="o">.</span><span class="n">upload_file</span><span class="p">(</span><span class="s1">'examples/file1.csv'</span><span class="p">)</span>
+
+<span class="c1"># Publish the draft. A published record cannot be deleted.</span>
+<span class="n">draft</span><span class="o">.</span><span class="n">publish</span><span class="p">()</span>
+</pre></div>
+</div>
+<dl class="py class">
+<dt class="sig sig-object py" id="zen.record.Draft">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zen.record.</span></span><span class="sig-name descname"><span class="pre">Draft</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">api</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="http.html#zen.http.Client" title="zen.http.Client"><span class="pre">Client</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zen.record.Draft" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#zen.record.Record" title="zen.record.Record"><code class="xref py py-class docutils literal notranslate"><span class="pre">Record</span></code></a></p>
+<p>Represents a draft: a record that can still be changed.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> (<em>Dict</em><em>[</em><em>str</em><em>,</em><em>Any</em><em>]</em>) – The draft, including ‘id’ and ‘links’ entries.</p></li>
+<li><p><strong>api</strong> (<a class="reference internal" href="invenioRDM.html#zen.invenioRDM.InvenioRDM" title="zen.invenioRDM.InvenioRDM"><em>InvenioRDM</em></a>) – The client used to access the service.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<ol class="arabic simple">
+<li><p>Create a draft and fill its metadata:</p></li>
+</ol>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zen</span><span class="w"> </span><span class="kn">import</span> <span class="n">Zenodo</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">zen</span> <span class="o">=</span> <span class="n">Zenodo</span><span class="p">(</span><span class="n">url</span><span class="o">=</span><span class="n">Zenodo</span><span class="o">.</span><span class="n">sandbox_url</span><span class="p">,</span> <span class="n">token</span><span class="o">=</span><span class="s1">'your_access_token'</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">draft</span> <span class="o">=</span> <span class="n">zen</span><span class="o">.</span><span class="n">create_draft</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">draft</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">title</span> <span class="o">=</span> <span class="s1">'My dataset'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">draft</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">resource_type</span> <span class="o">=</span> <span class="s1">'dataset'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">draft</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">publication_date</span> <span class="o">=</span> <span class="s1">'2021-06-30'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">draft</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">creators</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s1">'Silva, Ana'</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">draft</span><span class="o">.</span><span class="n">update</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>Or give it a <cite>Metadata</cite>:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">draft</span><span class="o">.</span><span class="n">metadata</span> <span class="o">=</span> <span class="n">Metadata</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">resource_type</span><span class="o">=</span><span class="s1">'dataset'</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">title</span><span class="o">=</span><span class="s1">'My dataset'</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">publication_date</span><span class="o">=</span><span class="s1">'2021-06-30'</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">creators</span><span class="o">=</span><span class="p">[</span><span class="s1">'Silva, Ana'</span><span class="p">],</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">draft</span><span class="o">.</span><span class="n">update</span><span class="p">()</span>
+</pre></div>
+</div>
+<ol class="arabic simple" start="2">
+<li><p>Upload a file:</p></li>
+</ol>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">draft</span><span class="o">.</span><span class="n">upload_file</span><span class="p">(</span><span class="s1">'examples/file1.csv'</span><span class="p">)</span>
+</pre></div>
+</div>
+<ol class="arabic simple" start="3">
+<li><p>Delete the draft:</p></li>
+</ol>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">draft</span><span class="o">.</span><span class="n">delete</span><span class="p">()</span>
+</pre></div>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" id="zen.record.Draft.delete">
+<span class="sig-name descname"><span class="pre">delete</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">quietly</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#zen.record.Draft.delete" title="Link to this definition">¶</a></dt>
+<dd><p>Deletes the draft.</p>
+<p>If the record was never published, its files are deleted too. If the draft edits a published
+record, only the changes are lost.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="zen.record.Draft.errors">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">errors</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#zen.record.Draft.errors" title="Link to this definition">¶</a></dt>
+<dd><p>The missing or invalid fields found by the service in the last <cite>update()</cite>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zen.record.Draft.import_files">
+<span class="sig-name descname"><span class="pre">import_files</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">quietly</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Self</span></span></span><a class="headerlink" href="#zen.record.Draft.import_files" title="Link to this definition">¶</a></dt>
+<dd><p>Brings the files of the version before into this draft of a new version.</p>
+<p>A new version starts with no files. After the import, only the files that changed need to
+be uploaded. The service refuses it for a draft that is not a new version.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The current object, with the files.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#zen.record.Draft" title="zen.record.Draft">Draft</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="zen.record.Draft.metadata">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">metadata</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="description.html#zen.description.Metadata" title="zen.description.Metadata"><span class="pre">Metadata</span></a></span><a class="headerlink" href="#zen.record.Draft.metadata" title="Link to this definition">¶</a></dt>
+<dd><p>The metadata, in the format of InvenioRDM, with its fields documented. Its
+<cite>custom_fields</cite> are the ones of the record. <cite>Draft.update()</cite> sends the changes. A new metadata with no publisher keeps the one of the draft.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zen.record.Draft.publish">
+<span class="sig-name descname"><span class="pre">publish</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">quietly</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Self</span></span></span><a class="headerlink" href="#zen.record.Draft.publish" title="Link to this definition">¶</a></dt>
+<dd><p>Publishes the draft. A published record cannot be deleted.</p>
+<p>Changes to the metadata, the custom fields or the access that were not sent are not
+published: it raises a <cite>ValueError</cite>. Call <cite>update()</cite> to send them, or <cite>refresh()</cite> to leave
+them.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The current object, now published.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#zen.record.Draft" title="zen.record.Draft">Draft</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zen.record.Draft.reserve_doi">
+<span class="sig-name descname"><span class="pre">reserve_doi</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">quietly</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Self</span></span></span><a class="headerlink" href="#zen.record.Draft.reserve_doi" title="Link to this definition">¶</a></dt>
+<dd><p>Reserves a DOI for the draft, before it is published.</p>
+<p>Only the DOI and the links are taken from the answer: changes not sent yet stay.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The current object, with its <cite>doi</cite>.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#zen.record.Draft" title="zen.record.Draft">Draft</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zen.record.Draft.update">
+<span class="sig-name descname"><span class="pre">update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">quietly</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Self</span></span></span><a class="headerlink" href="#zen.record.Draft.update" title="Link to this definition">¶</a></dt>
+<dd><p>Sends the changes made to the draft.</p>
+<p>The service saves the draft even when some fields are missing or invalid. They are listed
+in <cite>errors</cite>, with a warning, and must be fixed before <cite>publish()</cite>. Files not sent yet are
+in <cite>errors</cite> too, with no warning. The preview and the order of the files, if the service
+gave them, are sent back.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The current object.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#zen.record.Draft" title="zen.record.Draft">Draft</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zen.record.Draft.upload_file">
+<span class="sig-name descname"><span class="pre">upload_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_retries</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_delay</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_delay</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quietly</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#zen.record.DraftFile" title="zen.record.DraftFile"><span class="pre">DraftFile</span></a></span></span><a class="headerlink" href="#zen.record.Draft.upload_file" title="Link to this definition">¶</a></dt>
+<dd><p>Uploads a file to the draft.</p>
+<p>A file that is already in the draft with the same content is not sent again. A file with the
+same name and other content is replaced. After the upload, the size and the checksum
+computed by the service must match the local file. The upload is tried again after a
+connection or server failure, always from the start of the file. It is not tried again
+after a 429: <cite>zen.http</cite> waited already, so the error is raised. If the file changes
+during the upload, the next try sends the new content, and a warning tells it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>filename</strong> (<em>str</em>) – The local file, or its URL.</p></li>
+<li><p><strong>key</strong> (<em>Optional</em><em>[</em><em>str</em><em>]</em><em>=None</em>) – The name of the file in the draft. Defaults to the name of
+the local file, or to the name in the URL: for a link ‘…/files/&lt;name&gt;/content’,
+the name; else the last part, decoded and with no query.</p></li>
+<li><p><strong>max_retries</strong> (<em>Optional</em><em>[</em><em>int</em><em>]</em><em>=None</em>) – The maximum number of tries. Defaults to the option
+<cite>upload.max_tries</cite>.</p></li>
+<li><p><strong>min_delay</strong> (<em>Optional</em><em>[</em><em>float</em><em>]</em><em>=None</em>) – The minimum delay between tries, in seconds. Defaults
+to the option <cite>upload.min_delay</cite>.</p></li>
+<li><p><strong>max_delay</strong> (<em>Optional</em><em>[</em><em>float</em><em>]</em><em>=None</em>) – The maximum delay between tries, in seconds.
+Defaults to the option <cite>upload.max_delay</cite>. The delay of each wait is a random
+number between the two.</p></li>
+<li><p><strong>quietly</strong> (<em>bool=False</em>) – Hide the messages and the progress bar?</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The uploaded file.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#zen.record.DraftFile" title="zen.record.DraftFile">DraftFile</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="zen.record.DraftFile">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zen.record.</span></span><span class="sig-name descname"><span class="pre">DraftFile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">api</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="http.html#zen.http.Client" title="zen.http.Client"><span class="pre">Client</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zen.record.DraftFile" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#zen.record.RecordFile" title="zen.record.RecordFile"><code class="xref py py-class docutils literal notranslate"><span class="pre">RecordFile</span></code></a></p>
+<p>Represents a file of a draft.</p>
+<p>An upload has three steps: <cite>DraftFiles.create()</cite>, <cite>upload()</cite> and <cite>commit()</cite>.
+<cite>Draft.upload_file()</cite> does the three.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="zen.record.DraftFile.commit">
+<span class="sig-name descname"><span class="pre">commit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">quietly</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Self</span></span></span><a class="headerlink" href="#zen.record.DraftFile.commit" title="Link to this definition">¶</a></dt>
+<dd><p>Completes the upload of the file.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The current object, with the size and checksum computed by the service.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#zen.record.DraftFile" title="zen.record.DraftFile">DraftFile</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zen.record.DraftFile.delete">
+<span class="sig-name descname"><span class="pre">delete</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">quietly</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#zen.record.DraftFile.delete" title="Link to this definition">¶</a></dt>
+<dd><p>Deletes the file from the draft.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zen.record.DraftFile.upload">
+<span class="sig-name descname"><span class="pre">upload</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quietly</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Self</span></span></span><a class="headerlink" href="#zen.record.DraftFile.upload" title="Link to this definition">¶</a></dt>
+<dd><p>Sends the content of a local file. Call <cite>commit()</cite> after it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>filename</strong> (<em>str</em>) – The local file.</p></li>
+<li><p><strong>quietly</strong> (<em>bool=False</em>) – Hide the progress bar?</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The current object.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#zen.record.DraftFile" title="zen.record.DraftFile">DraftFile</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="zen.record.DraftFiles">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zen.record.</span></span><span class="sig-name descname"><span class="pre">DraftFiles</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">api</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="http.html#zen.http.Client" title="zen.http.Client"><span class="pre">Client</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zen.record.DraftFiles" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#zen.record.RecordFiles" title="zen.record.RecordFiles"><code class="xref py py-class docutils literal notranslate"><span class="pre">RecordFiles</span></code></a></p>
+<p>Represents the files of a draft.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="zen.record.DraftFiles.create">
+<span class="sig-name descname"><span class="pre">create</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#zen.record.DraftFile" title="zen.record.DraftFile"><span class="pre">DraftFile</span></a></span></span><a class="headerlink" href="#zen.record.DraftFiles.create" title="Link to this definition">¶</a></dt>
+<dd><p>Starts the upload of a file.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>key</strong> (<em>str</em>) – The name of the file in the draft.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The new file, with no content.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#zen.record.DraftFile" title="zen.record.DraftFile">DraftFile</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="zen.record.Record">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zen.record.</span></span><span class="sig-name descname"><span class="pre">Record</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">api</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="http.html#zen.http.Client" title="zen.http.Client"><span class="pre">Client</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zen.record.Record" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Represents a published record.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> (<em>Dict</em><em>[</em><em>str</em><em>,</em><em>Any</em><em>]</em>) – The record, including ‘id’ and ‘links’ entries.</p></li>
+<li><p><strong>api</strong> (<a class="reference internal" href="invenioRDM.html#zen.invenioRDM.InvenioRDM" title="zen.invenioRDM.InvenioRDM"><em>InvenioRDM</em></a>) – The client used to access the service.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zen</span><span class="w"> </span><span class="kn">import</span> <span class="n">Zenodo</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">record</span> <span class="o">=</span> <span class="n">Zenodo</span><span class="p">()</span><span class="o">.</span><span class="n">get_record</span><span class="p">(</span><span class="s1">'19341175'</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">record</span><span class="o">.</span><span class="n">title</span>
+<span class="go">'Annual Land Use and Land Cover maps for the Brazilian Amazon (2000 - 2024)'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">record</span><span class="o">.</span><span class="n">files</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span>
+<span class="go">['rp-amazon-lulc-v3.zip']</span>
+</pre></div>
+</div>
+<dl class="py property">
+<dt class="sig sig-object py" id="zen.record.Record.access">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">access</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#zen.record.Record.access" title="Link to this definition">¶</a></dt>
+<dd><p>Who can access the record and its files.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="zen.record.Record.api">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">api</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="http.html#zen.http.Client" title="zen.http.Client"><span class="pre">Client</span></a></span><a class="headerlink" href="#zen.record.Record.api" title="Link to this definition">¶</a></dt>
+<dd><p>The client used to access the service.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="zen.record.Record.concept_id">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">concept_id</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#zen.record.Record.concept_id" title="Link to this definition">¶</a></dt>
+<dd><p>The ID shared by all the versions of the record.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="zen.record.Record.data">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">data</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#zen.record.Record.data" title="Link to this definition">¶</a></dt>
+<dd><p>The record, as given by the service, with the changes not sent yet. After <cite>update()</cite> or
+<cite>refresh()</cite> the record has a new answer: take it again.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="zen.record.Record.doi">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">doi</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#zen.record.Record.doi" title="Link to this definition">¶</a></dt>
+<dd><p>The DOI of the record. A draft has one only after <cite>reserve_doi()</cite>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zen.record.Record.edit">
+<span class="sig-name descname"><span class="pre">edit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">quietly</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#zen.record.Draft" title="zen.record.Draft"><span class="pre">Draft</span></a></span></span><a class="headerlink" href="#zen.record.Record.edit" title="Link to this definition">¶</a></dt>
+<dd><p>Creates a draft to edit the published record.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The draft of the same record.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#zen.record.Draft" title="zen.record.Draft">Draft</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="zen.record.Record.files">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">files</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#zen.record.RecordFiles" title="zen.record.RecordFiles"><span class="pre">RecordFiles</span></a></span><a class="headerlink" href="#zen.record.Record.files" title="Link to this definition">¶</a></dt>
+<dd><p>The files of the record.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="zen.record.Record.id">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">id</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="headerlink" href="#zen.record.Record.id" title="Link to this definition">¶</a></dt>
+<dd><p>The ID of the record.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="zen.record.Record.is_editing">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">is_editing</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></span><a class="headerlink" href="#zen.record.Record.is_editing" title="Link to this definition">¶</a></dt>
+<dd><p>Is it a draft that edits a published record?</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="zen.record.Record.is_published">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">is_published</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></span><a class="headerlink" href="#zen.record.Record.is_published" title="Link to this definition">¶</a></dt>
+<dd><p>Is the record published? It is also true for a draft that edits a published record.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="zen.record.Record.links">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">links</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#zen.record.Record.links" title="Link to this definition">¶</a></dt>
+<dd><p>The links of the record.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="zen.record.Record.metadata">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">metadata</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="description.html#zen.description.Metadata" title="zen.description.Metadata"><span class="pre">Metadata</span></a></span><a class="headerlink" href="#zen.record.Record.metadata" title="Link to this definition">¶</a></dt>
+<dd><p>The metadata, in the format of InvenioRDM, with its fields documented. Its
+<cite>custom_fields</cite> are the ones of the record. <cite>Draft.update()</cite> sends the changes.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zen.record.Record.new_version">
+<span class="sig-name descname"><span class="pre">new_version</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">quietly</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#zen.record.Draft" title="zen.record.Draft"><span class="pre">Draft</span></a></span></span><a class="headerlink" href="#zen.record.Record.new_version" title="Link to this definition">¶</a></dt>
+<dd><p>Creates a draft of a new version of the record. The new version has no files.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The draft of the new version.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#zen.record.Draft" title="zen.record.Draft">Draft</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zen.record.Record.refresh">
+<span class="sig-name descname"><span class="pre">refresh</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Self</span></span></span><a class="headerlink" href="#zen.record.Record.refresh" title="Link to this definition">¶</a></dt>
+<dd><p>Gets the data from the service again. It discards the changes that were not sent.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zen.record.Record.refresh_files">
+<span class="sig-name descname"><span class="pre">refresh_files</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Self</span></span></span><a class="headerlink" href="#zen.record.Record.refresh_files" title="Link to this definition">¶</a></dt>
+<dd><p>Gets the list of files from the service again.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="zen.record.Record.title">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">title</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="headerlink" href="#zen.record.Record.title" title="Link to this definition">¶</a></dt>
+<dd><p>The title of the record.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zen.record.Record.to_json">
+<span class="sig-name descname"><span class="pre">to_json</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#zen.record.Record.to_json" title="Link to this definition">¶</a></dt>
+<dd><p>Saves the data to a JSON file. The token is never saved.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>filename</strong> (<em>str</em>) – The name of the JSON file.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="zen.record.RecordFile">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zen.record.</span></span><span class="sig-name descname"><span class="pre">RecordFile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">api</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="http.html#zen.http.Client" title="zen.http.Client"><span class="pre">Client</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zen.record.RecordFile" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Represents a file of a record.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> (<em>Dict</em><em>[</em><em>str</em><em>,</em><em>Any</em><em>]</em>) – The file entry, including ‘key’ and ‘links’ entries.</p></li>
+<li><p><strong>api</strong> (<a class="reference internal" href="invenioRDM.html#zen.invenioRDM.InvenioRDM" title="zen.invenioRDM.InvenioRDM"><em>InvenioRDM</em></a>) – The client used to access the service.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="zen.record.RecordFile.api">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">api</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="http.html#zen.http.Client" title="zen.http.Client"><span class="pre">Client</span></a></span><a class="headerlink" href="#zen.record.RecordFile.api" title="Link to this definition">¶</a></dt>
+<dd><p>The client used to access the service.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="zen.record.RecordFile.checksum">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">checksum</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#zen.record.RecordFile.checksum" title="Link to this definition">¶</a></dt>
+<dd><p>The checksum of the file, such as <code class="docutils literal notranslate"><span class="pre">md5:&lt;hash&gt;</span></code>.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="zen.record.RecordFile.data">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">data</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#zen.record.RecordFile.data" title="Link to this definition">¶</a></dt>
+<dd><p>The file entry, as given by the service.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zen.record.RecordFile.download">
+<span class="sig-name descname"><span class="pre">download</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#zen.record.RecordFile.download" title="Link to this definition">¶</a></dt>
+<dd><p>Downloads the file.</p>
+<p>The size and the checksum that the record tells are checked before the file is saved.
+If they differ, an <cite>UploadError</cite> is raised and nothing is saved: a file that was already
+at <cite>filename</cite> stays as it was.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>filename</strong> (<em>Optional</em><em>[</em><em>str</em><em>]</em><em>=None</em>) – Where to save the file. Defaults to the name of the file
+in the record, in the current directory. A name with folders is saved in them, and
+they are created. An absolute name, or one with ‘..’, is saved by its base name.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The path of the downloaded file.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="zen.record.RecordFile.key">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">key</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="headerlink" href="#zen.record.RecordFile.key" title="Link to this definition">¶</a></dt>
+<dd><p>The name of the file in the record.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="zen.record.RecordFile.links">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">links</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#zen.record.RecordFile.links" title="Link to this definition">¶</a></dt>
+<dd><p>The links of the file.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="zen.record.RecordFile.size">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">size</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#zen.record.RecordFile.size" title="Link to this definition">¶</a></dt>
+<dd><p>The size of the file in bytes.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="zen.record.RecordFile.status">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">status</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#zen.record.RecordFile.status" title="Link to this definition">¶</a></dt>
+<dd><p>The status of the upload, ‘pending’ or ‘completed’.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="zen.record.RecordFiles">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zen.record.</span></span><span class="sig-name descname"><span class="pre">RecordFiles</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">api</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="http.html#zen.http.Client" title="zen.http.Client"><span class="pre">Client</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zen.record.RecordFiles" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Represents the files of a record. A file is found by its name, as <cite>files[‘file1.csv’]</cite>.</p>
+<dl class="py property">
+<dt class="sig sig-object py" id="zen.record.RecordFiles.api">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">api</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="http.html#zen.http.Client" title="zen.http.Client"><span class="pre">Client</span></a></span><a class="headerlink" href="#zen.record.RecordFiles.api" title="Link to this definition">¶</a></dt>
+<dd><p>The client used to access the service.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="zen.record.RecordFiles.data">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">data</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#zen.record.RecordFiles.data" title="Link to this definition">¶</a></dt>
+<dd><p>The list of files, as given by the service.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zen.record.RecordFiles.keys">
+<span class="sig-name descname"><span class="pre">keys</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#zen.record.RecordFiles.keys" title="Link to this definition">¶</a></dt>
+<dd><p>The names of the files.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="zen.record.RecordFiles.links">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">links</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#zen.record.RecordFiles.links" title="Link to this definition">¶</a></dt>
+<dd><p>The links of the list of files.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="index.html">zen</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="modules.html">zen</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="api.html">api module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dataset.html">dataset module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="description.html">description module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="draft.html">draft module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="errors.html">errors module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fileset.html">fileset module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="http.html">http module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="invenioRDM.html">invenioRDM module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="management.html">management module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="metadata.html">metadata module</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">record module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="settings.html">settings module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="utils.html">utils module</a></li>
+</ul>
+</li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="index.html">Documentation overview</a><ul>
+  <li><a href="modules.html">zen</a><ul>
+      <li>Previous: <a href="metadata.html" title="previous chapter">metadata module</a></li>
+      <li>Next: <a href="settings.html" title="next chapter">settings module</a></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2023-2025, OpenGeoHub Foundation; 2026, Rolf Simoes.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.1</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="_sources/record.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

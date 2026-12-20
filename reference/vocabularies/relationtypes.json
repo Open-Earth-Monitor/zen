@@ -1,0 +1,342 @@
+[
+  {
+    "id": "cites",
+    "title": {
+      "de": "Zitiert",
+      "en": "Cites"
+    },
+    "props": {
+      "datacite": "Cites"
+    }
+  },
+  {
+    "id": "compiles",
+    "title": {
+      "de": "Kompiliert",
+      "en": "Compiles"
+    },
+    "props": {
+      "datacite": "Compiles"
+    }
+  },
+  {
+    "id": "continues",
+    "title": {
+      "de": "Setzt fort",
+      "en": "Continues"
+    },
+    "props": {
+      "datacite": "Continues"
+    }
+  },
+  {
+    "id": "describes",
+    "title": {
+      "de": "Beschreibt",
+      "en": "Describes"
+    },
+    "props": {
+      "datacite": "Describes"
+    }
+  },
+  {
+    "id": "documents",
+    "title": {
+      "de": "Dokumentiert",
+      "en": "Documents"
+    },
+    "props": {
+      "datacite": "Documents"
+    }
+  },
+  {
+    "id": "hasmetadata",
+    "title": {
+      "de": "Hat Metadaten in",
+      "en": "Has metadata"
+    },
+    "props": {
+      "datacite": "HasMetadata"
+    }
+  },
+  {
+    "id": "haspart",
+    "title": {
+      "de": "Umfasst folgenden Teil",
+      "en": "Has part"
+    },
+    "props": {
+      "datacite": "HasPart"
+    }
+  },
+  {
+    "id": "hasversion",
+    "title": {
+      "de": "Hat versionierte Instanz",
+      "en": "Has version"
+    },
+    "props": {
+      "datacite": "HasVersion"
+    }
+  },
+  {
+    "id": "iscitedby",
+    "title": {
+      "de": "Wird zitiert von",
+      "en": "Is cited by"
+    },
+    "props": {
+      "datacite": "IsCitedBy"
+    }
+  },
+  {
+    "id": "iscompiledby",
+    "title": {
+      "de": "Kompiliert durch",
+      "en": "Is compiled by"
+    },
+    "props": {
+      "datacite": "IsCompiledBy"
+    }
+  },
+  {
+    "id": "iscontinuedby",
+    "title": {
+      "de": "Wird fortgesetzt durch",
+      "en": "Is continued by"
+    },
+    "props": {
+      "datacite": "IsContinuedBy"
+    }
+  },
+  {
+    "id": "isderivedfrom",
+    "title": {
+      "de": "Wird abgeleitet von",
+      "en": "Is derived from"
+    },
+    "props": {
+      "datacite": "IsDerivedFrom"
+    }
+  },
+  {
+    "id": "isdescribedby",
+    "title": {
+      "de": "Wird beschrieben von",
+      "en": "Is described by"
+    },
+    "props": {
+      "datacite": "IsDescribedBy"
+    }
+  },
+  {
+    "id": "isdocumentedby",
+    "title": {
+      "de": "Wird dokumentiert von",
+      "en": "Is documented by"
+    },
+    "props": {
+      "datacite": "IsDocumentedBy"
+    }
+  },
+  {
+    "id": "isidenticalto",
+    "title": {
+      "de": "Ist identisch mit",
+      "en": "Is identical to"
+    },
+    "props": {
+      "datacite": "IsIdenticalTo"
+    }
+  },
+  {
+    "id": "ismetadatafor",
+    "title": {
+      "de": "Hat Metadaten für",
+      "en": "Is metadata for"
+    },
+    "props": {
+      "datacite": "IsMetadataFor"
+    }
+  },
+  {
+    "id": "isnewversionof",
+    "title": {
+      "de": "Ist eine neue Version von",
+      "en": "Is new version of"
+    },
+    "props": {
+      "datacite": "IsNewVersionOf"
+    }
+  },
+  {
+    "id": "isobsoletedby",
+    "title": {
+      "de": "Wird ersetzt durch",
+      "en": "Is obsoleted by"
+    },
+    "props": {
+      "datacite": "IsObsoletedBy"
+    }
+  },
+  {
+    "id": "isoriginalformof",
+    "title": {
+      "de": "Ist das Orginal von",
+      "en": "Is original form of"
+    },
+    "props": {
+      "datacite": "IsOriginalFormOf"
+    }
+  },
+  {
+    "id": "ispartof",
+    "title": {
+      "de": "Ist Teil von",
+      "en": "Is part of"
+    },
+    "props": {
+      "datacite": "IsPartOf"
+    }
+  },
+  {
+    "id": "ispreviousversionof",
+    "title": {
+      "de": "Ist eine vorherige Version von",
+      "en": "Is previous version of"
+    },
+    "props": {
+      "datacite": "IsPreviousVersionOf"
+    }
+  },
+  {
+    "id": "ispublishedin",
+    "title": {
+      "de": "Ist veröffentlicht in",
+      "en": "Is published in"
+    },
+    "props": {
+      "datacite": "IsPublishedIn"
+    }
+  },
+  {
+    "id": "isreferencedby",
+    "title": {
+      "de": "Wird referenziert von",
+      "en": "Is referenced by"
+    },
+    "props": {
+      "datacite": "IsReferencedBy"
+    }
+  },
+  {
+    "id": "isrequiredby",
+    "title": {
+      "de": "Wird gefordert von",
+      "en": "Is required by"
+    },
+    "props": {
+      "datacite": "IsRequiredBy"
+    }
+  },
+  {
+    "id": "isreviewedby",
+    "title": {
+      "de": "Wird begutachtet von",
+      "en": "Is reviewed by"
+    },
+    "props": {
+      "datacite": "IsReviewedBy"
+    }
+  },
+  {
+    "id": "issourceof",
+    "title": {
+      "de": "Ist Quelle von",
+      "en": "Is source of"
+    },
+    "props": {
+      "datacite": "IsSourceOf"
+    }
+  },
+  {
+    "id": "issupplementedby",
+    "title": {
+      "de": "Wird ergänzt durch",
+      "en": "Is supplemented by"
+    },
+    "props": {
+      "datacite": "IsSupplementedBy"
+    }
+  },
+  {
+    "id": "issupplementto",
+    "title": {
+      "de": "Ergänzt",
+      "en": "Is supplement to"
+    },
+    "props": {
+      "datacite": "IsSupplementTo"
+    }
+  },
+  {
+    "id": "isvariantformof",
+    "title": {
+      "de": "Ist eine Variante von",
+      "en": "Is variant form of"
+    },
+    "props": {
+      "datacite": "IsVariantFormOf"
+    }
+  },
+  {
+    "id": "isversionof",
+    "title": {
+      "de": "Ist eine Version von",
+      "en": "Is version of"
+    },
+    "props": {
+      "datacite": "IsVersionOf"
+    }
+  },
+  {
+    "id": "obsoletes",
+    "title": {
+      "de": "Ersetzt",
+      "en": "Obsoletes"
+    },
+    "props": {
+      "datacite": "Obsoletes"
+    }
+  },
+  {
+    "id": "references",
+    "title": {
+      "de": "Referenziert",
+      "en": "References"
+    },
+    "props": {
+      "datacite": "References"
+    }
+  },
+  {
+    "id": "requires",
+    "title": {
+      "de": "Setzt voraus",
+      "en": "Requires"
+    },
+    "props": {
+      "datacite": "Requires"
+    }
+  },
+  {
+    "id": "reviews",
+    "title": {
+      "de": "Begutachtet",
+      "en": "Reviews"
+    },
+    "props": {
+      "datacite": "Reviews"
+    }
+  }
+]

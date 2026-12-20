@@ -1,0 +1,245 @@
+[
+  {
+    "id": "annotator",
+    "title": {
+      "de": "Kommentator",
+      "en": "Annotator",
+      "sv": "Annotator"
+    },
+    "props": {
+      "marc": "ann",
+      "datacite": "Other"
+    }
+  },
+  {
+    "id": "contactperson",
+    "title": {
+      "de": "Kontaktperson",
+      "en": "Contact person"
+    },
+    "props": {
+      "marc": "prc",
+      "datacite": "ContactPerson"
+    }
+  },
+  {
+    "id": "datacollector",
+    "title": {
+      "de": "DatensammlerIn",
+      "en": "Data collector"
+    },
+    "props": {
+      "marc": "col",
+      "datacite": "DataCollector"
+    }
+  },
+  {
+    "id": "datacurator",
+    "title": {
+      "de": "DatenkuratorIn",
+      "en": "Data curator"
+    },
+    "props": {
+      "marc": "cur",
+      "datacite": "DataCurator"
+    }
+  },
+  {
+    "id": "datamanager",
+    "title": {
+      "de": "DatenmanagerIn",
+      "en": "Data manager"
+    },
+    "props": {
+      "marc": "dtm",
+      "datacite": "DataManager"
+    }
+  },
+  {
+    "id": "distributor",
+    "title": {
+      "de": "VerteilerIn",
+      "en": "Distributor"
+    },
+    "props": {
+      "marc": "dst",
+      "datacite": "Distributor"
+    }
+  },
+  {
+    "id": "editor",
+    "title": {
+      "de": "EditorIn",
+      "en": "Editor"
+    },
+    "props": {
+      "marc": "edt",
+      "datacite": "Editor"
+    }
+  },
+  {
+    "id": "hostinginstitution",
+    "title": {
+      "de": "Bereitstellende Institution",
+      "en": "Hosting institution"
+    },
+    "props": {
+      "marc": "his",
+      "datacite": "HostingInstitution"
+    }
+  },
+  {
+    "id": "other",
+    "title": {
+      "de": "Andere",
+      "en": "Other"
+    },
+    "props": {
+      "marc": "oth",
+      "datacite": "Other"
+    }
+  },
+  {
+    "id": "producer",
+    "title": {
+      "de": "ProduzentIn",
+      "en": "Producer"
+    },
+    "props": {
+      "marc": "pro",
+      "datacite": "Producer"
+    }
+  },
+  {
+    "id": "projectleader",
+    "title": {
+      "de": "ProjektleiterIn",
+      "en": "Project leader"
+    },
+    "props": {
+      "marc": "pdr",
+      "datacite": "ProjectLeader"
+    }
+  },
+  {
+    "id": "projectmanager",
+    "title": {
+      "de": "ProjektmanagerIn",
+      "en": "Project manager"
+    },
+    "props": {
+      "marc": "rth",
+      "datacite": "ProjectManager"
+    }
+  },
+  {
+    "id": "projectmember",
+    "title": {
+      "de": "Projektmitglied",
+      "en": "Project member"
+    },
+    "props": {
+      "marc": "rtm",
+      "datacite": "ProjectMember"
+    }
+  },
+  {
+    "id": "registrationagency",
+    "title": {
+      "de": "Registrierungsstelle",
+      "en": "Registration agency"
+    },
+    "props": {
+      "marc": "cor",
+      "datacite": "RegistrationAgency"
+    }
+  },
+  {
+    "id": "registrationauthority",
+    "title": {
+      "de": "Registrierungsbehörde",
+      "en": "Registration authority"
+    },
+    "props": {
+      "marc": "cor",
+      "datacite": "RegistrationAuthority"
+    }
+  },
+  {
+    "id": "relatedperson",
+    "title": {
+      "de": "Verwandte Person",
+      "en": "Related person"
+    },
+    "props": {
+      "marc": "oth",
+      "datacite": "RelatedPerson"
+    }
+  },
+  {
+    "id": "researcher",
+    "title": {
+      "de": "WissenschaftlerIn",
+      "en": "Researcher"
+    },
+    "props": {
+      "marc": "res",
+      "datacite": "Researcher"
+    }
+  },
+  {
+    "id": "researchgroup",
+    "title": {
+      "de": "Forschungsgruppe",
+      "en": "Research group"
+    },
+    "props": {
+      "marc": "rtm",
+      "datacite": "ResearchGroup"
+    }
+  },
+  {
+    "id": "rightsholder",
+    "title": {
+      "de": "RechteinhaberIn",
+      "en": "Rights holder"
+    },
+    "props": {
+      "marc": "cph",
+      "datacite": "RightsHolder"
+    }
+  },
+  {
+    "id": "sponsor",
+    "title": {
+      "de": "Sponsor",
+      "en": "Sponsor"
+    },
+    "props": {
+      "marc": "spn",
+      "datacite": "Sponsor"
+    }
+  },
+  {
+    "id": "supervisor",
+    "title": {
+      "de": "SupervisorIn",
+      "en": "Supervisor"
+    },
+    "props": {
+      "marc": "dgs",
+      "datacite": "Supervisor"
+    }
+  },
+  {
+    "id": "workpackageleader",
+    "title": {
+      "de": "ArbeitspaketleiterIn",
+      "en": "Work package leader"
+    },
+    "props": {
+      "marc": "led",
+      "datacite": "WorkPackageLeader"
+    }
+  }
+]

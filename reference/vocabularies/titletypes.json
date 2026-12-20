@@ -1,0 +1,42 @@
+[
+  {
+    "id": "alternative-title",
+    "title": {
+      "de": "Alternativer Titel",
+      "en": "Alternative title"
+    },
+    "props": {
+      "datacite": "AlternativeTitle"
+    }
+  },
+  {
+    "id": "other",
+    "title": {
+      "de": "Sonstiger Titel",
+      "en": "Other"
+    },
+    "props": {
+      "datacite": "Other"
+    }
+  },
+  {
+    "id": "subtitle",
+    "title": {
+      "de": "Untertitel",
+      "en": "Subtitle"
+    },
+    "props": {
+      "datacite": "Subtitle"
+    }
+  },
+  {
+    "id": "translated-title",
+    "title": {
+      "de": "Übersetzter Titel",
+      "en": "Translated title"
+    },
+    "props": {
+      "datacite": "TranslatedTitle"
+    }
+  }
+]

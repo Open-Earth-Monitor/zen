@@ -1,0 +1,93 @@
+# Settings of zen.
+#
+# Each option is here with the value that zen uses when the option is not set.
+# In the copy that `python -m zen settings --create` makes, each option is a comment:
+# take away the "# " at the start of its line, and write the new value.
+# Only the options that you set change. The other options keep the values below.
+#
+# zen reads the file of the user at ~/.config/zen/config.toml (on Windows, at
+# %APPDATA%\zen\config.toml), or the file that the variable ZEN_CONFIG names.
+# To see the values in use, and where each one comes from: python -m zen settings
+# A token or a password never goes in this file. Give the token as an argument of the call.
+
+[requests]
+
+# Seconds to wait for the connection to the service.
+# A number above 0.
+connect_timeout = 60
+
+# Seconds to wait for the answer of the service.
+# A number above 0.
+read_timeout = 900
+
+# Seconds to wait to send each piece of a file. In these requests, it is also the time to
+# wait for the connection. A number above 0.
+send_timeout = 600
+
+# How many times the client tries a read before it fails. The old API and the downloads from
+# other addresses try once.
+# A whole number, 1 or more.
+read_tries = 5
+
+# Seconds to wait before the second try of a read. The wait doubles at each new try.
+# A number, 0 or more.
+read_delay = 1
+
+[rate_limit]
+
+# How many times zen waits when the service limits the requests. With 0 it never waits.
+# A whole number, 0 or more.
+max_waits = 5
+
+# The longest wait, in seconds, that zen takes when the service limits the requests. If the
+# service asks for a longer one, zen gives the error at once. A number, 0 or more.
+max_wait = 3700
+
+# Seconds to wait when the service limits the requests and does not tell for how long.
+# A number above 0.
+default_wait = 60
+
+[upload]
+
+# How many times zen tries to send a file before it fails.
+# A whole number, 1 or more.
+max_tries = 15
+
+# The shortest wait, in seconds, between two tries to send a file.
+# A number, 0 or more, not above max_delay.
+min_delay = 10
+
+# The longest wait, in seconds, between two tries to send a file.
+# A number, 0 or more, not under min_delay.
+max_delay = 60
+
+# A file sent to a draft stops with an error when this many tries in a row fail with the same
+# error, each after about the same time. The old API does not use it. A whole number, 2 or more.
+same_error_tries = 3
+
+# A try counts for the rule above only when it ran at least this many seconds.
+# A number, 0 or more.
+same_error_seconds = 10
+
+[files]
+
+# Size in bytes of each piece of a file that zen reads, sends or downloads.
+# A whole number, 1024 or more.
+chunk_size = 1048576
+
+# The folder where zen keeps a file that it downloads to send or to compare. A relative path
+# is in the current folder, and ~ is the home folder.
+# A path that is not empty.
+temp_folder = ".zen"
+
+[dataset]
+
+# The most bytes that a record of a collection may have. Zenodo allows 50 GB.
+# A whole number, 1 or more.
+record_limit = 50000000000
+
+[log]
+
+# How much zen tells while it works.
+# One of DEBUG, INFO, WARNING, ERROR or CRITICAL.
+level = "INFO"
