@@ -70,8 +70,26 @@ class InvenioRDMError(Exception):
 
 
 class UploadError(Exception):
-    """A file was not sent: the service stored other content, or every try failed. The message says
-    which file, which draft, the last error and what to do."""
+    """A file was not sent: the service stored other content, or every try failed. Also a download
+    whose content is not the one of the record. The message says which file and what to do."""
+
+
+def can_be_done(error: Exception) -> bool:
+    """Can the service have done a request that gave this error? `True` when the request was sent
+    and the answer of the service did not come."""
+    if isinstance(error, InvenioRDMError):
+        return error.status_code in (502, 504)
+    not_sent = (
+        'NewConnectionError',
+        'NameResolutionError',
+        'ConnectTimeout',
+        'ProxyError',
+        'CERTIFICATE_VERIFY_FAILED',
+        'WRONG_VERSION_NUMBER',
+    )
+    return isinstance(error, connection_errors) and not any(
+        name in repr(error) for name in not_sent
+    )
 
 
 def is_transient(error: Exception) -> bool:

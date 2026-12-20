@@ -1,13 +1,17 @@
+import copy
 import json
 import os
+import pickle
 import re
 import tempfile
 import unittest
+import warnings
 
 import zen
 from tests.fake_service import NATIVE
 from tests.test_draft import ServiceTest
 from zen import CustomFields, Metadata, Organization, Person, Placeholder
+from zen.record import Draft
 
 REFERENCE = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'reference')
 ORCID = '0000-0002-1825-0097'
@@ -282,8 +286,370 @@ class TestCustomFields(unittest.TestCase):
         self.assertEqual(meta.custom_fields.thesis, {'university': 'USP'})
         self.assertNotIn('custom_fields', meta)
 
+    def test_a_metadata_of_a_metadata_takes_a_copy_of_its_custom_fields(self):
+        other = Metadata(title='T')
+        other.custom_fields.journal = {'title': 'Remote Sensing'}
+        meta = Metadata(other)
+        self.assertEqual(meta.custom_fields, {'journal:journal': {'title': 'Remote Sensing'}})
+        self.assertIsInstance(meta.custom_fields, CustomFields)
+        meta.custom_fields.journal = {'title': 'Changed'}
+        meta.custom_fields.code_repository = 'r'
+        self.assertEqual(other.custom_fields, {'journal:journal': {'title': 'Remote Sensing'}})
+
+    def test_a_metadata_of_a_dict_has_no_custom_fields(self):
+        self.assertEqual(Metadata({'title': 'T'}).custom_fields, {})
+
+    def test_custom_fields_given_with_a_metadata_win(self):
+        other = Metadata(title='T')
+        other.custom_fields.code_repository = 'old'
+        meta = Metadata(other, {'code:codeRepository': 'new'})
+        self.assertEqual(meta.custom_fields.code_repository, 'new')
+
 
 class TestDraftMetadata(ServiceTest):
+    def sent_custom_fields(self, draft):
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore')  # The metadata is partial on purpose
+            draft.update(quietly=True)
+        return self.service.sent('PUT')[-1]['json']['custom_fields']
+
+    def test_custom_fields_given_in_the_data_are_sent(self):
+        draft = self.draft()
+        draft.metadata = Metadata(title='T', custom_fields={'code:programmingLanguage': []})
+        draft.data['custom_fields'] = {'code:codeRepository': 'https://example.com/r'}
+        self.assertEqual(
+            self.sent_custom_fields(draft), {'code:codeRepository': 'https://example.com/r'}
+        )
+        self.assertEqual(draft.metadata.custom_fields.code_repository, 'https://example.com/r')
+
+    def test_a_kept_variable_is_the_one_of_the_draft(self):
+        changes = {
+            'custom_fields': lambda draft: setattr(
+                draft.metadata, 'custom_fields', {'code:codeRepository': 'c'}
+            ),
+            'Metadata': lambda draft: setattr(
+                draft, 'metadata', Metadata(custom_fields={'code:codeRepository': 'c'})
+            ),
+            'data': lambda draft: draft.data.update(custom_fields={'code:codeRepository': 'c'}),
+        }
+        for name, change in changes.items():
+            with self.subTest(change=name):
+                draft = self.draft()
+                draft.metadata = Metadata(title='T', custom_fields={'code:codeRepository': 'a'})
+                data = draft.data
+                change(draft)
+                data['custom_fields']['code:developmentStatus'] = {'id': 'b'}
+                self.assertEqual(
+                    self.sent_custom_fields(draft),
+                    {'code:codeRepository': 'c', 'code:developmentStatus': {'id': 'b'}},
+                )
+
+    def test_a_metadata_put_back_has_its_own_custom_fields(self):
+        for other in ({'code:codeRepository': 'b'}, None):
+            with self.subTest(other=other):
+                draft = self.draft()
+                draft.metadata = Metadata(title='A', custom_fields={'code:codeRepository': 'a'})
+                before = draft.metadata
+                draft.metadata = Metadata(title='B', custom_fields=other)
+                before.custom_fields['code:developmentStatus'] = {'id': 'x'}
+                self.assertEqual(draft.metadata.custom_fields, other or {})
+                draft.metadata = before
+                self.assertEqual(
+                    self.sent_custom_fields(draft),
+                    {'code:codeRepository': 'a', 'code:developmentStatus': {'id': 'x'}},
+                )
+
+    def test_the_copies_of_a_metadata_have_their_own_custom_fields(self):
+        draft = self.draft()
+        draft.metadata = Metadata(title='T', custom_fields={'code:codeRepository': 'a'})
+        for template in (Metadata(draft.metadata), draft.metadata):
+            for make in (copy.copy, copy.deepcopy, lambda m: pickle.loads(pickle.dumps(m))):
+                copies = [make(template) for _ in range(2)]
+                for name, metadata in zip('bc', copies, strict=True):
+                    metadata.custom_fields = {'code:codeRepository': name}
+                repositories = [m.custom_fields['code:codeRepository'] for m in copies]
+                self.assertEqual(repositories, ['b', 'c'])
+                self.assertEqual(template.custom_fields, {'code:codeRepository': 'a'})
+        self.assertEqual(draft.metadata.custom_fields, {'code:codeRepository': 'a'})
+
+    def test_custom_fields_kept_and_given_back_are_the_same(self):
+        metadata = Metadata(custom_fields={'code:codeRepository': 'a'})
+        kept = metadata.custom_fields
+        metadata.custom_fields = {}
+        metadata.custom_fields = kept
+        self.assertEqual(metadata.custom_fields, {'code:codeRepository': 'a'})
+
+    def test_a_metadata_put_in_the_data_brings_its_custom_fields(self):
+        new = {'code:codeRepository': 'new'}
+        for old in ({'code:codeRepository': 'old'}, None):
+            for way in ('item', 'update', 'Draft'):
+                with self.subTest(old=old, way=way):
+                    draft = self.draft()
+                    draft.metadata = Metadata(title='T', custom_fields=old)
+                    given = Metadata(title='M', custom_fields=new)
+                    if way == 'item':
+                        draft.data['metadata'] = given
+                    elif way == 'update':
+                        draft.data.update(metadata=given)
+                    else:
+                        data = {**draft.data, 'metadata': given}
+                        del data['custom_fields']
+                        draft = Draft(data, self.zen)
+                    self.assertEqual(self.sent_custom_fields(draft), new)
+
+    def served(self, fields):
+        """A draft just taken from a service that gives these custom fields."""
+        draft = self.draft()
+        draft.metadata = Metadata(
+            resource_type='dataset',
+            title='T',
+            publication_date='2024-01-01',
+            creators=['Silva, Ana'],
+        )
+        draft.update(quietly=True)
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, 'a.csv')
+            with open(path, 'w') as file:
+                file.write('a')
+            draft.upload_file(path, quietly=True)
+        self.service.records[draft.id]['custom_fields'] = fields
+        return self.zen.get_draft(draft.id)
+
+    def test_a_metadata_put_in_the_data_of_a_draft_just_taken_brings_its_custom_fields(self):
+        for old in ({'code:codeRepository': 'old'}, {}):
+            for new in ({'code:codeRepository': 'new'}, {}):
+                with self.subTest(old=old, new=new):
+                    draft = self.served(dict(old))
+                    given = Metadata({**draft.data['metadata']}, custom_fields=new)
+                    draft.data['metadata'] = given
+                    if old != new:
+                        with self.assertRaisesRegex(ValueError, 'custom_fields'):
+                            draft.publish(quietly=True)
+                    self.assertEqual(self.sent_custom_fields(draft), new)
+                    # The same after the answer to the update
+                    draft.data['metadata'] = Metadata(
+                        {**draft.data['metadata']}, custom_fields={'code:codeRepository': 'next'}
+                    )
+                    self.assertEqual(
+                        self.sent_custom_fields(draft), {'code:codeRepository': 'next'}
+                    )
+
+    def test_the_dict_of_custom_fields_of_a_draft_just_taken_can_be_replaced(self):
+        draft = self.served({'code:codeRepository': 'old'})
+        draft.data['custom_fields'] = {'code:codeRepository': 'new'}
+        self.assertEqual(self.sent_custom_fields(draft), {'code:codeRepository': 'new'})
+
+    def test_a_second_draft_of_one_data_takes_the_custom_fields_of_a_new_metadata(self):
+        data = self.draft().data
+        draft = Draft(data, self.zen)
+        data['metadata'] = Metadata(title='M', custom_fields={'code:codeRepository': 'new'})
+        self.assertEqual(self.sent_custom_fields(draft), {'code:codeRepository': 'new'})
+
+    def test_a_second_draft_of_one_data_keeps_the_object_of_the_custom_fields(self):
+        first = self.draft()
+        data, fields = first.data, first.metadata.custom_fields
+        second = Draft(data, self.zen)
+        data['metadata'] = {'title': 'p'}
+        self.assertEqual(second.title, 'p')
+        fields['code:codeRepository'] = 'new'
+        self.assertEqual(self.sent_custom_fields(second), {'code:codeRepository': 'new'})
+
+    def test_custom_fields_kept_before_the_first_read_are_the_ones_of_the_draft(self):
+        draft = self.served({'code:codeRepository': 'old'})
+        fields = draft.data['custom_fields']
+        self.assertEqual(draft.title, 'T')
+        fields['code:codeRepository'] = 'new'
+        with self.assertRaisesRegex(ValueError, 'custom_fields'):
+            draft.publish(quietly=True)
+        self.assertEqual(self.sent_custom_fields(draft), {'code:codeRepository': 'new'})
+
+    def test_reading_the_data_is_not_a_change(self):
+        draft = self.served({'code:codeRepository': 'old'})
+        self.assertEqual(draft.data['metadata']['title'], 'T')
+        self.assertTrue(draft.publish(quietly=True).is_published)
+
+    def test_a_metadata_put_in_kept_data_brings_its_custom_fields(self):
+        draft = self.draft()
+        draft.metadata = Metadata(title='T', custom_fields={'code:codeRepository': 'a'})
+        data = draft.data
+        draft.metadata.custom_fields = {'code:codeRepository': 'b'}
+        data['metadata'] = Metadata(title='M', custom_fields={'code:codeRepository': 'c'})
+        self.assertEqual(self.sent_custom_fields(draft), {'code:codeRepository': 'c'})
+
+    def test_a_draft_made_from_a_dict_takes_the_custom_fields_of_either(self):
+        data = {key: value for key, value in self.draft().data.items() if key != 'custom_fields'}
+        fields = CustomFields({'code:codeRepository': 'd'})
+        draft = Draft({**data, 'metadata': Metadata(title='M'), 'custom_fields': fields}, self.zen)
+        draft.metadata.custom_fields['code:developmentStatus'] = {'id': 'x'}
+        self.assertEqual(fields, {'code:codeRepository': 'd'})
+        self.assertEqual(
+            self.sent_custom_fields(draft),
+            {'code:codeRepository': 'd', 'code:developmentStatus': {'id': 'x'}},
+        )
+
+    def test_a_new_dict_wins_over_a_new_metadata_in_the_data(self):
+        draft = self.draft()
+        draft.data['metadata'] = Metadata(custom_fields={'code:codeRepository': 'm'})
+        draft.data['custom_fields'] = {'code:codeRepository': 'd'}
+        self.assertEqual(self.sent_custom_fields(draft), {'code:codeRepository': 'd'})
+
+    def test_the_custom_fields_of_another_object_are_copied(self):
+        template = Metadata(custom_fields={'code:programmingLanguage': [{'id': 'r'}]})
+        first, second = self.draft(), self.draft()
+        first.data['custom_fields'] = template.custom_fields
+        first.metadata.custom_fields['code:programmingLanguage'].append({'id': 'c'})
+        second.data['custom_fields'] = first.data['custom_fields']
+        second.metadata.custom_fields['code:programmingLanguage'].append({'id': 'python'})
+        plain = {'code:programmingLanguage': [{'id': 'r'}]}
+        third = self.draft()
+        third.data['custom_fields'] = plain
+        third.metadata.custom_fields['code:programmingLanguage'].append({'id': 'c'})
+        languages = [
+            [item['id'] for item in fields['code:programmingLanguage']]
+            for fields in (
+                template.custom_fields,
+                first.metadata.custom_fields,
+                second.metadata.custom_fields,
+                plain,
+            )
+        ]
+        self.assertEqual(languages, [['r'], ['r', 'c'], ['r', 'c', 'python'], ['r']])
+
+    def test_two_drafts_do_not_share_a_metadata(self):
+        first = self.draft()
+        first.metadata = Metadata(title='A', custom_fields={'code:codeRepository': 'a'})
+        for way in ('metadata', 'data'):
+            with self.subTest(way=way):
+                second = self.draft()
+                if way == 'metadata':
+                    second.data['metadata'] = first.metadata
+                else:
+                    second = Draft(dict(first.data), self.zen)
+                second.metadata.title = 'B'
+                second.metadata.custom_fields['code:codeRepository'] = 'b'
+                self.assertEqual(first.title, 'A')
+                self.assertEqual(first.metadata.custom_fields['code:codeRepository'], 'a')
+                self.assertEqual(second.title, 'B')
+
+    def test_a_metadata_that_left_does_not_change_the_draft(self):
+        for way in ('metadata', 'data'):
+            with self.subTest(way=way):
+                draft = self.draft()
+                draft.metadata = Metadata(title='A', custom_fields={'code:codeRepository': 'a'})
+                kept = draft.metadata
+                if way == 'metadata':
+                    draft.metadata = Metadata(title='B', custom_fields={'code:codeRepository': 'b'})
+                else:
+                    draft.data['metadata'] = {'title': 'B'}
+                    draft.metadata.custom_fields['code:codeRepository'] = 'b'
+                self.assertEqual(kept.custom_fields, {'code:codeRepository': 'a'})
+                kept.custom_fields = {'code:codeRepository': 'c'}
+                self.assertEqual(draft.metadata.custom_fields, {'code:codeRepository': 'b'})
+                self.assertEqual(self.sent_custom_fields(draft), {'code:codeRepository': 'b'})
+
+    def test_kept_custom_fields_stay_when_the_draft_gets_a_plain_metadata(self):
+        draft = self.draft()
+        fields = draft.metadata.custom_fields
+        draft.metadata = {'title': 'T'}
+        fields['code:codeRepository'] = 'a'
+        self.assertEqual(self.sent_custom_fields(draft), {'code:codeRepository': 'a'})
+
+    def test_a_copy_of_the_metadata_of_a_draft_is_not_of_the_draft(self):
+        draft = self.draft()
+        draft.metadata = Metadata(title='T', custom_fields={'code:codeRepository': 'a'})
+        for make in (copy.copy, copy.deepcopy, lambda m: pickle.loads(pickle.dumps(m))):
+            self.assertNotIn('_holder', vars(make(draft.metadata)))
+
+    def test_kept_custom_fields_stay_when_the_data_gets_a_plain_metadata(self):
+        draft = self.draft()
+        fields = draft.metadata.custom_fields
+        draft.data['metadata'] = {'title': 'T'}
+        self.assertEqual(draft.title, 'T')
+        fields['code:codeRepository'] = 'a'
+        self.assertEqual(self.sent_custom_fields(draft), {'code:codeRepository': 'a'})
+
+    def test_custom_fields_given_as_their_own_value_stay(self):
+        metadata = Metadata(custom_fields={'code:codeRepository': 'a'})
+        metadata.custom_fields = metadata.custom_fields
+        self.assertEqual(metadata.custom_fields, {'code:codeRepository': 'a'})
+
+    def test_the_last_value_of_the_custom_fields_is_sent(self):
+        def plain(draft):
+            draft.metadata = {'title': 'T'}
+
+        def replace(draft):
+            draft.metadata.custom_fields = {'code:codeRepository': 'c'}
+
+        def add(draft):
+            draft.data['custom_fields']['code:developmentStatus'] = {'id': 'b'}
+
+        new, added = {'code:codeRepository': 'c'}, {'code:developmentStatus': {'id': 'b'}}
+        first = {'code:codeRepository': 'a'}
+        cases = (
+            ((plain, add), {**first, **added}),
+            ((replace, plain), new),
+            ((replace, add), {**new, **added}),
+            ((add, plain), {**first, **added}),
+            ((add, replace), new),
+        )
+        for steps, expected in cases:
+            with self.subTest(steps=[step.__name__ for step in steps]):
+                draft = self.draft()
+                draft.metadata = Metadata(title='T', custom_fields=dict(first))
+                self.sent_custom_fields(draft)
+                for step in steps:
+                    step(draft)
+                self.assertEqual(self.sent_custom_fields(draft), expected)
+
+    def test_a_dict_of_custom_fields_is_sent(self):
+        draft = self.draft()
+        draft.metadata.custom_fields = {'code:codeRepository': 'https://example.com/r'}
+        self.assertEqual(draft.metadata.custom_fields.code_repository, 'https://example.com/r')
+        self.assertIsInstance(draft.metadata.custom_fields, CustomFields)
+        self.assertEqual(
+            self.sent_custom_fields(draft), {'code:codeRepository': 'https://example.com/r'}
+        )
+        self.assertEqual(
+            self.service.records[draft.id]['custom_fields'],
+            {'code:codeRepository': 'https://example.com/r'},
+        )
+
+    def test_a_dict_of_custom_fields_replaces_the_ones_of_the_draft(self):
+        draft = self.draft()
+        draft.metadata.custom_fields.journal = {'title': 'Remote Sensing'}
+        self.sent_custom_fields(draft)
+        draft.metadata.custom_fields = {'code:codeRepository': 'r'}
+        self.assertEqual(self.sent_custom_fields(draft), {'code:codeRepository': 'r'})
+        self.assertEqual(draft.metadata.custom_fields, {'code:codeRepository': 'r'})
+
+    def test_an_empty_dict_removes_the_custom_fields(self):
+        draft = self.draft()
+        draft.metadata.custom_fields.journal = {'title': 'Remote Sensing'}
+        self.sent_custom_fields(draft)
+        draft.metadata.custom_fields = {}
+        self.assertEqual(self.sent_custom_fields(draft), {})
+        self.assertEqual(self.service.records[draft.id]['custom_fields'], {})
+        self.assertEqual(draft.metadata.custom_fields, {})
+
+    def test_the_dict_given_is_not_shared_with_the_draft(self):
+        draft = self.draft()
+        fields = {'code:codeRepository': 'given'}
+        draft.metadata.custom_fields = fields
+        fields['code:codeRepository'] = 'changed after'
+        fields['journal:journal'] = {'title': 'Added after'}
+        draft.metadata.custom_fields.code_repository = 'changed in the draft'
+        self.assertEqual(fields['code:codeRepository'], 'changed after')
+        fields['code:codeRepository'] = 'given'
+        del fields['journal:journal']
+        draft.metadata.custom_fields = fields
+        fields['code:codeRepository'] = 'changed after'
+        self.assertEqual(self.sent_custom_fields(draft), {'code:codeRepository': 'given'})
+
+    def test_the_custom_fields_of_a_metadata_given_to_a_draft_are_sent(self):
+        draft = self.draft()
+        draft.metadata = Metadata(custom_fields={'code:codeRepository': 'r'})
+        self.assertEqual(self.sent_custom_fields(draft), {'code:codeRepository': 'r'})
+
     def test_a_metadata_goes_to_the_draft_and_is_sent(self):
         draft = self.draft()
         meta = Metadata(

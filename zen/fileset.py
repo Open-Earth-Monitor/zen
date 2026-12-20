@@ -26,15 +26,23 @@ from __future__ import annotations
 
 import os
 import re
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Collection, Iterator
 from datetime import datetime
-from typing import Any, Protocol
-from urllib.parse import unquote, urlsplit
-
-from typing_extensions import Self
+from numbers import Real
+from typing import Any, Protocol, Self
 
 from .http import read_headers
-from .utils import checksum, download_file, find_placeholders, load_json, logger, valid_schemas
+from .utils import (
+    checksum,
+    download_file,
+    file_name,
+    find_placeholders,
+    load_json,
+    logger,
+    same_content,
+    temp_path,
+    valid_schemas,
+)
 
 
 class DraftLike(Protocol):
@@ -52,17 +60,6 @@ def _join(root: str, name: str) -> str:
     return os.path.join(root, name)
 
 
-def _name_of(source: str) -> str:
-    """The name of a file from its path or URL. A link to the content of a file in an InvenioRDM
-    record ('.../files/<name>/content') gives the name before 'content'."""
-    if not source.startswith(valid_schemas):
-        return os.path.basename(source.rstrip('/'))
-    parts = [unquote(part) for part in urlsplit(source).path.split('/') if part]
-    if len(parts) >= 3 and parts[-1] == 'content' and parts[-3] == 'files':
-        return parts[-2]
-    return parts[-1] if parts else source
-
-
 def _parse(template: str, name: str) -> dict[str, str]:
     """The values of the placeholders of a template in a name."""
     pattern = ''
@@ -74,17 +71,59 @@ def _parse(template: str, name: str) -> dict[str, str]:
     return found.groupdict() if found else {}
 
 
+_PLAIN_NUMBER = re.compile(r'-?[0-9]+(\.[0-9]+)?')
+
+
+def _number(value: Any) -> Any:
+    """A number, or a text of a plain number such as '-2', '05' or '1.5'. None for the rest."""
+    if isinstance(value, Real):
+        return value
+    if isinstance(value, str) and _PLAIN_NUMBER.fullmatch(value):
+        return float(value) if '.' in value else int(value)
+    return None
+
+
+def _in_range(value: Any, first: Any, last: Any) -> bool:
+    if isinstance(value, str) and isinstance(first, str) and isinstance(last, str):
+        return first <= value <= last
+    number, low, high = _number(value), _number(first), _number(last)
+    if number is not None and low is not None and high is not None:
+        return low <= number <= high
+    if isinstance(value, str):
+        return str(first) <= value <= str(last)
+    if isinstance(value, Real) and (isinstance(first, str) or isinstance(last, str)):
+        raise ValueError(
+            f'The value {value!r} is a number, but the ends {(first, last)!r} are not both numbers.'
+        )
+    return first <= value <= last
+
+
 def _matches(value: Any, condition: Any) -> bool:
     if callable(condition):
         return bool(condition(value))
+    if isinstance(condition, (str, bytes)):
+        return str(value) == str(condition)
     if isinstance(condition, tuple) and len(condition) == 2:
-        first, last = condition
-        if isinstance(value, str):
-            first, last = str(first), str(last)
-        return first <= value <= last
-    if isinstance(condition, (list, set, range)):
+        return _in_range(value, *condition)
+    if isinstance(condition, Collection):
         return str(value) in {str(item) for item in condition}
     return str(value) == str(condition)
+
+
+def _extreme(function: Callable, values: list[Any]) -> Any:
+    """The `min` or `max` of the values. Numbers and texts of plain numbers compare as numbers,
+    and the original value is given back."""
+    if all(_number(value) is not None for value in values):
+        return function(values, key=_number)
+    return function(values)
+
+
+def _min(values: list[Any]) -> Any:
+    return _extreme(min, values)
+
+
+def _max(values: list[Any]) -> Any:
+    return _extreme(max, values)
 
 
 class SourceFile(dict):
@@ -109,7 +148,7 @@ class SourceFile(dict):
         if isinstance(file, str):
             if not file:
                 raise ValueError('A file needs a path or a URL.')
-            data = {'name': _name_of(file), 'source': file, 'properties': {}}
+            data = {'name': file_name(file), 'source': file, 'properties': {}}
         elif isinstance(file, dict):
             data = dict(file)
             if 'filename' in data:  # A LocalFile of the old API
@@ -120,6 +159,7 @@ class SourceFile(dict):
                     'properties': old.get('properties') or {},
                     'size': old.get('filesize'),
                     'date': old.get('filedate'),
+                    'etag': old.get('etag'),
                     'checksum': old.get('checksum'),
                 }
                 data = {key: value for key, value in data.items() if value is not None}
@@ -178,24 +218,26 @@ class SourceFile(dict):
         if 'checksum' not in self:
             self.refresh()
             if self.is_remote:
-                tempdir = os.path.join(os.getcwd(), '.zen')
-                os.makedirs(tempdir, exist_ok=True)
-                tempfile = download_file(self.source, os.path.join(tempdir, self.name))
+                path = temp_path(self.name)
                 try:
-                    self['checksum'] = checksum(tempfile, 'md5')
+                    download_file(self.source, path)
+                    self['checksum'] = checksum(path, 'md5')
                 finally:
-                    os.remove(tempfile)
+                    os.remove(path)
             else:
                 self['checksum'] = checksum(self.source, 'md5')
         return self['checksum']
 
     def refresh(self) -> Self:
-        """Reads the size and date of the file again. If they changed, the checksum is dropped."""
+        """Reads the size and the date of the file again, and the ETag of a file at a URL. If one
+        changed, the checksum is dropped. It is dropped too when the server gives no date and no
+        ETag that tell the same content: then the file is downloaded to compute it."""
+        etag = None
         if self.is_remote:
             headers = read_headers(self.source)
             length, modified = headers.get('Content-Length'), headers.get('Last-Modified')
             size = int(length) if length else None
-            date = None
+            date, etag = None, headers.get('ETag')
             if modified:
                 date = datetime.strptime(modified, '%a, %d %b %Y %H:%M:%S %Z').isoformat()
         elif os.path.isfile(self.source):
@@ -203,12 +245,10 @@ class SourceFile(dict):
             date = datetime.fromtimestamp(os.path.getmtime(self.source)).isoformat()
         else:
             raise ValueError(f"File '{self.source}' is not found.")
-        for key, value in (('size', size), ('date', date)):
-            if value is None:
-                continue
-            if self.get(key) is not None and self[key] != value:
-                self.pop('checksum', None)
-            self[key] = value
+        new = {'size': size, 'date': date, 'etag': etag}
+        if not same_content(self, new):
+            self.pop('checksum', None)
+        self.update({key: value for key, value in new.items() if value is not None})
         return self
 
     def _expanded(self, values: dict[str, Any]) -> SourceFile:
@@ -260,11 +300,18 @@ class FileSet:
 
         Args:
             template (str): The name of the files, with placeholders such as '{year}'.
-            root (Optional[str]=None): The folder or URL where the files are read.
+            root (Optional[str]=None): The folder or URL where the files are read. With no root,
+                a template that is a URL, an absolute path, or starts with './' or '../' is the
+                source, and the name of the file is its last part.
 
         """
         source = template if root is None else _join(root, template)
-        files = cls([{'name': template, 'source': source}])
+        name = template
+        if root is None and (
+            template.startswith(('./', '../', *valid_schemas)) or os.path.isabs(template)
+        ):
+            name = file_name(template)
+        files = cls([{'name': name, 'source': source}])
         files._placeholders = find_placeholders(template, None)
         return files
 
@@ -355,10 +402,12 @@ class FileSet:
 
         Args:
             function (Optional[Callable]=None): Takes a file and says if it is in.
-            **conditions: For each property, a value; a list or a range of values; a tuple
-                `(first, last)`; or a function of the value. A value or a list compares as
-                texts, so 5 and '5' match. For a property that is a number, the ends of a
-                tuple must be numbers.
+            **conditions: For each property, a value; a list, a range or any other collection
+                of values (a tuple that does not have two values, a set, the keys of a dict);
+                a tuple `(first, last)`; or a function of the value. A value or a list compares as
+                texts, so 5 and '5' match. A tuple of texts compares a text as a text. With a
+                number in the value or in the ends, texts such as '05' and '1.5' are read as
+                numbers. A number with an end that is another text gives a `ValueError`.
 
         Examples:
 
@@ -421,7 +470,7 @@ class FileSet:
 
         """
         self._ready()
-        functions = {'min': min, 'max': max, **functions}
+        functions = {'min': _min, 'max': _max, **functions}
         summary = {}
         for name in properties or self.properties:
             values = [
@@ -444,6 +493,9 @@ class FileSet:
 
         A file at a URL is downloaded just before its upload, and is not downloaded again while
         it does not change. Files in the draft that are not in the set stay there.
+
+        A file at a URL whose server gives no date and no ETag is downloaded each time that it is
+        looked at, to see if it changed: more than once in a `sync()`.
 
         Args:
             draft (Draft): The draft.

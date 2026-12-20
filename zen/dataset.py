@@ -117,14 +117,24 @@ import warnings
 from collections.abc import Callable, Iterator
 from copy import copy, deepcopy
 from datetime import datetime
-from typing import Any, Protocol
-
-from typing_extensions import Self
+from typing import Any, Protocol, Self
+from urllib.parse import unquote
 
 from . import utils as __utils__
-from .errors import is_transient
-from .http import read_headers
+from .errors import UploadError, is_transient
+from .http import content_chunks, identity, read_chunks, read_headers
 from .metadata import Metadata
+
+
+def _record_name(url: str) -> str | None:
+    """The name in a link to the content of a file of a record, '.../files/<name>/content'."""
+    found = re.search(r'/files/([^/?#]+)/content(?:[?#]|$)', url)
+    return unquote(found.group(1)) if found else None
+
+
+def _url_name(url: str) -> str | None:
+    """The name of a file at a URL: what is after the last '/' and before '?' or '#', decoded."""
+    return _record_name(url) or unquote(re.split('[?#]', os.path.basename(url))[0]) or None
 
 
 class DepositionClient(Protocol):
@@ -161,8 +171,11 @@ class BaseFile(dict):
         if isinstance(file, str):
             if len(file) == 0:
                 raise ValueError("Invalid file parameter. Value can't be empty.")
+            name = _record_name(file) if file.startswith(__utils__.valid_schemas) else None
             data = dict(
-                filename=os.path.basename(file), links=dict(download=copy(file)), properties=dict()
+                filename=name or os.path.basename(file),
+                links=dict(download=copy(file)),
+                properties=dict(),
             )
         elif isinstance(file, dict):
             data = deepcopy(file)
@@ -273,21 +286,41 @@ class LocalFile(BaseFile):
         """
         if self.filename != other.filename:
             raise ValueError('Invalid file merge. Files must have the same filename.')
-        valid_checksum = (
-            self.checksum is None
-            or other.checksum is not None
-            or (
-                (self.filesize is None or other.filesize is None or self.filesize == other.filesize)
-                and (
-                    self.filedate is None
-                    or other.filedate is None
-                    or self.filedate == other.filedate
-                )
-            )
-        )
+        url = other.links.get('download')
+        old, new = self._told(), other._told()
+        if url != self.links.get('download'):
+            # At another address, only the same size and date tell the same content
+            if None in (new['size'], new['date']) or not __utils__.same_content(old, new):
+                self._move(url)
+        if other.checksum is not None:
+            # Its size and date come with it, and not the ones that were here
+            for key in ('filesize', 'filedate', 'etag'):
+                self.pop(key, None)
+        else:
+            old = self._told()
+            differs = any(None not in (old[key], new[key]) and old[key] != new[key] for key in new)
+            dated = new['date'] is not None or new['etag'] is not None
+            if differs or (dated and not __utils__.same_content(old, new)):
+                self.pop('checksum', None)
         super().update(other)
-        if not valid_checksum:
-            del self['checksum']
+
+    def _told(self) -> dict[str, Any]:
+        """What tells if the content of the file changed."""
+        return {'size': self.filesize, 'date': self.filedate, 'etag': self.get('etag')}
+
+    def _move(self, url: str | None) -> None:
+        """Gives the file another address. The size, the date and the checksum are of the address
+        before: they are kept apart, and come back with it."""
+        keys = ('filesize', 'filedate', 'etag', 'checksum')
+        before = self.pop('before', None)
+        now = {key: self.pop(key) for key in keys if key in self}
+        if before is not None and before['url'] == url:
+            super().update({key: before[key] for key in keys if key in before})
+        elif before is not None and 'checksum' not in now:
+            self['before'] = before
+        if 'checksum' in now:
+            self['before'] = {'url': self.links.get('download'), **now}
+        self.links['download'] = url
 
     def update_metadata(self) -> None:
         """Update the current file metadata.
@@ -295,7 +328,8 @@ class LocalFile(BaseFile):
         Retrieves and updates the file's metadata, such as size and modification date.
         It automatically detects whether the file is stored locally or accessible remotely via URL.
         If file size or file last modification date change, the checksum is erased and a new
-        one will be recomputed during upload.
+        one will be recomputed during upload. For a file at a URL whose server gives no date and no
+        ETag, the checksum is always erased, so the file is downloaded to see if it changed.
 
         Raises:
             ValueError: if the file is not accessible.
@@ -306,41 +340,50 @@ class LocalFile(BaseFile):
         if self.is_local:
             filesize = os.path.getsize(self.url)
             filedate = datetime.fromtimestamp(os.path.getmtime(self.url)).isoformat()
+        etag = None
         if self.is_remote:
             filesize = None
             filedate = None
             headers = read_headers(self.url)
+            etag = headers.get('ETag')
             content_length = headers.get('Content-Length')
             if content_length:
                 filesize = int(content_length)
             last_modified = headers.get('Last-Modified')
             if last_modified:
                 filedate = datetime.strptime(last_modified, '%a, %d %b %Y %H:%M:%S %Z').isoformat()
-        if filesize is not None:
-            if (
-                self.checksum is not None
-                and self.filesize is not None
-                and self.filesize != filesize
-            ):
-                del self['checksum']
-            self['filesize'] = filesize
-        if filedate is not None:
-            if (
-                self.checksum is not None
-                and self.filedate is not None
-                and self.filedate != filedate
-            ):
-                del self['checksum']
-            self.filedate = filedate
+        new = {'size': filesize, 'date': filedate, 'etag': etag}
+        if not __utils__.same_content(self._told(), new):
+            self.pop('checksum', None)
+        for key, value in (('filesize', filesize), ('filedate', filedate), ('etag', etag)):
+            if value is not None:
+                self[key] = value
+
+    def _name_to_send(self) -> str:
+        """The name of the file in a deposition."""
+        own = name = self.filename
+        if self.is_remote:
+            of_url = _url_name(self.url)
+            if own == os.path.basename(self.url) or _url_name(own) == of_url:
+                name = of_url or own
+            elif f'/{own}' in self.url:  # The name came from the URL, which has now a suffix
+                name = _url_name(own) or own
+        for text in (own, name):
+            if os.path.basename(text) != text:
+                raise ValueError(
+                    f"The name '{text}' has a folder, and the old API takes no '/' in a name. Give "
+                    + 'the file a `filename` with no folder.'
+                )
+        return name
 
     def upload(
         self,
         deposition: Deposition,
         progress: bool = True,
         force: bool = False,
-        max_retries: int = 15,
-        min_delay: int = 10,
-        max_delay: int = 60,
+        max_retries: int | None = None,
+        min_delay: float | None = None,
+        max_delay: float | None = None,
     ) -> Self:
         """Uploads the local file to a Zenodo deposition.
 
@@ -354,12 +397,12 @@ class LocalFile(BaseFile):
             deposition (Deposition): The deposition to where upload the file.
             progress (bool=True): Whether to display a progress bar. Defaults to True.
             force (bool=False): Should the file be uploaded regardless it already been uploaded?
-            max_retries (int, optional): Maximum number of retry attempts if the upload fails.
-              Defaults to 15.
-            min_delay (int, optional): Minimum delay in seconds between retry attempts.
-              Defaults to 10 seconds.
-            max_delay (int, optional): Maximum delay in seconds between retry attempts.
-              Defaults to 60 seconds.
+            max_retries (Optional[int]=None): Maximum number of tries if the upload fails.
+              Defaults to the option `upload.max_tries`.
+            min_delay (Optional[float]=None): Minimum delay in seconds between tries.
+              Defaults to the option `upload.min_delay`.
+            max_delay (Optional[float]=None): Maximum delay in seconds between tries.
+              Defaults to the option `upload.max_delay`.
 
         Returns:
             LocalFile: The uploaded file with its updated metadata.
@@ -371,27 +414,29 @@ class LocalFile(BaseFile):
                 + f'`{type(deposition)}` instead.'
             )
         url = self.url
+        name = self._name_to_send()
+        # The rules are read once, so a change of the options does not reach an upload that runs
+        max_retries, min_delay, max_delay = __utils__.upload_rules(
+            max_retries, min_delay, max_delay
+        )
         tempfile = None
         try:
             self.update_metadata()
             if progress:
                 print(f'Processing: {url}')
             if self.is_remote and self.checksum is None:
-                tempdir = os.path.join(os.getcwd(), '.zen')
-                if not os.path.isdir(tempdir):
-                    os.makedirs(tempdir)
-                tempfile = os.path.join(tempdir, os.path.basename(self['filename']))
+                tempfile = __utils__.temp_path(name)
                 url = __utils__.download_file(url, tempfile)
             if self.checksum is None:
                 # checksum is erased whenever self.update_metadata() is called and the local
                 # file has been changed since last time the metadata was retrieved.
                 self.checksum = __utils__.checksum(url, 'md5')
-            if force or self not in deposition.files:
+            if force or LocalFile({**self, 'filename': name}) not in deposition.files:
                 # upload only if forced, not in the deposition, or with another checksum
                 retries = 0
                 while True:
                     try:
-                        deposition.files.create(url, progress=progress)
+                        deposition.files.create(url, bucket_filename=name, progress=progress)
                         break
                     except Exception as e:
                         if not is_transient(e):
@@ -399,14 +444,15 @@ class LocalFile(BaseFile):
                         print(f"Attempt {retries + 1} failed:", e)
                         if retries < max_retries - 1:
                             # Generate a random time delay between min_delay and max_delay seconds
-                            random_delay = random.randint(min_delay, max_delay)
-                            print(f"Retrying in {random_delay} seconds...")
+                            random_delay = random.uniform(min_delay, max_delay)
+                            shown = f'{random_delay:.1f}'.removesuffix('.0')
+                            print(f"Retrying in {shown} seconds...")
                             time.sleep(random_delay)  # Wait for the random delay
                         else:
                             raise RuntimeError("Max retries exceeded") from e
                         retries += 1
         finally:
-            if tempfile is not None:
+            if tempfile is not None and os.path.isfile(tempfile):
                 os.remove(tempfile)
         return self
 
@@ -459,7 +505,8 @@ class LocalFile(BaseFile):
             raise TypeError(
                 'Invalid `url` value. Expecting a `str` but got a ' + f'{type(value)} instead.'
             )
-        self.links['download'] = value
+        if value != self.links.get('download'):
+            self._move(value)
 
     @property
     def checksum(self) -> str | None:
@@ -582,27 +629,46 @@ class ZenodoFile(BaseFile):
             dirname (Optional[str]=None): The local path to download the file (default to
                 current directory).
 
+        A file name with a folder is saved in that folder inside `dirname`, which is created. A name
+        that is absolute or has `..` is saved under its base name. When the deposition has a
+        checksum for the file, the content is checked before it takes the place of a file that was
+        there.
+
         Returns:
             str: The path of downloaded file.
 
         Raises:
             ValueError: If directory does not exist or file has not a valid download link.
             APIResponseError: If the service refuses the download of a draft file.
+            UploadError: If the content has another checksum than the one of the deposition.
 
         """
         if dirname is None:
             dirname = os.getcwd()
         if not os.path.isdir(dirname):
             raise ValueError(f"Invalid `dirname` parameter. Directory '{dirname}' is invalid.")
-        dest_file = os.path.join(dirname, self['filename'])
+        name = self['filename']
+        dest_file = os.path.join(dirname, __utils__.local_name(name))
         if 'draft/files' not in self.url:
-            return __utils__.download_file(self.url, dest_file)
-        # The files of a draft need the token, which the client sends in the header
-        with self._deposition.api.api.request.get(self.url, stream=True) as response:
-            with open(dest_file, 'wb') as file:
-                for chunk in response.iter_content(chunk_size=4096):
-                    file.write(chunk)
-        return dest_file
+            chunks = read_chunks(self.url)
+        else:
+            # The files of a draft need the token, which the client sends in the header
+            response = self._deposition.api.api.request.get(self.url, stream=True, headers=identity)
+            chunks = content_chunks(response)
+        expected = self.get('checksum')
+        os.makedirs(os.path.dirname(dest_file), exist_ok=True)
+        if not expected:
+            return __utils__.save_chunks(chunks, dest_file)
+
+        def check(path: str) -> None:
+            if __utils__.checksum(path, 'md5') != expected.removeprefix('md5:'):
+                raise UploadError(
+                    f"The download of '{name}' has another checksum than the one of the "
+                    + 'deposition. The file was not saved. Run `refresh()` on the deposition, '
+                    + 'and try again.'
+                )
+
+        return __utils__.save_chunks(chunks, dest_file, check)
 
     def refresh(self) -> Self:
         """Refresh the file data from Zenodo."""
@@ -1399,9 +1465,9 @@ class LocalFiles(_FileDataset):
         self,
         progress: bool = True,
         force: bool = False,
-        max_retries: int = 15,
-        min_delay: int = 10,
-        max_delay: int = 60,
+        max_retries: int | None = None,
+        min_delay: float | None = None,
+        max_delay: float | None = None,
     ) -> None:
         """Upload files to a Zenodo deposition and update files' metadata.
 
@@ -1412,12 +1478,12 @@ class LocalFiles(_FileDataset):
             progress (bool=True): Whether to display a progress bar. Defaults to True.
             force (bool=False): Should all files be uploaded regardless they already been
                 uploaded or not?
-            max_retries (int, optional): Maximum number of retry attempts if the upload fails.
-              Defaults to 15.
-            min_delay (int, optional): Minimum delay in seconds between retry attempts.
-              Defaults to 10 seconds.
-            max_delay (int, optional): Maximum delay in seconds between retry attempts.
-              Defaults to 60 seconds.
+            max_retries (Optional[int]=None): Maximum number of tries if the upload fails.
+              Defaults to the option `upload.max_tries`.
+            min_delay (Optional[float]=None): Minimum delay in seconds between tries.
+              Defaults to the option `upload.min_delay`.
+            max_delay (Optional[float]=None): Maximum delay in seconds between tries.
+              Defaults to the option `upload.max_delay`.
 
         Returns:
             None
@@ -1463,6 +1529,17 @@ class LocalFiles(_FileDataset):
                 'Invalid `deposition` value. Expecting a `Deposition` but got a '
                 + f'{type(self._deposition)} instead.'
             )
+
+        names: dict[str, str] = {}
+        for file in self._data:
+            name = file._name_to_send()
+            if name in names:
+                raise ValueError(
+                    f"The files '{names[name]}' and '{file.filename}' would both be sent as "
+                    + f"'{name}'. Remove one of them, or give each one its own `filename`, with "
+                    + 'no folder.'
+                )
+            names[name] = file.filename
 
         def _upload(file: LocalFile) -> None:
             file.upload(
@@ -1542,8 +1619,8 @@ class LocalFiles(_FileDataset):
 
     @property
     def storage_size(self) -> int:
-        """Calculates the total data size of the files."""
-        return sum([file.filesize for file in self._data])
+        """The total size of the files, in bytes, as far as it is known."""
+        return sum(file.filesize or 0 for file in self._data)
 
     @property
     def placeholders(self) -> set[str]:
@@ -1659,16 +1736,23 @@ class DepositionFiles(_FileDataset):
                 raise ValueError(f"Invalid `file` parameter. File '{file}' is invalid.")
         try:
             if file.startswith(__utils__.valid_schemas):
-                tempdir = os.path.join(os.getcwd(), '.zen')
-                if not os.path.isdir(tempdir):
-                    os.makedirs(tempdir)
-                tempfile = os.path.join(tempdir, os.path.basename(file))
+                if bucket_filename is None:
+                    bucket_filename = _url_name(file) or __utils__.file_name(file)
+                tempfile = __utils__.temp_path(bucket_filename)
                 file = __utils__.download_file(file, tempfile)
-            self._deposition.api.api.create_deposition_file(
+            answer = self._deposition.api.api.create_deposition_file(
                 self._deposition.id, file, bucket_filename, progress
             )
+            stored = answer.get('checksum') if isinstance(answer, dict) else None
+            # The file is read again: if it changed while it was sent, the next try sends it again
+            if stored and stored.removeprefix('md5:') != __utils__.checksum(file, 'md5'):
+                raise UploadError(
+                    f"The service stored '{bucket_filename or os.path.basename(file)}' of "
+                    + f'deposition {self._deposition.id} with another checksum than the file '
+                    + 'sent. Send the file again.'
+                )
         finally:
-            if tempfile is not None:
+            if tempfile is not None and os.path.isfile(tempfile):
                 os.remove(tempfile)
             self.invalidate()
         return self
@@ -1703,7 +1787,7 @@ class DepositionFiles(_FileDataset):
     def storage_size(self) -> int:
         """Calculate the total data size of the files."""
         self._revalidate()
-        return sum([file.filesize for file in self._data])
+        return sum(file.filesize or 0 for file in self._data)
 
 
 class Deposition(_BaseDataset):

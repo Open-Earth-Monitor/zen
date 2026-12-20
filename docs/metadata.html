@@ -5,11 +5,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>metadata module &#8212; zen 0.7.2 documentation</title>
+    <title>metadata module &#8212; zen 0.8.0 documentation</title>
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=5ecbeea2" />
     <link rel="stylesheet" type="text/css" href="_static/basic.css?v=b08954a9" />
     <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=27fed22d" />
-    <script src="_static/documentation_options.js?v=6dfdf7c3"></script>
+    <script src="_static/documentation_options.js?v=486e5634"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <link rel="index" title="Index" href="genindex.html" />
@@ -1281,9 +1281,15 @@ API will include the reserved DOI.</p>
 <li><p>softwaredocumentation: Software documentation</p></li>
 <li><p>taxonomictreatment: Taxonomic treatment</p></li>
 <li><p>technicalnote: Technical note</p></li>
-<li><p>thesis: Thesis</p></li>
+<li><p>thesis: Thesis, sent as dissertation, its name in the vocabulary of Zenodo</p></li>
 <li><p>workingpaper: Working paper</p></li>
 <li><p>other: Other</p></li>
+<li><p>conferenceproceeding: Conference proceeding</p></li>
+<li><p>datapaper: Data paper</p></li>
+<li><p>dissertation: Dissertation</p></li>
+<li><p>journal: Journal</p></li>
+<li><p>peerreview: Peer review</p></li>
+<li><p>standard: Standard</p></li>
 </ul>
 </dd>
 </dl>
@@ -1409,6 +1415,9 @@ identified (e.g. a URL). For free form text, use the keywords field.</p>
 <li><p>lesson: Lesson</p></li>
 <li><p>physicalobject: Physical object</p></li>
 <li><p>other: Other</p></li>
+<li><p>event: Event</p></li>
+<li><p>model: Model</p></li>
+<li><p>workflow: Workflow</p></li>
 </ul>
 </dd>
 </dl>
@@ -1416,7 +1425,7 @@ identified (e.g. a URL). For free form text, use the keywords field.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="zen.metadata.Metadata.upload_types">
-<span class="sig-name descname"><span class="pre">upload_types</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['publication',</span> <span class="pre">'poster',</span> <span class="pre">'presentation',</span> <span class="pre">'dataset',</span> <span class="pre">'image',</span> <span class="pre">'video',</span> <span class="pre">'software',</span> <span class="pre">'lesson',</span> <span class="pre">'physicalobject',</span> <span class="pre">'other']</span></span><a class="headerlink" href="#zen.metadata.Metadata.upload_types" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">upload_types</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['publication',</span> <span class="pre">'poster',</span> <span class="pre">'presentation',</span> <span class="pre">'dataset',</span> <span class="pre">'image',</span> <span class="pre">'video',</span> <span class="pre">'software',</span> <span class="pre">'lesson',</span> <span class="pre">'physicalobject',</span> <span class="pre">'other',</span> <span class="pre">'event',</span> <span class="pre">'model',</span> <span class="pre">'workflow']</span></span><a class="headerlink" href="#zen.metadata.Metadata.upload_types" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py property">
@@ -1705,7 +1714,7 @@ list of supported metadata fields and their descriptions.</p></li>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="zen.metadata.Publication.publication_types">
-<span class="sig-name descname"><span class="pre">publication_types</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['annotationcollection',</span> <span class="pre">'book',</span> <span class="pre">'section',</span> <span class="pre">'conferencepaper',</span> <span class="pre">'datamanagementplan',</span> <span class="pre">'article',</span> <span class="pre">'patent',</span> <span class="pre">'preprint',</span> <span class="pre">'deliverable',</span> <span class="pre">'milestone',</span> <span class="pre">'proposal',</span> <span class="pre">'report',</span> <span class="pre">'softwaredocumentation',</span> <span class="pre">'taxonomictreatment',</span> <span class="pre">'technicalnote',</span> <span class="pre">'thesis',</span> <span class="pre">'workingpaper',</span> <span class="pre">'other']</span></span><a class="headerlink" href="#zen.metadata.Publication.publication_types" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">publication_types</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['annotationcollection',</span> <span class="pre">'book',</span> <span class="pre">'section',</span> <span class="pre">'conferencepaper',</span> <span class="pre">'datamanagementplan',</span> <span class="pre">'article',</span> <span class="pre">'patent',</span> <span class="pre">'preprint',</span> <span class="pre">'deliverable',</span> <span class="pre">'milestone',</span> <span class="pre">'proposal',</span> <span class="pre">'report',</span> <span class="pre">'softwaredocumentation',</span> <span class="pre">'taxonomictreatment',</span> <span class="pre">'technicalnote',</span> <span class="pre">'thesis',</span> <span class="pre">'workingpaper',</span> <span class="pre">'other',</span> <span class="pre">'conferenceproceeding',</span> <span class="pre">'datapaper',</span> <span class="pre">'dissertation',</span> <span class="pre">'journal',</span> <span class="pre">'peerreview',</span> <span class="pre">'standard']</span></span><a class="headerlink" href="#zen.metadata.Publication.publication_types" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
@@ -1777,14 +1786,14 @@ relations, and resource types.</p>
 </dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="zen.metadata.RelatedIdent.add">
-<span class="sig-name descname"><span class="pre">add</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">identifier</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relation</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resource_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#zen.metadata.RelatedIdent" title="zen.metadata.RelatedIdent"><span class="pre">RelatedIdent</span></a></span></span><a class="headerlink" href="#zen.metadata.RelatedIdent.add" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">add</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">identifier</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relation</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resource_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#zen.metadata.RelatedIdent" title="zen.metadata.RelatedIdent"><span class="pre">RelatedIdent</span></a></span></span><a class="headerlink" href="#zen.metadata.RelatedIdent.add" title="Link to this definition">¶</a></dt>
 <dd><p>Add a new related identifier entry to the list.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>identifier</strong> (<em>str</em>) – The related identifier (e.g., DOI, Handle, ARK, etc.).</p></li>
 <li><p><strong>relation</strong> (<em>str</em>) – The relation between the identifier and the deposition.</p></li>
-<li><p><strong>resource_type</strong> (<em>str</em>) – The type of the related resource.</p></li>
+<li><p><strong>resource_type</strong> (<em>Optional</em><em>[</em><em>str</em><em>]</em><em>=None</em>) – The type of the related resource.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -1816,14 +1825,14 @@ relations, and resource types.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="zen.metadata.RelatedIdent.new">
-<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">new</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">identifier</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relation</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resource_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#zen.metadata.RelatedIdent.new" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">new</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">identifier</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relation</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resource_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#zen.metadata.RelatedIdent.new" title="Link to this definition">¶</a></dt>
 <dd><p>Create a new related identifier entry.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>identifier</strong> (<em>str</em>) – The related identifier (e.g., DOI, Handle, ARK, etc.).</p></li>
 <li><p><strong>relation</strong> (<em>str</em>) – The relation between the identifier and the deposition.</p></li>
-<li><p><strong>resource_type</strong> (<em>str</em>) – The type of the related resource.</p></li>
+<li><p><strong>resource_type</strong> (<em>Optional</em><em>[</em><em>str</em><em>]</em><em>=None</em>) – The type of the related resource.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -2149,6 +2158,7 @@ list of supported metadata fields and their descriptions.</p></li>
 <li class="toctree-l2"><a class="reference internal" href="management.html">management module</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">metadata module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="record.html">record module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="settings.html">settings module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="utils.html">utils module</a></li>
 </ul>
 </li>

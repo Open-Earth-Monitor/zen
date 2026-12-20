@@ -55,7 +55,13 @@ class TestReaders(unittest.TestCase):
         found = {kind: {document.path for document in documents(kind)} for kind in KINDS}
         self.assertEqual(
             found['guides'],
-            {'README.md', 'docs/design-0.7.md', 'docs/migrate.md', 'docs/old-api.md'},
+            {
+                'README.md',
+                'docs/design-0.7.md',
+                'docs/migrate.md',
+                'docs/old-api.md',
+                'docs/settings.md',
+            },
         )
         self.assertEqual(found['scripts'], {'examples/draft.py', 'examples/example.py'})
         self.assertEqual(

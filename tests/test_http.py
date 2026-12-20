@@ -1,8 +1,13 @@
 import contextlib
+import gzip
 import hashlib
+import inspect
+import io
 import os
 import threading
 import time
+import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest.mock import Mock, patch
 
 import requests
@@ -606,13 +611,6 @@ class TestFileThatChanges(LimitTest):
 class TestGuards(LimitTest):
     """What the code of send() and its readers has to keep."""
 
-    def test_read_headers_does_not_follow_a_redirect(self):
-        self.service.public['c.txt'] = b'remote content'
-        headers = zen.http.read_headers(self.service.url + '/redirect/c.txt')
-        self.assertTrue(headers['Location'].endswith('/public/c.txt'))
-        self.assertEqual(self.service.sent('HEAD', 'c.txt')[-1]['path'], '/redirect/c.txt')
-        self.assertEqual(len(self.service.sent('HEAD', '/public/c.txt')), 0)
-
     def test_read_chunks_asks_with_stream(self):
         self.service.public['c.txt'] = b'remote content'
         with patch('zen.http.requests.request', wraps=requests.request) as request:
@@ -628,3 +626,303 @@ class TestGuards(LimitTest):
         file = in_time(self, lambda: draft.upload_file(path, quietly=True))
         self.assertEqual(file.size, len(content))
         self.assertEqual(file.checksum, f'md5:{hashlib.md5(content).hexdigest()}')
+
+
+class _Handler(BaseHTTPRequestHandler):
+    protocol_version = 'HTTP/1.0'
+
+    def log_message(self, *args):
+        pass
+
+    def answer(self):
+        server = self.server
+        server.seen.append(
+            {'method': self.command, 'path': self.path, 'headers': dict(self.headers)}
+        )
+        route = server.routes.get(self.path.split('?')[0], {'status': 404})
+        status = route.get('head_status', route.get('status', 200))
+        if self.command != 'HEAD':
+            status = route.get('status', 200)
+        self.send_response(status)
+        for name, value in route.get('headers', {}).items():
+            self.send_header(name, value)
+        self.end_headers()
+        if self.command != 'HEAD':
+            self.wfile.write(route.get('body', b''))
+
+    do_GET = do_HEAD = answer
+
+
+class LocalServer:
+    """A small server on this machine, for answers that the fake service does not give.
+
+    `routes` maps a path to a dict with `status`, `head_status`, `headers` and `body`.
+    """
+
+    def __init__(self, routes):
+        self.server = ThreadingHTTPServer(('127.0.0.1', 0), _Handler)
+        self.server.routes, self.server.seen = routes, []
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+        self.url = f'http://127.0.0.1:{self.server.server_address[1]}'
+
+    @property
+    def seen(self):
+        return self.server.seen
+
+    def close(self):
+        self.server.shutdown()
+        self.server.server_close()
+        self.thread.join()
+
+
+class LocalTest(unittest.TestCase):
+    def serve(self, routes):
+        server = LocalServer(routes)
+        self.addCleanup(server.close)
+        return server
+
+
+def cut_route(sent=40, declared=100):
+    return {'headers': {'Content-Length': str(declared)}, 'body': b'x' * sent}
+
+
+class TestContentChunks(LocalTest):
+    def stream(self, url):
+        return requests.get(url, stream=True, timeout=5)
+
+    def test_a_complete_content_is_given_in_pieces(self):
+        server = self.serve({'/ok': {'headers': {'Content-Length': '10'}, 'body': b'0123456789'}})
+        pieces = list(zen.http.content_chunks(self.stream(server.url + '/ok'), 4))
+        self.assertEqual(b''.join(pieces), b'0123456789')
+        self.assertTrue(all(len(piece) <= 4 for piece in pieces))
+
+    def test_the_piece_is_the_option_by_default(self):
+        chunk_size = inspect.signature(zen.http.content_chunks).parameters['chunk_size']
+        self.assertIsNone(chunk_size.default)
+
+    def test_a_cut_content_raises_an_error_of_a_connection(self):
+        server = self.serve({'/cut': cut_route()})
+        with self.assertRaises(zen.http.connection_errors):
+            list(zen.http.content_chunks(self.stream(server.url + '/cut')))
+
+    def test_a_stream_that_ends_early_with_no_error_raises_an_error_of_a_connection(self):
+        response = requests.Response()
+        response.status_code = 200
+        response.headers['Content-Length'] = '10'
+        response.raw = io.BytesIO(b'abcd')
+        with self.assertRaises(zen.http.connection_errors) as caught:
+            list(zen.http.content_chunks(response, 2))
+        self.assertTrue(is_transient(caught.exception))
+
+    def test_a_stream_with_all_its_bytes_gives_no_error(self):
+        response = requests.Response()
+        response.status_code = 200
+        response.headers['Content-Length'] = '4'
+        response.raw = io.BytesIO(b'abcd')
+        self.assertEqual(b''.join(zen.http.content_chunks(response, 2)), b'abcd')
+
+    def test_a_content_without_a_length_is_not_checked(self):
+        server = self.serve({'/free': {'body': b'some content'}})
+        content = b''.join(zen.http.content_chunks(self.stream(server.url + '/free')))
+        self.assertEqual(content, b'some content')
+
+    def test_a_gzip_content_with_its_length_gives_no_error(self):
+        body = gzip.compress(b'some content ' * 100)
+        route = {'headers': {'Content-Length': str(len(body)), 'Content-Encoding': 'gzip'}}
+        server = self.serve({'/gz': {**route, 'body': body}})
+        content = b''.join(zen.http.content_chunks(self.stream(server.url + '/gz')))
+        self.assertEqual(content, b'some content ' * 100)
+
+    def test_the_response_is_closed_at_the_end_and_after_an_error(self):
+        for length, ok in ((4, True), (10, False)):
+            with self.subTest(length=length):
+                response = requests.Response()
+                response.status_code = 200
+                response.headers['Content-Length'] = str(length)
+                response.raw = io.BytesIO(b'abcd')
+                response.close = Mock()
+                if ok:
+                    list(zen.http.content_chunks(response))
+                else:
+                    with self.assertRaises(zen.http.connection_errors):
+                        list(zen.http.content_chunks(response))
+                response.close.assert_called()
+
+    def test_read_chunks_gives_the_error_of_a_cut_content(self):
+        server = self.serve({'/cut': cut_route()})
+        with self.assertRaises(zen.http.connection_errors):
+            list(zen.http.read_chunks(server.url + '/cut'))
+
+
+class TestIdentityEncoding(LimitTest):
+    def asked(self, method):
+        return [r['headers'].get('Accept-Encoding') for r in self.service.sent(method, 'c.txt')]
+
+    def test_the_headers_are_asked_without_encoding(self):
+        self.service.public['c.txt'] = b'remote content'
+        zen.http.read_headers(self.service.url + '/public/c.txt')
+        self.assertEqual(self.asked('HEAD'), ['identity'])
+
+    def test_the_content_is_asked_without_encoding(self):
+        self.service.public['c.txt'] = b'remote content'
+        b''.join(zen.http.read_chunks(self.service.url + '/public/c.txt'))
+        self.assertEqual(self.asked('GET'), ['identity'])
+
+
+class TestEncodedAnswer(LocalTest):
+    """A server that answers with gzip although it was asked for the bytes as they are."""
+
+    def setUp(self):
+        self.packed = gzip.compress(b'inner content')
+        route = {'headers': {'Content-Encoding': 'gzip', 'Content-Length': str(len(self.packed))}}
+        route['body'] = self.packed
+        self.server = self.serve(
+            {
+                path: route
+                for path in (
+                    '/data.gz',
+                    '/data.tgz',
+                    '/data.txt',
+                    '/api/records/1/files/a.tgz/content',
+                    '/api/records/1/files/b.txt/content',
+                    '/api/records/1/files/c.GZ/content',
+                )
+            }
+        )
+
+    def read(self, path):
+        return b''.join(zen.http.read_chunks(self.server.url + path))
+
+    def test_a_gz_or_tgz_name_keeps_the_bytes(self):
+        for path in ('/data.gz', '/data.tgz', '/api/records/1/files/a.tgz/content'):
+            with self.subTest(path=path):
+                self.assertEqual(self.read(path), self.packed)
+
+    def test_a_gz_name_with_a_query_keeps_the_bytes(self):
+        self.assertEqual(self.read('/data.gz?download=1'), self.packed)
+
+    def test_another_name_is_unpacked(self):
+        for path in ('/data.txt', '/api/records/1/files/b.txt/content'):
+            with self.subTest(path=path):
+                self.assertEqual(self.read(path), b'inner content')
+
+
+class TestRedirects(LimitTest):
+    def test_read_headers_follows_a_redirect_to_the_file(self):
+        self.service.public['c.txt'] = b'remote content'
+        headers = zen.http.read_headers(self.service.url + '/redirect/c.txt')
+        self.assertEqual(headers['Content-Length'], '14')
+        self.assertEqual(headers['Last-Modified'], 'Tue, 02 Jan 2024 03:04:05 GMT')
+        self.assertNotIn('Location', headers)
+        self.assertEqual(len(self.service.sent('HEAD', '/public/c.txt')), 1)
+
+    def test_a_last_address_that_refuses_head_gives_an_empty_dict(self):
+        headers = zen.http.read_headers(self.service.url + '/redirect/missing.txt')
+        self.assertEqual(dict(headers), {})
+        self.assertEqual(len(self.service.sent('HEAD', '/public/missing.txt')), 1)
+
+    def test_a_status_of_400_or_above_without_a_redirect_raises(self):
+        with self.assertRaises(requests.HTTPError):
+            zen.http.read_headers(self.service.url + '/public/missing.txt')
+
+
+class TestRedirectToAServerWithoutHead(LocalTest):
+    def test_a_405_after_a_redirect_gives_an_empty_dict(self):
+        server = self.serve(
+            {
+                '/go': {'status': 302, 'headers': {'Location': '/nohead', 'Content-Length': '0'}},
+                '/nohead': {'status': 200, 'head_status': 405, 'body': b'x'},
+            }
+        )
+        self.assertEqual(dict(zen.http.read_headers(server.url + '/go')), {})
+
+    def test_a_405_without_a_redirect_raises(self):
+        server = self.serve({'/nohead': {'status': 200, 'head_status': 405, 'body': b'x'}})
+        with self.assertRaises(requests.HTTPError):
+            zen.http.read_headers(server.url + '/nohead')
+
+    def test_a_redirect_that_works_gives_the_headers_of_the_last_address(self):
+        server = self.serve(
+            {
+                '/go': {'status': 302, 'headers': {'Location': '/file', 'Content-Length': '0'}},
+                '/file': {'headers': {'Content-Length': '5', 'X-Last': 'yes'}, 'body': b'abcde'},
+            }
+        )
+        headers = zen.http.read_headers(server.url + '/go')
+        self.assertEqual((headers['Content-Length'], headers['X-Last']), ('5', 'yes'))
+
+
+class TestRefusedEncoding(unittest.TestCase):
+    def test_a_server_that_refuses_plain_bytes_is_asked_again_with_no_header(self):
+        asked = []
+
+        def answer(method, url, **kwargs):
+            asked.append((method, (kwargs.get('headers') or {}).get('Accept-Encoding')))
+            response = requests.Response()
+            response.status_code = 406 if asked[-1][1] == 'identity' else 200
+            response.url, response.raw = url, io.BytesIO(b'content')
+            return response
+
+        with patch('zen.http.requests.request', answer):
+            zen.http.read_headers('http://x/a.tif')
+            self.assertEqual(b''.join(zen.http.read_chunks('http://x/a.tif')), b'content')
+            self.assertEqual(
+                zen.http.send('GET', 'http://x/a', headers={'A': 'b'}).status_code, 200
+            )
+        self.assertEqual(
+            asked,
+            [
+                ('HEAD', 'identity'),
+                ('HEAD', None),
+                ('GET', 'identity'),
+                ('GET', None),
+                ('GET', None),
+            ],
+        )
+
+    def test_another_406_is_given_as_it_is(self):
+        response = requests.Response()
+        response.status_code = 406
+        with patch('zen.http.requests.request', return_value=response) as request:
+            self.assertEqual(zen.http.send('GET', 'http://x/a').status_code, 406)
+        self.assertEqual(request.call_count, 1)
+
+
+class TestTimeout(LimitTest):
+    def sent_with(self, call):
+        with patch('zen.http.requests.request', wraps=requests.request) as request:
+            call()
+        return [call.kwargs.get('timeout') for call in request.call_args_list]
+
+    def test_send_gives_a_default_timeout(self):
+        self.service.public['c.txt'] = b'remote content'
+        url = self.service.url + '/public/c.txt'
+        self.assertEqual(self.sent_with(lambda: zen.http.send('GET', url)), [(60, 900)])
+
+    def test_a_request_with_a_body_has_as_long_to_send_it(self):
+        url = self.service.url + '/public/c.txt'
+        for body in (b'x', b'', iter([b'x'])):
+            with self.subTest(body=body):
+                call = self.sent_with(lambda body=body: zen.http.send('PUT', url, data=body))
+                self.assertEqual(call, [(600, 900)])
+
+    def test_a_timeout_of_the_caller_is_kept(self):
+        self.service.public['c.txt'] = b'remote content'
+        url = self.service.url + '/public/c.txt'
+        self.assertEqual(self.sent_with(lambda: zen.http.send('GET', url, timeout=7)), [7])
+        self.assertEqual(
+            self.sent_with(lambda: zen.http.send('GET', url, timeout=(1, 2))), [(1, 2)]
+        )
+
+    def test_the_readers_have_the_default_timeout(self):
+        self.service.public['c.txt'] = b'remote content'
+        url = self.service.url + '/public/c.txt'
+        self.assertEqual(self.sent_with(lambda: zen.http.read_headers(url)), [(60, 900)])
+        self.assertEqual(self.sent_with(lambda: list(zen.http.read_chunks(url))), [(60, 900)])
+
+    def test_the_waits_after_a_429_keep_the_timeout(self):
+        self.service.public['c.txt'] = b'remote content'
+        self.service.limit(method='GET', end='/public/c.txt', headers={'Retry-After': '3'})
+        url = self.service.url + '/public/c.txt'
+        self.assertEqual(self.sent_with(lambda: zen.http.send('GET', url)), [(60, 900)] * 2)

@@ -1,7 +1,7 @@
 import os
 
 from tests.test_draft import ServiceTest
-from zen import DatasetCollection, FileSet, Metadata, Person
+from zen import DatasetCollection, FileSet, InvenioRDMError, Metadata, Person
 
 
 class CollectionTest(ServiceTest):
@@ -156,3 +156,170 @@ class TestVersions(CollectionTest):
         lc.sync(self.zen, quietly=True)
         with self.assertRaisesRegex(ValueError, 'Only published'):
             lc.new_version(self.zen, quietly=True)
+
+
+class TestPreview(CollectionTest):
+    """M10: a preview with the name of a file of the part."""
+
+    def other_file(self):
+        folder = os.path.join(self.dir, 'other')
+        os.makedirs(folder)
+        path = os.path.join(folder, 'lc_2000.tif')
+        with open(path, 'wb') as file:
+            file.write(b'another file with the same name')
+        return path
+
+    def test_a_preview_with_the_name_of_a_file_and_another_source_is_refused(self):
+        lc = DatasetCollection(self.folder)
+        files = self.files().filter(year=range(2000, 2002))
+        with self.assertRaisesRegex(ValueError, 'lc_2000.tif'):
+            lc.add('Early years', files, preview=self.other_file())
+
+    def test_a_preview_with_the_same_source_is_the_file_of_the_part_and_is_sent_once(self):
+        lc = self.collection()
+        lc = DatasetCollection(self.folder, metadata=lc.metadata)
+        files = self.files().filter(year=range(2000, 2002))
+        record = lc.add('Early years', files, preview=os.path.join(self.dir, 'lc_2000.tif'))
+        self.assertEqual(record.files.names, ['lc_2000.tif', 'lc_2001.tif'])
+        lc.sync(self.zen, quietly=True)
+        self.assertEqual(len(self.service.sent('PUT', '/lc_2000.tif/content')), 1)
+
+    def test_the_file_of_the_part_that_is_the_preview_is_not_taken_for_another_one(self):
+        lc = DatasetCollection(self.folder)
+        files = self.files()
+        lc.add(
+            'A', files.filter(year=range(2000, 2002)), preview=os.path.join(self.dir, 'lc_2000.tif')
+        )
+        lc.add('B', files.filter(year=range(2001, 2003)))
+        with self.assertRaisesRegex(ValueError, 'lc_2001.tif is in the parts 1 and 2'):
+            lc.check()
+
+
+class TestPlaceholdersOfFiles(CollectionTest):
+    """M11: the placeholders of the files are computed when the metadata is made."""
+
+    @staticmethod
+    def later(path):
+        return {'name': 'lc_2005.tif', 'source': path, 'properties': {'year': 2005}}
+
+    def test_a_file_added_later_to_a_part_counts(self):
+        lc = self.collection()
+        path = self.path('lc_2005.tif', b'a later map')
+        lc.records[0].files.add([self.later(path)])
+        lc.sync(self.zen, quietly=True)
+        draft = self.zen.get_draft(lc.records[0].record_id)
+        self.assertEqual(draft.metadata.title, 'Land cover: Early years, 2000 to 2005')
+
+    def test_the_plan_sees_a_file_added_later(self):
+        lc = self.collection()
+        lc.sync(self.zen, quietly=True)
+        path = self.path('lc_2005.tif', b'a later map')
+        lc = self.collection()
+        lc.records[0].files.add([self.later(path)])
+        plans = lc.plan(self.zen)
+        self.assertEqual((plans[0].metadata, plans[0].send), (True, ['lc_2005.tif']))
+        self.assertEqual((plans[1].metadata, plans[1].send), (False, []))
+
+    def test_the_values_of_the_collection_win(self):
+        lc = self.collection(values={'year_max': 'the last'})
+        lc.sync(self.zen, quietly=True)
+        draft = self.zen.get_draft(lc.records[0].record_id)
+        self.assertEqual(draft.metadata.title, 'Land cover: Early years, 2000 to the last')
+
+    def test_the_values_of_the_part_win(self):
+        lc = DatasetCollection(self.folder, metadata=self.collection().metadata)
+        files = self.files().filter(year=range(2000, 2002))
+        lc.add('Early years', files, values={'year_max': 'the end'})
+        lc.sync(self.zen, quietly=True)
+        draft = self.zen.get_draft(lc.records[0].record_id)
+        self.assertEqual(draft.metadata.title, 'Land cover: Early years, 2000 to the end')
+
+
+class TestLostPart(CollectionTest):
+    """M6: the link to a part that left goes away."""
+
+    def test_the_link_to_the_last_part_goes_away_when_the_part_is_gone(self):
+        old = self.published()
+        first = old.records[0]
+        self.assertEqual(self.related(first), [('iscontinuedby', old.records[1].doi)])
+        lc = DatasetCollection(self.folder, metadata=self.collection().metadata)
+        lc.add('Early years', self.files().filter(year=range(2000, 2002)), preview=self.preview)
+        plans = lc.sync(self.zen, quietly=True)
+        self.assertEqual((plans[0].record, plans[0].metadata), ('published', True))
+        draft = self.zen.get_draft(lc.records[0].record_id)
+        self.assertEqual([r['relation_type']['id'] for r in draft.metadata.related_identifiers], [])
+
+
+class TestNewVersionAgain(CollectionTest):
+    """M12: a new_version() that failed in the middle can be run again."""
+
+    def versions(self, record_id):
+        return self.service.sent('POST', f'/{record_id}/versions')
+
+    def test_a_run_that_failed_in_the_second_part_goes_on_with_it(self):
+        old = self.published()
+        ids = [record.record_id for record in old.records]
+        self.service.failures.append(('POST', f'/{ids[1]}/versions', 400))
+        first = self.collection()
+        with self.assertRaises(InvenioRDMError):
+            first.new_version(self.zen, version='v2', quietly=True)
+        draft_of_first = first.records[0].record_id
+        self.assertNotEqual(draft_of_first, ids[0])
+        again = self.collection()
+        again.new_version(self.zen, version='v2', quietly=True)
+        self.assertEqual(again.records[0].record_id, draft_of_first)
+        self.assertNotEqual(again.records[1].record_id, ids[1])
+        self.assertEqual(len(self.versions(ids[0])), 1)
+        plans = again.sync(self.zen, quietly=True)
+        self.assertEqual([plan.record for plan in plans], ['draft', 'draft'])
+        again.publish(self.zen, quietly=True)
+        for record in again.records:
+            published = self.zen.get_record(record.record_id)
+            self.assertEqual(published.metadata.version, 'v2')
+        self.assertFalse(self.collection().plan(self.zen).changes)
+
+    def test_with_no_part_left_to_do_it_raises(self):
+        self.published()
+        lc = self.collection()
+        lc.new_version(self.zen, version='v2', quietly=True)
+        before = len(self.writes())
+        with self.assertRaisesRegex(ValueError, 'Only published'):
+            self.collection().new_version(self.zen, version='v2', quietly=True)
+        self.assertEqual(len(self.writes()), before)
+
+    def test_a_draft_that_is_not_a_new_version_still_raises_before_anything_is_done(self):
+        lc = self.collection()
+        lc.sync(self.zen, quietly=True)
+        lc.records[0].publish(self.zen, quietly=True)
+        with self.assertRaisesRegex(ValueError, 'Only published'):
+            self.collection().new_version(self.zen, quietly=True)
+        self.assertEqual(self.service.sent('POST', '/versions'), [])
+
+    def test_a_new_part_still_raises_before_anything_is_done(self):
+        self.published()
+        lc = self.collection()
+        extra = FileSet([self.path('lc_2010.tif', b'a new part')], template='lc_{year}.tif')
+        lc.add('Extra', extra)
+        with self.assertRaisesRegex(ValueError, 'Only published'):
+            lc.new_version(self.zen, quietly=True)
+        self.assertEqual(self.service.sent('POST', '/versions'), [])
+
+    def test_an_open_edit_still_raises_before_anything_is_done(self):
+        self.published()
+        lc = DatasetCollection(
+            self.folder,
+            metadata=Metadata(
+                resource_type='dataset',
+                title='Another title: {part}',
+                publication_date='2024-01-01',
+                creators=[Person('Silva, Ana')],
+            ),
+        )
+        files = self.files()
+        lc.add('Early years', files.filter(year=range(2000, 2002)), preview=self.preview)
+        lc.add('Late years', files.filter(year=range(2002, 2004)), preview=self.preview)
+        lc.sync(self.zen, quietly=True)
+        self.assertEqual([plan.record for plan in lc.plan(self.zen)], ['editing', 'editing'])
+        with self.assertRaisesRegex(ValueError, 'Only published'):
+            lc.new_version(self.zen, quietly=True)
+        self.assertEqual(self.service.sent('POST', '/versions'), [])

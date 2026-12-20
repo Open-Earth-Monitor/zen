@@ -49,10 +49,9 @@ Examples:
 
 from __future__ import annotations
 
+import re
 from copy import deepcopy
-from typing import Any
-
-from typing_extensions import Self
+from typing import Any, Self
 
 from . import utils as __utils__
 from .utils import Placeholder
@@ -61,6 +60,22 @@ from .utils import Placeholder
 def _check_instance(value: Any, value_type: type) -> None:
     if not isinstance(value, Placeholder) and not isinstance(value, value_type):
         raise TypeError(f'Value must be `{value_type.__name__}` but got `{type(value)}`.')
+
+
+def _is_placeholder(value: Any) -> bool:
+    """A `Placeholder`, or the dictionary that a JSON file has for it."""
+    return isinstance(value, dict) and len(__utils__.find_placeholders(value)) > 0
+
+
+def _is_publication_date(value: Any) -> bool:
+    """A date of a year, of a year and a month, or of a day, or an interval of two of them, such as
+    '2024', '2024-05' or '2020/2024'."""
+    dates = value.split('/') if isinstance(value, str) else []
+    return len(dates) in (1, 2) and all(
+        re.fullmatch(r'\d{4}(-\d{2}(-\d{2})?)?', date)
+        and __utils__.is_iso8601_date((date + '-01-01')[:10])
+        for date in dates
+    )
 
 
 class _MetaBase:
@@ -362,7 +377,9 @@ class AccessRight(_MetaBase):
 
         """
         if 'access_right' not in self._data:
-            self.set_open(self._default_license)
+            self._data['access_right'] = 'open'
+            # A license that was given stays
+            self._data.setdefault('license', self._default_license)
         return self._data['access_right']
 
 
@@ -476,13 +493,15 @@ class RelatedIdent(_MetaBaseListObject):
     ]
 
     @classmethod
-    def new(cls, identifier: str, relation: str, resource_type: str) -> dict[str, str]:
+    def new(
+        cls, identifier: str, relation: str, resource_type: str | None = None
+    ) -> dict[str, str]:
         """Create a new related identifier entry.
 
         Args:
             identifier (str): The related identifier (e.g., DOI, Handle, ARK, etc.).
             relation (str): The relation between the identifier and the deposition.
-            resource_type (str): The type of the related resource.
+            resource_type (Optional[str]=None): The type of the related resource.
 
         Returns:
             Dict[str,str]: A dictionary representing the related identifier entry.
@@ -514,13 +533,13 @@ class RelatedIdent(_MetaBaseListObject):
         """
         return super().clear()
 
-    def add(self, identifier: str, relation: str, resource_type: str) -> RelatedIdent:
+    def add(self, identifier: str, relation: str, resource_type: str | None = None) -> RelatedIdent:
         """Add a new related identifier entry to the list.
 
         Args:
             identifier (str): The related identifier (e.g., DOI, Handle, ARK, etc.).
             relation (str): The relation between the identifier and the deposition.
-            resource_type (str): The type of the related resource.
+            resource_type (Optional[str]=None): The type of the related resource.
 
         Returns:
             RelatedIdent: The updated RelatedIdent instance.
@@ -1097,6 +1116,9 @@ class Metadata(_MetaBaseObject):
         'lesson',
         'physicalobject',
         'other',
+        'event',
+        'model',
+        'workflow',
     ]
 
     @classmethod
@@ -1113,15 +1135,16 @@ class Metadata(_MetaBaseObject):
                 "Invalid 'metadata.upload_type' value. Please, see `upload_types` "
                 + "attribute for supported options."
             )
-        if 'embargo_date' in metadata:
+        if 'embargo_date' in metadata and not _is_placeholder(metadata['embargo_date']):
             if not __utils__.is_iso8601_date(metadata['embargo_date']):
                 raise ValueError(
                     "Invalid 'metadata.embargo_date' value. Format must be 'YYYY-MM-DD'."
                 )
-        if 'publication_date' in metadata:
-            if not __utils__.is_iso8601_date(metadata['publication_date']):
+        if 'publication_date' in metadata and not _is_placeholder(metadata['publication_date']):
+            if not _is_publication_date(metadata['publication_date']):
                 raise ValueError(
-                    "Invalid 'metadata.publication_date' value. Format must be 'YYYY-MM-DD'."
+                    "Invalid 'metadata.publication_date' value. Format must be 'YYYY', "
+                    + "'YYYY-MM' or 'YYYY-MM-DD', or two of them with '/' between."
                 )
 
     @classmethod
@@ -1206,6 +1229,9 @@ class Metadata(_MetaBaseObject):
             * lesson: Lesson
             * physicalobject: Physical object
             * other: Other
+            * event: Event
+            * model: Model
+            * workflow: Workflow
 
         """
         return self.data['upload_type']
@@ -1240,9 +1266,15 @@ class Metadata(_MetaBaseObject):
             * softwaredocumentation: Software documentation
             * taxonomictreatment: Taxonomic treatment
             * technicalnote: Technical note
-            * thesis: Thesis
+            * thesis: Thesis, sent as dissertation, its name in the vocabulary of Zenodo
             * workingpaper: Working paper
             * other: Other
+            * conferenceproceeding: Conference proceeding
+            * datapaper: Data paper
+            * dissertation: Dissertation
+            * journal: Journal
+            * peerreview: Peer review
+            * standard: Standard
 
         """
         return self.data['publication_type']
@@ -2070,6 +2102,12 @@ class Publication(Metadata):
         'thesis',
         'workingpaper',
         'other',
+        'conferenceproceeding',
+        'datapaper',
+        'dissertation',
+        'journal',
+        'peerreview',
+        'standard',
     ]
 
     @classmethod

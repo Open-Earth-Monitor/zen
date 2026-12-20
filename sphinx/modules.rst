@@ -15,4 +15,5 @@ zen
    management
    metadata
    record
+   settings
    utils

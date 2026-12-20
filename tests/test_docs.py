@@ -7,7 +7,7 @@ import zen
 
 ROOT = Path(__file__).resolve().parents[1]
 SPHINX = ROOT / 'sphinx'
-MODULES = sorted(path.stem for path in (ROOT / 'zen').glob('*.py') if path.stem != '__init__')
+MODULES = sorted(path.stem for path in (ROOT / 'zen').glob('[!_]*.py'))
 
 
 class TestSphinxPages(unittest.TestCase):

@@ -140,6 +140,35 @@ print(wv.plan(zen))
 In 0.7.0 a draft could lose its publisher, and `publish()` was then refused. For such a draft, set
 `draft.metadata.publisher = 'Zenodo'`, call `draft.update()`, and publish again.
 
+## What changed in 0.8.0
+
+Versions 0.7.2 and older can lose or replace files with no warning, so update. Scripts need no change, but for these cases:
+
+- zen needs Python 3.11 or later.
+- The times, the number of tries and the limits are options in a file that you can change. See [settings.md](https://github.com/rolfsimoes/zen/blob/main/docs/settings.md).
+- Every request has a limit of time now, from the options. Before, the old API and the downloads from other addresses had none, so a service that did not answer stopped a script for ever.
+- `zen.http.max_waits` and `zen.http.max_wait` are gone. Use the options `rate_limit.max_waits` and `rate_limit.max_wait`.
+- The arguments and the attributes of the client, such as `max_retries`, `limit`, `timeout` and `read_tries`, still win. With no value given, they are now `None`, which means the option, so a script that reads them gets `None`. `client.timeout = None` was no limit of time: write `(None, None)` for it.
+- A `DatasetRecord` with an empty `FileSet` raises an error when the record has files. Before, `sync()` removed them all. With no `files` at all, the files of the record are not touched.
+- `draft.publish()` raises an error when the draft has changes that were not sent. Call `draft.update()` first, or `draft.refresh()` to leave them.
+- `DatasetRecord.publish()` raises an error while the service refuses a field of the metadata, and names the field.
+- `new_version()` with no `version` uses the one of the metadata, and not the one given to the `new_version()` before.
+- A field that left the metadata of a `DatasetRecord` is removed from the record. The publisher stays.
+- An embargo date alone means an active embargo.
+- `draft.upload_file()` and the old API give a file at a URL its real name: a link `.../files/a.tif/content` is `a.tif`. Before, it was `content`.
+- In the old API, a file takes its exact name, also with `?`, `#` or `%` in it, so do not encode the name yourself. The `filename` that you give to a file is the name used, also for a local file.
+- In the old API, `ds.upload()` raises an error when two files would take the same name, or when a `filename` has a folder in it, such as `a/x.tif`. Before, one file could replace another.
+- A file at a URL whose server gives no date and no ETag is downloaded again to see if it changed, once or more in each `plan()`, `sync()`, `upload()` and `publish()`. Before, a change that the server did not tell was not seen. A server that gives an ETag and no date costs one download, the first time.
+- In the old API, the publication type `thesis` is sent as `dissertation`, its name in the vocabulary of Zenodo, and is read back so.
+- On Windows, a `:` in the name of a downloaded file becomes `%3A`.
+- `FileSet.from_template()` with a URL, an absolute path or a template that starts with `./` or `../`, and no `root`, gives the last part as the name of the file. Before, the name was the whole text. For a record made that way, give each file the name that it has there: `FileSet([{'name': '/data/lc_2000.tif', 'source': '/data/lc_2000.tif'}])`. When only the folder has a placeholder, the files would have one name, and it raises an error.
+- A file that is protected from writing, also a state file, is not replaced: it raises an error. Run `chmod u+w` on it.
+- A download raises an error, and saves nothing, when the size or the checksum is not the one of the record.
+- A preview with the name of another file of the part raises an error.
+- `filter()` with numbers compares as numbers: `part=(2, 10)` finds 2 to 10, also in names read from files. `summary()` does the same, so a title such as `Tiles {part_min} to {part_max}` can change.
+
+Some files change their names, as said above. In a draft begun with 0.7.2 or older, the file with the old name, such as `content`, stays beside the new one. Look at the draft, and delete the old file before you publish. `DatasetRecord.sync()` removes it by itself.
+
 ## The token of the old API
 
 Since 0.7.1, the old API sends the token only in the header. Scripts need no change.

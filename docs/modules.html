@@ -5,11 +5,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>zen &#8212; zen 0.7.2 documentation</title>
+    <title>zen &#8212; zen 0.8.0 documentation</title>
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=5ecbeea2" />
     <link rel="stylesheet" type="text/css" href="_static/basic.css?v=b08954a9" />
     <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=27fed22d" />
-    <script src="_static/documentation_options.js?v=6dfdf7c3"></script>
+    <script src="_static/documentation_options.js?v=486e5634"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <link rel="index" title="Index" href="genindex.html" />
@@ -40,6 +40,7 @@
 <li class="toctree-l1"><a class="reference internal" href="api.html">api module</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="api.html#zen.api.APIResponseError"><code class="docutils literal notranslate"><span class="pre">APIResponseError</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="api.html#zen.api.APIResponseError.bad_status_codes"><code class="docutils literal notranslate"><span class="pre">APIResponseError.bad_status_codes</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api.html#zen.api.APIResponseError.get_response_description"><code class="docutils literal notranslate"><span class="pre">APIResponseError.get_response_description()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="api.html#zen.api.APIZenodo"><code class="docutils literal notranslate"><span class="pre">APIZenodo</span></code></a><ul>
@@ -325,6 +326,7 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="errors.html#zen.errors.UploadError"><code class="docutils literal notranslate"><span class="pre">UploadError</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="errors.html#zen.errors.can_be_done"><code class="docutils literal notranslate"><span class="pre">can_be_done()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="errors.html#zen.errors.is_transient"><code class="docutils literal notranslate"><span class="pre">is_transient()</span></code></a></li>
 </ul>
 </li>
@@ -375,6 +377,8 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="http.html#zen.http.add_params"><code class="docutils literal notranslate"><span class="pre">add_params()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="http.html#zen.http.connection_errors"><code class="docutils literal notranslate"><span class="pre">connection_errors</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="http.html#zen.http.content_chunks"><code class="docutils literal notranslate"><span class="pre">content_chunks()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="http.html#zen.http.identity"><code class="docutils literal notranslate"><span class="pre">identity</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="http.html#zen.http.read_chunks"><code class="docutils literal notranslate"><span class="pre">read_chunks()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="http.html#zen.http.read_headers"><code class="docutils literal notranslate"><span class="pre">read_headers()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="http.html#zen.http.say_wait"><code class="docutils literal notranslate"><span class="pre">say_wait()</span></code></a></li>
@@ -402,6 +406,7 @@
 <li class="toctree-l3"><a class="reference internal" href="invenioRDM.html#zen.invenioRDM.InvenioRDM.read_tries"><code class="docutils literal notranslate"><span class="pre">InvenioRDM.read_tries</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="invenioRDM.html#zen.invenioRDM.InvenioRDM.search_records"><code class="docutils literal notranslate"><span class="pre">InvenioRDM.search_records()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="invenioRDM.html#zen.invenioRDM.InvenioRDM.timeout"><code class="docutils literal notranslate"><span class="pre">InvenioRDM.timeout</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="invenioRDM.html#zen.invenioRDM.InvenioRDM.upload_timeout"><code class="docutils literal notranslate"><span class="pre">InvenioRDM.upload_timeout</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="invenioRDM.html#zen.invenioRDM.InvenioRDM.vocabulary"><code class="docutils literal notranslate"><span class="pre">InvenioRDM.vocabulary()</span></code></a></li>
 </ul>
 </li>
@@ -687,6 +692,16 @@
 </li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="settings.html">settings module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="settings.html#zen.settings.configure"><code class="docutils literal notranslate"><span class="pre">configure()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="settings.html#zen.settings.create"><code class="docutils literal notranslate"><span class="pre">create()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="settings.html#zen.settings.default"><code class="docutils literal notranslate"><span class="pre">default()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="settings.html#zen.settings.get"><code class="docutils literal notranslate"><span class="pre">get()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="settings.html#zen.settings.main"><code class="docutils literal notranslate"><span class="pre">main()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="settings.html#zen.settings.source"><code class="docutils literal notranslate"><span class="pre">source()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="settings.html#zen.settings.user_file"><code class="docutils literal notranslate"><span class="pre">user_file()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="utils.html">utils module</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="utils.html#zen.utils.FileReader"><code class="docutils literal notranslate"><span class="pre">FileReader</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="utils.html#zen.utils.FileReader.chunk_size"><code class="docutils literal notranslate"><span class="pre">FileReader.chunk_size</span></code></a></li>
@@ -702,15 +717,21 @@
 <li class="toctree-l2"><a class="reference internal" href="utils.html#zen.utils.date_seq"><code class="docutils literal notranslate"><span class="pre">date_seq()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="utils.html#zen.utils.deprecated"><code class="docutils literal notranslate"><span class="pre">deprecated()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="utils.html#zen.utils.download_file"><code class="docutils literal notranslate"><span class="pre">download_file()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="utils.html#zen.utils.file_name"><code class="docutils literal notranslate"><span class="pre">file_name()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="utils.html#zen.utils.find_placeholders"><code class="docutils literal notranslate"><span class="pre">find_placeholders()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="utils.html#zen.utils.is_iso8601_date"><code class="docutils literal notranslate"><span class="pre">is_iso8601_date()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="utils.html#zen.utils.is_iso8601_datetime"><code class="docutils literal notranslate"><span class="pre">is_iso8601_datetime()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="utils.html#zen.utils.load_json"><code class="docutils literal notranslate"><span class="pre">load_json()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="utils.html#zen.utils.local_name"><code class="docutils literal notranslate"><span class="pre">local_name()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="utils.html#zen.utils.merge"><code class="docutils literal notranslate"><span class="pre">merge()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="utils.html#zen.utils.replace"><code class="docutils literal notranslate"><span class="pre">replace()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="utils.html#zen.utils.same_content"><code class="docutils literal notranslate"><span class="pre">same_content()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="utils.html#zen.utils.save_chunks"><code class="docutils literal notranslate"><span class="pre">save_chunks()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="utils.html#zen.utils.save_json"><code class="docutils literal notranslate"><span class="pre">save_json()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="utils.html#zen.utils.size_text"><code class="docutils literal notranslate"><span class="pre">size_text()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="utils.html#zen.utils.temp_path"><code class="docutils literal notranslate"><span class="pre">temp_path()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="utils.html#zen.utils.track"><code class="docutils literal notranslate"><span class="pre">track()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="utils.html#zen.utils.upload_rules"><code class="docutils literal notranslate"><span class="pre">upload_rules()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -757,6 +778,7 @@
 <li class="toctree-l2"><a class="reference internal" href="management.html">management module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="metadata.html">metadata module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="record.html">record module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="settings.html">settings module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="utils.html">utils module</a></li>
 </ul>
 </li>

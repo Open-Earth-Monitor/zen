@@ -32,17 +32,15 @@ from __future__ import annotations
 import builtins
 import os
 from collections.abc import Iterator
-from typing import Any
-from urllib.parse import urlsplit
-
-from typing_extensions import Self
+from typing import Any, Self
+from urllib.parse import quote, urlsplit
 
 from .dataset import Deposition
-from .errors import InvenioRDMError
+from .errors import InvenioRDMError, can_be_done
 from .http import Response, add_params, send
 from .invenioRDM import InvenioRDM
 from .metadata import Metadata
-from .utils import FileReader, deprecated
+from .utils import FileReader, deprecated, logger
 
 
 class APIResponseError(InvenioRDMError):
@@ -72,6 +70,15 @@ class APIResponseError(InvenioRDMError):
         Invalid operation
 
     """
+
+    def get_response_description(self, response: Response) -> str:
+        """The description of the error. An answer with status below 400 is one that is not JSON."""
+        if response.status_code < 400:
+            return (
+                'The service did not answer as expected: the answer is not JSON. Look at the '
+                + 'deposition on the website before trying again.'
+            )
+        return super().get_response_description(response)
 
     bad_status_codes = {
         400: {"name": "Bad Request", "description": "Request failed."},
@@ -111,6 +118,25 @@ class APIResponseError(InvenioRDMError):
             "description": "Request failed, due to an internal server error.",
         },
     }
+
+
+def _json(response: Response) -> Any:
+    """The JSON of an answer. An empty body raises `json.JSONDecodeError`, as the callers expect.
+    Any other body that is not JSON raises `APIResponseError`."""
+    try:
+        return response.json()
+    except ValueError:
+        if response.text.strip():
+            raise APIResponseError(response) from None
+        raise
+
+
+def _thesis(body: dict[str, Any]) -> dict[str, Any]:
+    """The body of a request with the name that the vocabulary of Zenodo has for a thesis."""
+    metadata = body.get('metadata')
+    if not isinstance(metadata, dict) or metadata.get('publication_type') != 'thesis':
+        return body
+    return {**body, 'metadata': {**metadata, 'publication_type': 'dissertation'}}
 
 
 def _origin(url: str) -> tuple[str, str]:
@@ -343,7 +369,7 @@ class APIZenodo:
             )
         url = f"{self.base_url}/api/licenses"
         response = self._req.get(url, params=query_args, **kwargs)
-        return response.json()
+        return _json(response)
 
     def retrieve_license(self, license_id: str, **kwargs) -> dict:
         """Retrieves a specific license entry from the Zenodo API.
@@ -364,7 +390,7 @@ class APIZenodo:
         # Zenodo has the list at /api/licenses, but no address there for one license
         url = f"{self.base_url}/api/vocabularies/licenses/{license_id}"
         response = self._req.get(url, **kwargs)
-        return response.json()
+        return _json(response)
 
     def list_records(self, query_args: dict[str, Any] | None = None, **kwargs) -> dict:
         """Retrieves a list of records from the Zenodo API.
@@ -388,7 +414,7 @@ class APIZenodo:
             )
         url = f"{self.base_url}/api/records"
         response = self._req.get(url, params=query_args, **kwargs)
-        return response.json()
+        return _json(response)
 
     def retrieve_record(self, record_id: int | dict, **kwargs) -> dict:
         """Retrieves a specific record from the Zenodo API.
@@ -408,7 +434,7 @@ class APIZenodo:
             record_id = record_id['id']
         url = f"{self.base_url}/api/records/{record_id}"
         response = self._req.get(url, **kwargs)
-        return response.json()
+        return _json(response)
 
     def iter_pagination(
         self, data: dict[str, Any], limit: int | None = None, **kwargs
@@ -432,7 +458,7 @@ class APIZenodo:
         while 'links' in page and 'next' in page['links'] and (limit is None or i < limit):
             url = page['links']['next']
             response = self._req.get(url, **kwargs)
-            page = response.json()
+            page = _json(response)
             yield page
             i += 1
 
@@ -458,7 +484,7 @@ class APIZenodo:
             )
         url = f"{self.base_url}/api/deposit/depositions"
         response = self._req.get(url, params=query_args, **kwargs)
-        return response.json()
+        return _json(response)
 
     def create_deposition(self, metadata: dict[str, Any] | None = None, **kwargs) -> dict:
         """Creates a new deposition on the Zenodo API.
@@ -484,8 +510,16 @@ class APIZenodo:
         if len(metadata) > 0 and 'metadata' not in metadata:
             metadata = dict(metadata=metadata)
         url = f"{self.base_url}/api/deposit/depositions"
-        response = self._req.post(url, json=metadata, **kwargs)
-        return response.json()
+        try:
+            response = self._req.post(url, json=_thesis(metadata), **kwargs)
+        except Exception as error:
+            if can_be_done(error):
+                logger.warning(
+                    'No answer came when the deposition was created. An empty draft can be on the '
+                    + 'service: look at your uploads on the website, and delete it there.'
+                )
+            raise
+        return _json(response)
 
     def retrieve_deposition(self, deposition_id: int | dict, **kwargs) -> dict:
         """Retrieves a specific deposition from the Zenodo API.
@@ -511,7 +545,7 @@ class APIZenodo:
             )
         url = f"{self.base_url}/api/deposit/depositions/{deposition_id}"
         response = self._req.get(url, **kwargs)
-        return response.json()
+        return _json(response)
 
     def update_deposition(
         self, deposition_id: int | dict, metadata: dict[str, Any], **kwargs
@@ -542,8 +576,8 @@ class APIZenodo:
         if 'metadata' not in metadata:
             metadata = dict(metadata=metadata)
         url = f"{self.base_url}/api/deposit/depositions/{deposition_id}"
-        response = self._req.put(url, json=metadata, **kwargs)
-        return response.json()
+        response = self._req.put(url, json=_thesis(metadata), **kwargs)
+        return _json(response)
 
     def delete_deposition(self, deposition_id: int | dict, **kwargs) -> None:
         """Deletes a specific deposition from the Zenodo API.
@@ -606,7 +640,7 @@ class APIZenodo:
             deposition_id = deposition_id['id']
         url = f"{self.base_url}/api/deposit/depositions/{deposition_id}/files"
         response = self._req.get(url, **kwargs)
-        return response.json()
+        return _json(response)
 
     def publish_deposition(self, deposition_id: int | dict, **kwargs) -> dict:
         """Publishes a specific deposition on the Zenodo API.
@@ -627,7 +661,7 @@ class APIZenodo:
             deposition_id = deposition_id['id']
         url = f"{self.base_url}/api/deposit/depositions/{deposition_id}/actions/publish"
         response = self._req.post(url, **kwargs)
-        return response.json()
+        return _json(response)
 
     def edit_deposition(self, deposition_id: int | dict, **kwargs) -> dict:
         """Sets a specific deposition to the "edit" state on the Zenodo API.
@@ -648,7 +682,7 @@ class APIZenodo:
             deposition_id = deposition_id['id']
         url = f"{self.base_url}/api/deposit/depositions/{deposition_id}/actions/edit"
         response = self._req.post(url, **kwargs)
-        return response.json()
+        return _json(response)
 
     def discard_deposition(self, deposition_id: int | dict, **kwargs) -> dict:
         """Discards changes of a specific deposition on the Zenodo API.
@@ -669,7 +703,7 @@ class APIZenodo:
             deposition_id = deposition_id['id']
         url = f"{self.base_url}/api/deposit/depositions/{deposition_id}/actions/discard"
         response = self._req.post(url, **kwargs)
-        return response.json()
+        return _json(response)
 
     def new_version_deposition(self, deposition_id: int | dict, **kwargs) -> dict:
         """Creates a new version of a specific deposition on the Zenodo API. Unlike Zenodo API, this
@@ -690,10 +724,10 @@ class APIZenodo:
         if isinstance(deposition_id, dict):
             deposition_id = deposition_id['id']
         url = f"{self.base_url}/api/deposit/depositions/{deposition_id}/actions/newversion"
-        response = self._req.post(url, **kwargs).json()
+        response = _json(self._req.post(url, **kwargs))
         last_draft_url = response['links']['latest_draft']
         response = self._req.get(last_draft_url, **kwargs)
-        return response.json()
+        return _json(response)
 
     def create_deposition_file(
         self,
@@ -727,11 +761,11 @@ class APIZenodo:
         bucket_url = self.get_deposition_bucket(deposition_id)
         if bucket_filename is None:
             bucket_filename = os.path.basename(filename)
-        url = f"{bucket_url}/{bucket_filename}"
+        url = f"{bucket_url}/{quote(bucket_filename)}"
         with FileReader(filename, progress=progress) as reader:
             # An empty body has no length to announce, so it is sent as plain bytes
             response = self._req.put(url, data=reader if len(reader) > 0 else b'', **kwargs)
-        return response.json()
+        return _json(response)
 
     def sort_deposition_files(
         self, deposition_id: int | dict, file_id_list: list[str | dict], **kwargs
@@ -759,7 +793,7 @@ class APIZenodo:
         file_id_list = [{'id': v['id']} for v in file_id_list]
         url = f"{self.base_url}/api/deposit/depositions/{deposition_id}/files"
         response = self._req.put(url, json=file_id_list, **kwargs)
-        return response.json()
+        return _json(response)
 
     def retrieve_deposition_file(self, file_id: str | dict, **kwargs) -> dict:
         """Retrieves a specific file of a deposition from the Zenodo API.
@@ -780,7 +814,7 @@ class APIZenodo:
         if isinstance(file_id, dict):
             file_id = file_id['links']['self']
         response = self._req.get(file_id, **kwargs)
-        return response.json()
+        return _json(response)
 
     def delete_deposition_file(self, file_id: str | dict, **kwargs) -> None:
         """Deletes a specific file of a deposition from the Zenodo API.
@@ -894,7 +928,8 @@ class Depositions:
                 `status_options` attribute for supported options.
             sort (Optional[str]=None): The field to sort the depositions by. See `sort_options`
                 attribute for supported options.
-            size (Optional[int]=None): The maximum number of depositions to retrieve.
+            size (Optional[int]=None): The number of depositions in each page. All the pages are
+                read, so the list has every deposition that matches.
             all_versions (Optional[bool]=None): Whether to include all versions of the
                 depositions.
 
@@ -968,7 +1003,13 @@ class License(dict):
 
 
 class _PagedData:
-    def __init__(self, page: dict[str, Any], api: Zenodo) -> None:
+    def __init__(
+        self,
+        page: dict[str, Any],
+        api: Zenodo,
+        size: int | None = None,
+        page_number: int | None = None,
+    ) -> None:
         self._start_page = page
         self._api = api
         self._pages_iter: Iterator[dict[str, Any]] = None
@@ -976,7 +1017,12 @@ class _PagedData:
         self._num_pages = 0
         self.first_page()
         if len(self) > 0:
-            self._num_pages = self.total / len(self)
+            if 'next' in self.links:
+                size = len(self)
+            elif page_number is not None and page_number > 1:
+                # The last page can have fewer items than the ones before it
+                size = (self.total - len(self)) // (page_number - 1)
+            self._num_pages = -(-self.total // max(size or 0, len(self)))
 
     def __repr__(self) -> str:
         items = [item['id'] for item in self.data['hits']['hits']]
@@ -1033,8 +1079,14 @@ class _PagedData:
 
 
 class LicensesPage(_PagedData):
-    def __init__(self, page: dict[str, Any], api: Zenodo) -> None:
-        super().__init__(page, api)
+    def __init__(
+        self,
+        page: dict[str, Any],
+        api: Zenodo,
+        size: int | None = None,
+        page_number: int | None = None,
+    ) -> None:
+        super().__init__(page, api, size, page_number)
 
     def _item(self, item: dict[str, Any]) -> License:
         return License(item)
@@ -1093,7 +1145,7 @@ class Licenses:
         query = {k: v for k, v in query.items() if v is not None}
         # Prepare for pagination
         page_results = self._api.api.list_licenses(query)
-        return LicensesPage(page_results, self._api)
+        return LicensesPage(page_results, self._api, size, page)
 
     def retrieve(self, license: dict[str, Any] | int) -> License:
         """Retrieves a specific license from the Zenodo API.

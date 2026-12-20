@@ -4,36 +4,41 @@ package = "zen"
 # Any module can import these.
 pure = [
     "__future__", "builtins", "collections.abc", "copy", "dataclasses", "datetime", "http.client", "json", "logging", "os",
-    "random", "re", "time", "typing", "typing_extensions", "unicodedata", "urllib.parse",
-    "warnings",
+    "numbers", "random", "re", "sys", "tempfile", "time", "typing", "unicodedata",
+    "urllib.parse", "warnings",
 ]
 
 # Each of these has one module that imports it.
 [owners]
 dateutil = "utils"
+difflib = "settings"
 hashlib = "utils"
+math = "settings"
 requests = "http"
-sys = "utils"
+threading = "settings"
+tomllib = "settings"
 tqdm = "utils"
 
 # Exact internal imports of each module. "__init__" is the package itself.
 [imports]
 "__init__" = [
     "api", "dataset", "description", "draft", "errors", "fileset", "invenioRDM", "management",
-    "record", "utils",
+    "record", "settings", "utils",
 ]
+"__main__" = ["settings"]
 api = ["dataset", "errors", "http", "invenioRDM", "metadata", "utils"]
 dataset = ["errors", "http", "metadata", "utils"]
 description = ["utils"]
 draft = ["api", "invenioRDM", "record"]
 errors = ["http"]
 fileset = ["http", "utils"]
-http = []
-invenioRDM = ["errors", "http", "record", "utils"]
-management = ["description", "errors", "fileset", "utils"]
+http = ["settings"]
+invenioRDM = ["errors", "http", "record", "settings", "utils"]
+management = ["description", "errors", "fileset", "settings", "utils"]
 metadata = ["utils"]
-record = ["description", "errors", "http", "utils"]
-utils = ["http"]
+record = ["description", "errors", "http", "settings", "utils"]
+settings = []
+utils = ["http", "settings"]
 
 # No module starts or replaces a process.
 [restricted]

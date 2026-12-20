@@ -34,9 +34,7 @@ Examples:
 from __future__ import annotations
 
 from copy import deepcopy
-from typing import Any
-
-from typing_extensions import Self
+from typing import Any, Self
 
 from .utils import Placeholder, find_placeholders, load_json, replace
 
@@ -653,8 +651,10 @@ class Metadata(dict):
     says what it takes. The fields that only some services have are in `custom_fields`.
 
     Args:
-        data (Optional[Dict[str,Any]]=None): The metadata, as the service gives it.
+        data (Optional[Dict[str,Any]]=None): The metadata, as the service gives it. A `Metadata`
+            gives its custom fields too, as a copy.
         custom_fields (Optional[Dict[str,Any]]=None): The custom fields, as the service gives them.
+            They win over the ones of `data`.
         **fields: Values of the properties, such as `title='My dataset'`.
 
     Examples:
@@ -678,6 +678,9 @@ class Metadata(dict):
             return cls(data['metadata'], data.get('custom_fields'))
         return cls(data)
 
+    # The data of the record that this metadata is of: its custom fields are the same object
+    _holder: dict[str, Any] | None = None
+
     def __init__(
         self,
         data: dict[str, Any] | None = None,
@@ -685,11 +688,25 @@ class Metadata(dict):
         **fields: Any,
     ) -> None:
         super().__init__(data or {})
-        self.custom_fields = CustomFields(custom_fields)
+        if custom_fields is None and isinstance(data, Metadata):
+            custom_fields = data.custom_fields
+        self.custom_fields = custom_fields
         for name, value in fields.items():
             if name not in _FIELDS:
                 raise TypeError(f'Unknown field `{name}`. The fields are: {", ".join(_FIELDS)}.')
             setattr(self, name, value)
+
+    def __setattr__(self, name: str, value: Any) -> None:
+        # A dict of custom fields is copied, so it is not shared with the caller
+        if name == 'custom_fields':
+            value = CustomFields(deepcopy(value))
+            if self._holder is not None and self._holder.get('metadata') is self:
+                self._holder['custom_fields'] = value
+        super().__setattr__(name, value)
+
+    def __getstate__(self) -> dict[str, Any]:
+        # A copy is not the metadata of the record
+        return {name: value for name, value in self.__dict__.items() if name != '_holder'}
 
     @property
     def placeholders(self) -> set[str]:

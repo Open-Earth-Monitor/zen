@@ -38,14 +38,17 @@ import logging
 import os
 import re
 import sys
+import tempfile
 import warnings
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from datetime import datetime
 from typing import Any
+from urllib.parse import unquote, urlsplit
 
 from dateutil.relativedelta import relativedelta
 from tqdm import tqdm
 
+from . import settings
 from .http import read_chunks
 
 
@@ -63,17 +66,19 @@ class FileReader:
 
     Args:
         filename (str): The file to read.
-        chunk_size (int): The number of bytes of each chunk.
+        chunk_size (Optional[int]=None): The number of bytes of each chunk. Defaults to the option
+            `files.chunk_size`.
         progress (bool=True): Whether to display a progress bar.
 
     """
 
-    chunk_size = 1024 * 1024
+    # None for the class: each object has the number of bytes of its chunks
+    chunk_size: int | None = None
 
-    def __init__(self, filename: str, chunk_size: int = chunk_size, progress: bool = True) -> None:
+    def __init__(self, filename: str, chunk_size: int | None = None, progress: bool = True) -> None:
         self.filename = filename
         self.file_size = os.path.getsize(filename)
-        self.chunk_size = chunk_size
+        self.chunk_size = settings.get('files.chunk_size') if chunk_size is None else chunk_size
         self.file = open(filename, 'rb')
         self.progress = tqdm(
             total=self.file_size, unit='B', unit_scale=True, unit_divisor=1024, disable=not progress
@@ -121,7 +126,7 @@ def track(items: Iterable[Any], progress: bool = True) -> Iterator[Any]:
 
 def load_json(file: str) -> Any:
     """
-    Load JSON data from a local file.
+    Load JSON data from a local file. The file is read as UTF-8, with or without a BOM.
 
     Args:
         file (str): The path to the JSON file.
@@ -130,13 +135,16 @@ def load_json(file: str) -> Any:
         Any: Any value stored in a JSON file.
 
     """
-    with open(file) as file:
-        return json.load(file)
+    with open(file, encoding='utf-8-sig') as stream:
+        return json.load(stream)
 
 
 def save_json(data: Any, file: str) -> None:
     """
     Save dictionary data as JSON to a local file.
+
+    The file is written as UTF-8 beside the target and then put in place, so a failure leaves the
+    file that was there. The missing folders are created.
 
     Args:
         data (dict): Any data to be saved into a JSON file.
@@ -146,11 +154,11 @@ def save_json(data: Any, file: str) -> None:
         None
 
     """
+    text = json.dumps(data, indent=4)
     dirname = os.path.dirname(file)
-    if len(dirname) and not os.path.isdir(dirname):
-        os.mkdir(dirname)
-    with open(file, 'w') as file:
-        json.dump(data, file, indent=4)
+    if dirname:
+        os.makedirs(dirname, exist_ok=True)
+    save_chunks([text.encode('utf-8')], file)
 
 
 valid_schemas = ('http://', 'https://')
@@ -185,11 +193,158 @@ def download_file(url: str, dest_file: str) -> str:
     """
     if not url.startswith(valid_schemas):
         raise ValueError(f"Invalid `url` parameter. URL '{url}' is invalid.")
-    chunks = read_chunks(url)
-    with open(dest_file, 'wb') as file:
-        for chunk in chunks:
-            file.write(chunk)
-    return dest_file
+    return save_chunks(read_chunks(url), dest_file)
+
+
+def file_name(source: str) -> str:
+    """The name of a file from its path or URL.
+
+    A URL gives its last part, decoded and with no query. A link to the content of a file in an
+    InvenioRDM record, '.../files/<name>/content', gives the name before 'content'.
+    """
+    if not source.startswith(valid_schemas):
+        return os.path.basename(source.rstrip('/'))
+    parts = [unquote(part) for part in urlsplit(source).path.split('/') if part]
+    if len(parts) >= 3 and parts[-1] == 'content' and parts[-3] == 'files':
+        return parts[-2]
+    return parts[-1] if parts else source
+
+
+def upload_rules(
+    max_retries: int | None, min_delay: float | None, max_delay: float | None
+) -> tuple[int, float, float]:
+    """The tries and the two ends of the delay of an upload: the arguments, or else the options
+    `upload.max_tries`, `upload.min_delay` and `upload.max_delay`. They are read once, so an
+    upload keeps its rules to the end. An end given alone wins over the other end of the options,
+    so it is used for both when they cross."""
+    tries = settings.get('upload.max_tries') if max_retries is None else max_retries
+    low = settings.get('upload.min_delay') if min_delay is None else min_delay
+    high = settings.get('upload.max_delay') if max_delay is None else max_delay
+    if max_delay is None and min_delay is not None:
+        high = max(high, low)
+    elif min_delay is None and max_delay is not None:
+        low = min(low, high)
+    return tries, low, high
+
+
+def same_content(old: Mapping[str, Any], new: Mapping[str, Any]) -> bool:
+    """Do the `size`, the `date` and the `etag` of a file tell that its content is the same? None of
+    them can differ, and the date or the ETag must be known in both: a size is not enough."""
+    known = [key for key in ('size', 'date', 'etag') if None not in (old.get(key), new.get(key))]
+    return all(old[key] == new[key] for key in known) and bool({'date', 'etag'} & set(known))
+
+
+def local_name(name: str) -> str:
+    """The path for a file of a record, inside a folder. A name with folders keeps them. An absolute
+    name, or one with '..', gives its last part, so nothing is written out of the folder."""
+    path = name.replace(os.path.sep, '/')
+    if os.path.sep == '\\':
+        path = path.replace(':', '%3A')  # Windows takes it as a drive, such as 'C:'
+    parts = [part for part in path.split('/') if part not in ('', '.')]
+    if not parts or parts[-1] == '..':
+        return 'file'
+    if path.startswith('/') or '..' in parts:
+        return parts[-1]
+    return os.path.join(*parts)
+
+
+def _new_file(folder: str, prefix: str, base: str, suffix: str = '') -> tuple[int, str]:
+    """Creates a new empty file with a name that no other has. Gives its descriptor and path."""
+    # A name has a limit of 255 bytes; its end is kept, with no character cut in the middle
+    base = base.encode('utf-8', 'replace')[-100:].decode('utf-8', 'ignore') or 'file'
+    while True:
+        path = os.path.join(folder, f'{prefix}{os.urandom(6).hex()}{base}{suffix}')
+        try:
+            return os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o666), path
+        except FileExistsError:
+            continue
+
+
+def temp_path(name: str) -> str:
+    """A path for a download, in the folder of the option `files.temp_folder`, which is created.
+
+    A relative folder is in the current directory.
+
+    The path is new in each call, also in other processes, and ends in the base name of `name`.
+    The file is created empty: who calls it removes the file.
+
+    Args:
+        name (str): A name, which can have folders.
+
+    Returns:
+        str: The path of the file.
+
+    """
+    folder = os.path.join(os.getcwd(), os.path.expanduser(settings.get('files.temp_folder')))
+    os.makedirs(folder, exist_ok=True)
+    descriptor, path = _new_file(folder, '', '-' + os.path.basename(name))
+    os.close(descriptor)
+    return path
+
+
+def save_chunks(
+    chunks: Iterable[bytes], dest: str, check: Callable[[str], None] | None = None
+) -> str:
+    """Writes pieces of bytes to a file.
+
+    The pieces go to a temporary file beside `dest`, which then takes the place of `dest`. If
+    anything fails, the temporary file is removed and the file that was at `dest` stays as it was.
+    No folder is created. A symbolic link at `dest` is followed. A `dest` that is not a regular
+    file, such as a device, is written in place. So is a file that cannot be replaced, such as one
+    in a folder that takes no new file: the pieces go first to the temporary folder of the system.
+    Only a failure in this last writing in place, such as a full disk, can spoil the file. A file
+    that is protected from writing is refused.
+
+    Args:
+        chunks (Iterable[bytes]): The pieces.
+        dest (str): The path of the file.
+        check (Optional[Callable]=None): Takes the path of the temporary file, and raises an error
+            to refuse its content.
+
+    Returns:
+        str: `dest`.
+
+    """
+    target = os.path.realpath(dest) if os.path.islink(dest) else dest
+    if os.path.exists(target) and not os.path.isfile(target):
+        with open(target, 'wb') as file:
+            for chunk in chunks:
+                file.write(chunk)
+        return dest
+    if os.path.isfile(target) and not os.access(target, os.W_OK):
+        raise PermissionError(f"The file '{dest}' is protected from writing.")
+    folder, base = os.path.split(target)
+    try:
+        descriptor, path = _new_file(folder or '.', '.', '-' + base, '.part')
+    except OSError:
+        if not os.path.isfile(target):
+            raise
+        descriptor, path = tempfile.mkstemp()
+    try:
+        with os.fdopen(descriptor, 'wb') as file:
+            for chunk in chunks:
+                file.write(chunk)
+        if check is not None:
+            check(path)
+        try:
+            os.chmod(path, os.stat(target).st_mode & 0o7777)
+        except FileNotFoundError:
+            pass
+        try:
+            os.replace(path, target)
+        except OSError:
+            if not os.path.isfile(target):
+                raise
+            size = settings.get('files.chunk_size')
+            with open(path, 'rb') as source, open(target, 'wb') as file:
+                for chunk in iter(lambda: source.read(size), b''):
+                    file.write(chunk)
+    finally:
+        try:
+            os.remove(path)
+        except FileNotFoundError:
+            pass
+    return dest
 
 
 def checksum(filename: str, algorithm: str = 'md5') -> str:
@@ -228,8 +383,9 @@ def checksum(filename: str, algorithm: str = 'md5') -> str:
         raise ValueError(f"Invalid `filename` parameter. File '{filename}' is invalid.")
     hash_object = hashlib.new(algorithm)
     if os.path.isfile(filename):
+        size = settings.get('files.chunk_size')
         with open(filename, 'rb') as file:
-            for chunk in iter(lambda: file.read(4096), b''):
+            for chunk in iter(lambda: file.read(size), b''):
                 hash_object.update(chunk)
     if filename.startswith(valid_schemas):
         for chunk in read_chunks(filename):
@@ -522,9 +678,12 @@ def date_seq(
     current_date = start_date
     steps = 1
     while current_date <= end_date:
-        if not feb29 and current_date.month == 2 and current_date.day == 29:
+        moved = not feb29 and current_date.month == 2 and current_date.day == 29
+        if moved:
             current_date = current_date.replace(day=28)
-        date_sequence.append(current_date.strftime(date_format))
+        text = current_date.strftime(date_format)
+        if not (moved and date_sequence and date_sequence[-1] == text):
+            date_sequence.append(text)
         current_date = start_date + delta * steps
         steps += 1
     return date_sequence
@@ -616,5 +775,5 @@ if not logger.handlers:
     _handler = logging.StreamHandler()
     _handler.setFormatter(logging.Formatter('%(message)s'))
     logger.addHandler(_handler)
-    logger.setLevel(logging.INFO)
+    logger.setLevel(settings.default('log.level'))
     logger.propagate = False

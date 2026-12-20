@@ -28,7 +28,7 @@ pip install -e '.[test]'
 python -m pytest
 ```
 
-On Python 3.10, add `--ignore=tests/prumo`. The tests use a small local service (`tests/fake_service.py`). They need no network and no token. The examples of the README, the guides, the notebooks and the docstrings run in the tests too: `tests/examples.py` says how to write one.
+The tests use a small local service (`tests/fake_service.py`). They need no network and no token. The examples of the README, the guides, the notebooks and the docstrings run in the tests too: `tests/examples.py` says how to write one.
 
 ## The documentation
 
@@ -45,8 +45,8 @@ The maintainer publishes the pages with `deploy.sh`, which makes a commit. A con
 
 ## Code rules
 
-- Python 3.10 or later, with [type hints](https://docs.python.org/3/library/typing.html).
-- [ruff](https://docs.astral.sh/ruff/) with the settings of `pyproject.toml`; the line length is 100. ruff runs in the tests on Python 3.11 and later.
+- Python 3.11 or later, with [type hints](https://docs.python.org/3/library/typing.html).
+- [ruff](https://docs.astral.sh/ruff/) with the settings of `pyproject.toml`; the line length is 100. ruff runs in the tests.
 
 ## Commit messages
 

@@ -10,6 +10,7 @@ import zen
 from tests.fake_service import NATIVE, TOKEN, FakeService
 from zen import InvenioRDM, InvenioRDMError, Metadata, Zenodo
 from zen.errors import UploadError
+from zen.record import Draft
 
 
 class ServiceTest(unittest.TestCase):
@@ -76,6 +77,30 @@ class TestDraft(ServiceTest):
         with self.assertRaises(InvenioRDMError):
             self.zen.http_get(other.url + '/api/records/r1')
         self.assertNotIn('Authorization', other.requests[0]['headers'])
+
+    def test_the_authorization_header_in_any_case_is_not_sent_to_another_host(self):
+        other = FakeService()
+        self.addCleanup(other.close)
+        for name in ('Authorization', 'authorization', 'AUTHORIZATION'):
+            with self.subTest(name=name, where='client'):
+                other.requests.clear()
+                client = InvenioRDM(self.service.url, TOKEN, headers={name: 'Bearer secret'})
+                with self.assertRaises(InvenioRDMError):
+                    client.http_get(other.url + '/api/records/r1')
+                self.assertNotIn('authorization', [k.lower() for k in other.requests[0]['headers']])
+            with self.subTest(name=name, where='call'):
+                other.requests.clear()
+                with self.assertRaises(InvenioRDMError):
+                    self.zen.http_get(
+                        other.url + '/api/records/r1', headers={name: 'Bearer secret'}
+                    )
+                self.assertNotIn('authorization', [k.lower() for k in other.requests[0]['headers']])
+
+    def test_the_authorization_header_in_any_case_is_sent_to_the_own_host(self):
+        for name in ('Authorization', 'authorization', 'AUTHORIZATION'):
+            with self.subTest(name=name):
+                client = InvenioRDM(self.service.url, headers={name: f'Bearer {TOKEN}'})
+                self.assertEqual(client.create_draft(quietly=True).files.keys(), [])
 
     def test_update_sends_the_metadata_and_keeps_the_doi(self):
         draft = self.fill(self.draft().reserve_doi(quietly=True)).update(quietly=True)
@@ -648,6 +673,478 @@ class TestFunctions(ServiceTest):
             self.assertEqual(parameters['base_url'].default, Zenodo.url, name)
 
 
+class InWorkFolder(ServiceTest):
+    """The tests run in an empty folder: files that zen writes with no folder go there."""
+
+    def setUp(self):
+        super().setUp()
+        self.work = os.path.join(self.dir, 'work')
+        os.mkdir(self.work)
+        self.addCleanup(os.chdir, os.getcwd())
+        os.chdir(self.work)
+
+    def left(self, folder):
+        """The names in a folder, but `.zen`, which must be empty."""
+        names = sorted(os.listdir(folder))
+        if '.zen' in names:
+            self.assertEqual(os.listdir(os.path.join(folder, '.zen')), [])
+            names.remove('.zen')
+        return names
+
+
+class TestUploadFromUrl(InWorkFolder):
+    def sizes(self, draft):
+        return {file.key: file.size for file in self.zen.get_draft(draft.id).files}
+
+    def test_the_links_of_two_files_of_a_record_are_two_files(self):
+        self.service.add_record('rec1', {'title': 'T'}, {'a.tif': b'aaa', 'b.tif': b'bbbb'})
+        draft = self.draft()
+        for name in ('a.tif', 'b.tif'):
+            draft.upload_file(
+                f'{self.service.url}/api/records/rec1/files/{name}/content', quietly=True
+            )
+        self.assertEqual(self.sizes(draft), {'a.tif': 3, 'b.tif': 4})
+        self.assertEqual(self.left(self.work), [])
+
+    def test_the_name_of_a_url_is_decoded_and_has_no_query(self):
+        self.service.public['c d.tif'] = b'c d'
+        draft = self.draft()
+        draft.upload_file(self.service.url + '/public/c%20d.tif?download=1', quietly=True)
+        self.assertEqual(self.sizes(draft), {'c d.tif': 3})
+
+    def test_a_given_key_wins_over_the_name_of_the_url(self):
+        self.service.public['one.bin'] = b'one'
+        draft = self.draft()
+        draft.upload_file(self.service.url + '/public/one.bin', key='other.bin', quietly=True)
+        self.assertEqual(self.sizes(draft), {'other.bin': 3})
+
+    def test_two_uploads_at_the_same_time_do_not_share_a_file(self):
+        self.service.public['one.bin'] = b'first'
+        self.service.public['two.bin'] = b'second!'
+        first, second = self.draft(), self.draft()
+        original, busy = zen.record.DraftFile.upload, []
+
+        def upload(file, filename, quietly=False):
+            if not busy:  # While the first file is on its way, the other upload runs
+                busy.append(True)
+                second.upload_file(self.service.url + '/public/two.bin', key='x.bin', quietly=True)
+            return original(file, filename, quietly)
+
+        with patch('zen.record.DraftFile.upload', upload):
+            first.upload_file(self.service.url + '/public/one.bin', key='x.bin', quietly=True)
+        self.assertEqual(self.sizes(first), {'x.bin': 5})
+        self.assertEqual(self.sizes(second), {'x.bin': 7})
+        self.assertEqual(self.left(self.work), [])
+
+
+class TestDownload(InWorkFolder):
+    content = b'good content'
+
+    def setUp(self):
+        super().setUp()
+        self.service.add_record('rec1', {'title': 'T'}, {'a.csv': self.content})
+        self.file = self.zen.get_record('rec1').files['a.csv']
+
+    def serve(self, content):
+        """The service gives other bytes than the ones that its record tells."""
+        entry, (md5, size, _) = self.service.files['rec1']['a.csv']
+        self.service.files['rec1']['a.csv'] = (entry, (md5, size, content))
+
+    def read(self, path):
+        with open(path, 'rb') as file:
+            return file.read()
+
+    def test_a_download_gives_the_content(self):
+        path = self.file.download('copy.csv')
+        self.assertEqual(self.read(path), self.content)
+        self.assertEqual(self.left(self.work), ['copy.csv'])
+
+    def test_a_download_with_no_name_uses_the_name_of_the_file(self):
+        self.assertEqual(self.read(self.file.download()), self.content)
+        self.assertEqual(self.left(self.work), ['a.csv'])
+
+    def test_a_folder_that_another_download_made_meanwhile_is_used(self):
+        mkdir = os.mkdir
+
+        def meanwhile(path, *args):
+            mkdir(path)
+            mkdir(path, *args)
+
+        with patch('zen.record.os.mkdir', meanwhile):
+            made = zen.record._make_folders(os.path.join('a', 'b'))
+        self.assertTrue(os.path.isdir('a/b'))
+        self.assertEqual(made, [])
+
+    def test_a_download_writes_nothing_else_in_the_current_directory(self):
+        self.file.download()
+        self.assertEqual(os.listdir(), ['a.csv'])
+
+    def test_the_content_is_asked_with_no_encoding(self):
+        self.file.download('copy.csv')
+        request = self.service.sent('GET', '/files/a.csv/content')[-1]
+        self.assertEqual(request['headers'].get('Accept-Encoding'), 'identity')
+
+    def test_a_file_of_a_draft_is_downloaded(self):
+        draft = self.draft()
+        file = draft.upload_file(self.path('d.csv', b'draft content'), quietly=True)
+        self.assertEqual(self.read(file.download('d.csv')), b'draft content')
+
+    def test_other_bytes_than_the_record_tells_are_refused(self):
+        for other in (b'bad content!', b'good c0ntent', b'short', b'a much longer content'):
+            with self.subTest(content=other):
+                self.serve(other)
+                with self.assertRaises(UploadError) as caught:
+                    self.file.download('copy.csv')
+                self.assertIn('a.csv', str(caught.exception))
+                self.assertEqual(self.left(self.work), [])
+
+    def test_a_good_copy_stays_when_the_new_download_is_refused(self):
+        with open('copy.csv', 'wb') as file:
+            file.write(b'the good copy')
+        self.serve(b'bad content!')
+        with self.assertRaises(UploadError):
+            self.file.download('copy.csv')
+        self.assertEqual(self.read('copy.csv'), b'the good copy')
+        self.assertEqual(self.left(self.work), ['copy.csv'])
+
+    def test_a_good_copy_is_replaced_by_the_new_one(self):
+        with open('copy.csv', 'wb') as file:
+            file.write(b'an old copy')
+        self.assertEqual(self.read(self.file.download('copy.csv')), self.content)
+        self.assertEqual(self.left(self.work), ['copy.csv'])
+
+    def entry(self, key):
+        """A file whose key has a folder: the fake service has no such keys, so it is built."""
+        content = b'tif data'
+        self.service.public['x.tif'] = content
+        data = {
+            'key': key,
+            'size': len(content),
+            'checksum': 'md5:' + hashlib.md5(content).hexdigest(),
+            'links': {'content': self.service.url + '/public/x.tif'},
+        }
+        return zen.record.RecordFile(data, self.zen)
+
+    def test_a_name_with_a_folder_is_saved_in_that_folder(self):
+        path = self.entry('a/x.tif').download()
+        self.assertTrue(os.path.samefile(path, os.path.join(self.work, 'a', 'x.tif')))
+        self.assertEqual(self.read(os.path.join(self.work, 'a', 'x.tif')), b'tif data')
+        self.assertEqual(self.left(self.work), ['a'])
+
+    def test_two_names_with_a_folder_do_not_meet(self):
+        self.entry('a/x.tif').download()
+        self.entry('b/x.tif').download()
+        self.assertEqual(self.left(self.work), ['a', 'b'])
+
+    def test_a_name_that_goes_out_of_the_folder_is_saved_in_it(self):
+        outside = os.path.join(self.dir, 'outside')
+        os.mkdir(outside)
+        for key in ('../out.tif', 'a/../../out.tif', os.path.join(outside, 'out.tif')):
+            with self.subTest(key=key):
+                path = self.entry(key).download()
+                self.assertTrue(os.path.samefile(path, os.path.join(self.work, 'out.tif')))
+                self.assertEqual(self.read('out.tif'), b'tif data')
+                self.assertEqual(os.listdir(outside), [])
+                self.assertFalse(os.path.exists(os.path.join(self.dir, 'out.tif')))
+                os.remove('out.tif')
+
+    def test_a_given_filename_is_where_it_is_saved(self):
+        target = os.path.join(self.dir, 'elsewhere.tif')
+        self.entry('a/x.tif').download(target)
+        self.assertEqual(self.read(target), b'tif data')
+        self.assertEqual(self.left(self.work), [])
+
+
+class TestReserveDoi(ServiceTest):
+    def test_the_changes_not_sent_stay(self):
+        draft = self.fill()
+        draft.metadata.custom_fields.code_repository = 'https://example.com/r'
+        draft.access['record'] = 'restricted'
+        draft.reserve_doi(quietly=True)
+        self.assertEqual(draft.doi, f'10.5072/{draft.id}')
+        self.assertEqual(draft.metadata.title, 'A title')
+        self.assertEqual(draft.metadata.creators, [zen.Person('Silva, Ana')])
+        self.assertEqual(draft.metadata.custom_fields.code_repository, 'https://example.com/r')
+        self.assertEqual(draft.access['record'], 'restricted')
+        draft.update(quietly=True)
+        stored = self.service.records[draft.id]
+        self.assertEqual(stored['metadata']['title'], 'A title')
+        self.assertEqual(stored['access']['record'], 'restricted')
+        self.assertEqual(stored['pids']['doi']['identifier'], f'10.5072/{draft.id}')
+
+    def test_the_links_and_the_doi_come_from_the_service(self):
+        draft = self.draft()
+        self.assertIsNone(draft.doi)
+        draft.reserve_doi(quietly=True)
+        self.assertEqual(draft.doi, f'10.5072/{draft.id}')
+        self.assertIn('publish', draft.links)
+
+    def test_a_reserved_doi_is_not_reserved_again(self):
+        draft = self.draft().reserve_doi(quietly=True)
+        draft.reserve_doi(quietly=True)
+        self.assertEqual(len(self.service.sent('POST', '/pids/doi')), 1)
+
+
+class TestLostAnswer(ServiceTest):
+    def test_the_log_says_that_an_empty_draft_can_be_on_the_service(self):
+        self.service.failures.append(('POST', '/api/records', 'lost'))
+        with self.assertLogs('zen', 'WARNING') as logs:
+            with self.assertRaises(zen.http.connection_errors):
+                self.zen.create_draft(quietly=True)
+        self.assertIn('empty draft', logs.output[0])
+        self.assertEqual(len(self.service.records), 1)
+
+    def test_the_log_says_it_also_when_a_proxy_gives_no_answer_of_the_service(self):
+        self.service.failures.append(('POST', '/api/records', 504))
+        with self.assertLogs('zen', 'WARNING') as logs, self.assertRaises(InvenioRDMError):
+            self.zen.create_draft(quietly=True)
+        self.assertIn('empty draft', logs.output[0])
+
+    def test_nothing_is_said_when_the_request_was_not_sent(self):
+        address = self.service.url
+        self.service.close()
+        with patch('zen.invenioRDM.logger.warning') as warning, self.assertRaises(OSError):
+            InvenioRDM(address, TOKEN).create_draft(quietly=True)
+        warning.assert_not_called()
+
+    def test_a_draft_that_the_service_refuses_gives_no_such_message(self):
+        self.service.failures.append(('POST', '/api/records', 403))
+        with patch('zen.invenioRDM.logger.warning') as warning, self.assertRaises(InvenioRDMError):
+            self.zen.create_draft(quietly=True)
+        warning.assert_not_called()
+
+
+class TestTimeouts(ServiceTest):
+    def test_the_message_tells_that_nothing_moved_when_the_time_of_zen_ended(self):
+        draft = self.draft()
+        for error, text in (
+            ('The write operation timed out', 'with nothing moving'),
+            ('Connection reset by peer', 'limits how long a request may take'),
+        ):
+            with self.subTest(error=error):
+                message = draft._not_sent('a.tif', 10, [600.0] * 3, error, 600.0)
+                self.assertIn(text, message)
+                self.assertIn('600 s', message)
+
+    def test_the_content_of_a_file_has_as_long_to_be_sent(self):
+        with patch('zen.http.requests.request', wraps=zen.http.requests.request) as request:
+            self.ready().upload_file(self.path('a.csv', b'a'), quietly=True)
+        times = {True: set(), False: set()}
+        for call in request.call_args_list:
+            times[call.kwargs.get('data') is not None].add(call.kwargs['timeout'])
+        self.assertEqual(times, {True: {(600, 900)}, False: {(60, 900)}})
+
+
+class TestUpdateFiles(ServiceTest):
+    def sent_files(self):
+        return self.service.sent('PUT')[-1]['json']['files']
+
+    def test_the_preview_and_the_order_that_the_service_gave_are_sent_back(self):
+        draft = self.ready()
+        self.service.records[draft.id]['files'] = {
+            'enabled': True,
+            'default_preview': 'a.csv',
+            'order': ['a.csv'],
+        }
+        draft.refresh()
+        draft.update(quietly=True)
+        self.assertEqual(
+            self.sent_files(), {'enabled': True, 'default_preview': 'a.csv', 'order': ['a.csv']}
+        )
+
+    def test_the_preview_of_the_version_before_is_sent_after_the_import(self):
+        route = self.service.route
+
+        def with_preview(method, path, *args):
+            status, data = route(method, path, *args)
+            if method == 'GET' and path.endswith('/draft/files'):
+                data = {**data, 'default_preview': 'a.csv', 'order': ['a.csv']}
+            return status, data
+
+        draft = self.ready()
+        draft.upload_file(self.path('a.csv', b'a'), quietly=True)
+        version = draft.publish(quietly=True).new_version(quietly=True)
+        self.service.route = with_preview
+        version.import_files(quietly=True)
+        version.metadata.publication_date = '2030-01-01'
+        version.update(quietly=True)
+        self.assertEqual(
+            self.sent_files(), {'enabled': True, 'default_preview': 'a.csv', 'order': ['a.csv']}
+        )
+
+    def test_a_preview_deleted_from_the_draft_is_not_sent(self):
+        draft = self.ready()
+        draft.upload_file(self.path('p.csv', b'p'), quietly=True)
+        self.service.records[draft.id]['files'] = {'enabled': True, 'default_preview': 'p.csv'}
+        draft.refresh()
+        draft.files['p.csv'].delete(quietly=True)
+        draft.update(quietly=True)
+        self.assertEqual(self.sent_files(), {'enabled': True})
+
+    def test_a_preview_with_accents_is_found_in_either_unicode_form(self):
+        composed, apart = 'p\u00e9.csv', 'pe\u0301.csv'
+        draft = self.ready()
+        draft.upload_file(self.path('p.csv', b'p'), apart, quietly=True)
+        self.service.records[draft.id]['files'] = {
+            'enabled': True,
+            'default_preview': composed,
+            'order': [composed],
+        }
+        draft.refresh()
+        draft.refresh_files()
+        draft.update(quietly=True)
+        self.assertEqual(
+            self.sent_files(), {'enabled': True, 'default_preview': apart, 'order': [apart]}
+        )
+
+    def test_a_preview_that_left_the_files_is_not_sent(self):
+        draft = self.ready()
+        draft.upload_file(self.path('b.csv', b'b'), quietly=True)
+        self.service.records[draft.id]['files'] = {
+            'enabled': True,
+            'default_preview': 'gone.csv',
+            'order': ['gone.csv', 'b.csv'],
+        }
+        draft.refresh()
+        draft.refresh_files()
+        draft.update(quietly=True)
+        self.assertEqual(self.sent_files(), {'enabled': True, 'order': ['b.csv']})
+
+    def test_a_draft_with_no_preview_and_no_order_sends_only_enabled(self):
+        draft = self.ready()
+        draft.update(quietly=True)
+        self.assertEqual(self.sent_files(), {'enabled': True})
+
+
+class TestPublishWithChanges(ServiceTest):
+    def published(self, draft):
+        return self.service.sent('POST', '/actions/publish')
+
+    def test_a_service_that_gives_no_custom_fields_and_no_access_is_not_a_change(self):
+        id = self.ready().id
+        self.zen.get_draft(id).upload_file(self.path('a.csv', b'a'), quietly=True)
+        data = self.zen.get_draft(id).data
+        for field in ('custom_fields', 'access'):
+            data.pop(field, None)
+        draft = Draft(data, self.zen)
+        self.assertIsNotNone(draft.title)
+        self.assertEqual(draft.access, {})
+        self.assertTrue(draft.publish(quietly=True).is_published)
+
+    def test_changes_not_sent_stop_the_publish(self):
+        draft = self.fill()
+        draft.upload_file(self.path('a.csv', b'a'), quietly=True)
+        with self.assertRaisesRegex(ValueError, 'update.*refresh'):
+            draft.publish(quietly=True)
+        self.assertEqual(self.published(draft), [])
+        self.assertFalse(self.service.records[draft.id]['is_published'])
+
+    def test_a_change_after_the_update_stops_the_publish(self):
+        changes = {
+            'a field': lambda draft: draft.metadata.__setitem__('title', 'Another title'),
+            'a property': lambda draft: setattr(draft.metadata, 'version', 'v2'),
+            'a list': lambda draft: draft.metadata.creators.add('Costa, Bia'),
+            'a custom field': lambda draft: setattr(
+                draft.metadata.custom_fields, 'code_repository', 'https://example.com/r'
+            ),
+            'the access': lambda draft: draft.access.__setitem__('record', 'restricted'),
+            'the files access': lambda draft: draft.access.__setitem__('files', 'restricted'),
+            'a removed field': lambda draft: draft.metadata.pop('title'),
+        }
+        for name, change in changes.items():
+            with self.subTest(change=name):
+                draft = self.ready()
+                change(draft)
+                with self.assertRaisesRegex(ValueError, 'update'):
+                    draft.publish(quietly=True)
+                self.assertEqual(self.published(draft), [])
+                self.assertFalse(self.service.records[draft.id]['is_published'])
+
+    def test_after_the_update_the_changes_are_published(self):
+        draft = self.ready()
+        draft.metadata.title = 'Another title'
+        draft.metadata.custom_fields.code_repository = 'https://example.com/r'
+        draft.access['record'] = 'restricted'
+        draft.update(quietly=True).publish(quietly=True)
+        record = self.zen.get_record(draft.id)
+        self.assertEqual(record.title, 'Another title')
+        self.assertEqual(record.access['record'], 'restricted')
+
+    def test_refresh_leaves_the_changes_and_the_draft_is_published(self):
+        draft = self.ready()
+        draft.metadata.title = 'Another title'
+        draft.metadata.custom_fields.code_repository = 'https://example.com/r'
+        draft.refresh().publish(quietly=True)
+        record = self.zen.get_record(draft.id)
+        self.assertEqual(record.title, 'A title')
+        self.assertIsNone(record.metadata.custom_fields.code_repository)
+
+    def test_a_change_undone_by_hand_is_not_a_change(self):
+        draft = self.ready()
+        draft.metadata.title = 'Another title'
+        draft.metadata.title = 'A title'
+        draft.metadata.creators.add('Costa, Bia')
+        draft.metadata['creators'].pop()
+        draft.metadata.custom_fields.code_repository = 'https://example.com/r'
+        draft.metadata.custom_fields.code_repository = None
+        draft.access['record'] = 'restricted'
+        draft.access['record'] = 'public'
+        self.assertTrue(draft.publish(quietly=True).is_published)
+
+    def test_reading_is_not_a_change(self):
+        draft = self.ready()
+        for name, value in vars(Metadata).items():
+            if isinstance(value, property) and name != 'placeholders':
+                getattr(draft.metadata, name)
+        for name in zen.CustomFields.fields:
+            getattr(draft.metadata.custom_fields, name)
+        list(draft.metadata.creators)
+        len(draft.metadata.locations)
+        draft.metadata.get('title')
+        self.assertEqual(draft.metadata.placeholders, set())
+        draft.access.get('record')
+        self.assertIsInstance(draft.errors, list)
+        self.assertEqual(draft.files.keys(), ['a.csv'])
+        self.assertTrue(draft.publish(quietly=True).is_published)
+
+    def test_a_draft_with_a_license_is_published_after_its_update(self):
+        draft = self.fill()
+        draft.metadata.rights.add('cc-by-nc-sa-4.0')
+        draft.metadata.rights.add(title='My own license')
+        draft.update(quietly=True)
+        draft.upload_file(self.path('a.csv', b'a'), quietly=True)
+        self.assertTrue(draft.publish(quietly=True).is_published)
+
+    def test_the_normal_paths_do_not_raise(self):
+        # A DOI reserved after the update
+        draft = self.ready().reserve_doi(quietly=True)
+        self.assertTrue(draft.publish(quietly=True).is_published)
+        # An edit of a published record, with no change, and with a change that was sent
+        edit = draft.edit(quietly=True)
+        self.assertTrue(edit.publish(quietly=True).is_published)
+        edit = edit.edit(quietly=True)
+        edit.metadata.title = 'Edited'
+        self.assertTrue(edit.update(quietly=True).publish(quietly=True).is_published)
+        self.assertEqual(self.zen.get_record(draft.id).title, 'Edited')
+
+    def test_a_draft_loaded_from_a_file_is_published(self):
+        path = self.path('draft.json')
+        self.ready().to_json(path)
+        loaded = self.zen.load_draft(path, quietly=True)
+        self.assertTrue(loaded.publish(quietly=True).is_published)
+
+    def test_a_new_version_is_refused_by_the_service_not_by_zen(self):
+        record = self.ready().publish(quietly=True)
+        version = self.zen.get_record(record.id).new_version(quietly=True)
+        version.import_files(quietly=True)
+        with self.assertRaisesRegex(InvenioRDMError, 'publication_date'):
+            version.publish(quietly=True)
+        version.metadata.publication_date = '2024-02-01'
+        with self.assertRaises(ValueError):
+            version.publish(quietly=True)
+        self.assertTrue(version.update(quietly=True).publish(quietly=True).is_published)
+
+
 class TestAccess(unittest.TestCase):
     def test_access(self):
         self.assertEqual(zen.access_public(), {'record': 'public', 'files': 'public'})
@@ -659,6 +1156,57 @@ class TestAccess(unittest.TestCase):
                 'embargo': {'active': True, 'until': '2030-01-01'},
             },
         )
+
+    def test_an_embargo_date_with_no_active_given_is_an_active_embargo(self):
+        embargo = {'active': True, 'until': '2030-01-01'}
+        self.assertEqual(
+            zen.access('public', 'restricted', embargo_until='2030-01-01'),
+            {'record': 'public', 'files': 'restricted', 'embargo': embargo},
+        )
+        self.assertEqual(
+            zen.access('public', 'public', embargo_until='2030-01-01'),
+            {'record': 'public', 'files': 'public', 'embargo': embargo},
+        )
+        self.assertEqual(
+            zen.access_restricted(until='2030-01-01'),
+            {'record': 'restricted', 'files': 'restricted', 'embargo': embargo},
+        )
+
+    def test_the_reason_goes_with_the_date(self):
+        embargo = {'active': True, 'until': '2030-01-01', 'reason': 'A paper'}
+        self.assertEqual(
+            zen.access_restricted(until='2030-01-01', reason='A paper')['embargo'], embargo
+        )
+        self.assertEqual(
+            zen.access('public', 'restricted', None, '2030-01-01', 'A paper')['embargo'], embargo
+        )
+
+    def test_an_embargo_that_is_not_active_stays_so(self):
+        embargo = {'active': False, 'until': '2030-01-01'}
+        self.assertEqual(zen.access_restricted(False, '2030-01-01')['embargo'], embargo)
+        self.assertEqual(
+            zen.access_restricted(embargo_active=False, until='2030-01-01')['embargo'], embargo
+        )
+        self.assertEqual(
+            zen.access('public', 'restricted', embargo_active=False, embargo_until='2030-01-01')[
+                'embargo'
+            ],
+            embargo,
+        )
+
+    def test_no_embargo_asked_gives_none(self):
+        self.assertNotIn('embargo', zen.access('public', 'restricted'))
+        self.assertNotIn('embargo', zen.access_public())
+
+
+class TestAccessSent(ServiceTest):
+    def test_an_embargo_with_a_date_is_active_at_the_service(self):
+        draft = self.fill()
+        draft.access.update(zen.access_restricted(until='2030-01-01'))
+        draft.update(quietly=True)
+        stored = self.service.records[draft.id]['access']
+        self.assertEqual(stored['embargo'], {'active': True, 'until': '2030-01-01'})
+        self.assertEqual((stored['record'], stored['files']), ('restricted', 'restricted'))
 
 
 if __name__ == '__main__':

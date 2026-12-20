@@ -5,11 +5,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>fileset module &#8212; zen 0.7.2 documentation</title>
+    <title>fileset module &#8212; zen 0.8.0 documentation</title>
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=5ecbeea2" />
     <link rel="stylesheet" type="text/css" href="_static/basic.css?v=b08954a9" />
     <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=27fed22d" />
-    <script src="_static/documentation_options.js?v=6dfdf7c3"></script>
+    <script src="_static/documentation_options.js?v=486e5634"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <link rel="index" title="Index" href="genindex.html" />
@@ -151,10 +151,12 @@ Calls in sequence combine: each file is made with each value.</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>function</strong> (<em>Optional</em><em>[</em><em>Callable</em><em>]</em><em>=None</em>) – Takes a file and says if it is in.</p></li>
-<li><p><strong>**conditions</strong> – For each property, a value; a list or a range of values; a tuple
-<cite>(first, last)</cite>; or a function of the value. A value or a list compares as
-texts, so 5 and ‘5’ match. For a property that is a number, the ends of a
-tuple must be numbers.</p></li>
+<li><p><strong>**conditions</strong> – For each property, a value; a list, a range or any other collection
+of values (a tuple that does not have two values, a set, the keys of a dict);
+a tuple <cite>(first, last)</cite>; or a function of the value. A value or a list compares as
+texts, so 5 and ‘5’ match. A tuple of texts compares a text as a text. With a
+number in the value or in the ends, texts such as ‘05’ and ‘1.5’ are read as
+numbers. A number with an end that is another text gives a <cite>ValueError</cite>.</p></li>
 </ul>
 </dd>
 </dl>
@@ -186,7 +188,9 @@ the old API.</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>template</strong> (<em>str</em>) – The name of the files, with placeholders such as ‘{year}’.</p></li>
-<li><p><strong>root</strong> (<em>Optional</em><em>[</em><em>str</em><em>]</em><em>=None</em>) – The folder or URL where the files are read.</p></li>
+<li><p><strong>root</strong> (<em>Optional</em><em>[</em><em>str</em><em>]</em><em>=None</em>) – The folder or URL where the files are read. With no root,
+a template that is a URL, an absolute path, or starts with ‘./’ or ‘../’ is the
+source, and the name of the file is its last part.</p></li>
 </ul>
 </dd>
 </dl>
@@ -254,6 +258,8 @@ the old API.</p>
 <dd><p>Sends the files to a draft. A file already there, with the same checksum, is not sent.</p>
 <p>A file at a URL is downloaded just before its upload, and is not downloaded again while
 it does not change. Files in the draft that are not in the set stay there.</p>
+<p>A file at a URL whose server gives no date and no ETag is downloaded each time that it is
+looked at, to see if it changed: more than once in a <cite>sync()</cite>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -333,7 +339,9 @@ when the size or the date change.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="zen.fileset.SourceFile.refresh">
 <span class="sig-name descname"><span class="pre">refresh</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Self</span></span></span><a class="headerlink" href="#zen.fileset.SourceFile.refresh" title="Link to this definition">¶</a></dt>
-<dd><p>Reads the size and date of the file again. If they changed, the checksum is dropped.</p>
+<dd><p>Reads the size and the date of the file again, and the ETag of a file at a URL. If one
+changed, the checksum is dropped. It is dropped too when the server gives no date and no
+ETag that tell the same content: then the file is downloaded to compute it.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -392,6 +400,7 @@ when the size or the date change.</p>
 <li class="toctree-l2"><a class="reference internal" href="management.html">management module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="metadata.html">metadata module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="record.html">record module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="settings.html">settings module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="utils.html">utils module</a></li>
 </ul>
 </li>

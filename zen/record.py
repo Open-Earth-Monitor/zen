@@ -35,23 +35,27 @@ import unicodedata
 import warnings
 from collections.abc import Iterator
 from copy import deepcopy
-from random import randint
+from random import uniform
 from time import monotonic, sleep
-from typing import Any
+from typing import Any, Self
 from urllib.parse import urlsplit
 
-from typing_extensions import Self
-
+from . import settings
 from .description import CustomFields, Metadata
 from .errors import UploadError, is_transient
-from .http import Client
+from .http import Client, content_chunks, identity
 from .utils import (
     FileReader,
     checksum,
     download_file,
+    file_name,
+    local_name,
     logger,
+    save_chunks,
     save_json,
     size_text,
+    temp_path,
+    upload_rules,
     valid_schemas,
 )
 
@@ -60,17 +64,60 @@ def _composed(name: str) -> str:
     return unicodedata.normalize('NFC', name)
 
 
-# Tries that fail with the same error after the same time do not work by trying again
-_CUT_TRIES = 3
-_CUT_MIN_SECONDS = 10
+def _make_folders(folder: str) -> list[str]:
+    """Creates the missing folders. Gives the ones it made, the deepest first."""
+    missing = []
+    while folder and not os.path.isdir(folder):
+        missing.append(folder)
+        folder = os.path.dirname(folder)
+    made = []
+    try:
+        for item in reversed(missing):
+            try:
+                os.mkdir(item)
+            except FileExistsError:  # Another download made it
+                continue
+            made.insert(0, item)
+    except BaseException:
+        _remove_folders(made)
+        raise
+    return made
 
 
-def _cut_after(lengths: list[float], errors: list[str]) -> float | None:
-    """The seconds after which the last tries were all cut, or None."""
-    if len(lengths) < _CUT_TRIES or len(set(errors[-_CUT_TRIES:])) != 1:
+def _remove_folders(folders: list[str]) -> None:
+    for folder in folders:
+        try:
+            os.rmdir(folder)
+        except OSError:
+            pass
+
+
+def _trimmed(value: Any) -> Any:
+    """A copy of the value, with no None, empty list or empty dict in its dicts."""
+    if isinstance(value, dict):
+        items = {key: _trimmed(item) for key, item in value.items()}
+        return {
+            key: item for key, item in items.items() if item is not None and item not in ([], {})
+        }
+    if isinstance(value, list):
+        return [_trimmed(item) for item in value]
+    return value
+
+
+# The parts of a draft that `update()` sends and `publish()` compares
+_TRACKED = ('metadata', 'custom_fields', 'access')
+
+# Tries that fail with the same error after the same time do not work by trying again. The
+# options `upload.same_error_tries` and `upload.same_error_seconds` say how many, and how long.
+
+
+def _cut_after(lengths: list[float], errors: list[str], tries: int, seconds: float) -> float | None:
+    """The seconds after which the last `tries` were all cut, or None. A try counts only when it
+    ran `seconds` or more."""
+    if len(lengths) < tries or len(set(errors[-tries:])) != 1:
         return None
-    last = lengths[-_CUT_TRIES:]
-    if min(last) < _CUT_MIN_SECONDS or max(last) - min(last) > max(2, min(last) / 10):
+    last = lengths[-tries:]
+    if min(last) < seconds or max(last) - min(last) > max(2, min(last) / 10):
         return None
     return sum(last) / len(last)
 
@@ -94,21 +141,55 @@ class RecordFile:
     def download(self, filename: str | None = None) -> str:
         """Downloads the file.
 
+        The size and the checksum that the record tells are checked before the file is saved.
+        If they differ, an `UploadError` is raised and nothing is saved: a file that was already
+        at `filename` stays as it was.
+
         Args:
             filename (Optional[str]=None): Where to save the file. Defaults to the name of the file
-                in the record, in the current directory.
+                in the record, in the current directory. A name with folders is saved in them, and
+                they are created. An absolute name, or one with '..', is saved by its base name.
 
         Returns:
             str: The path of the downloaded file.
 
         """
+        default = filename is None
         if filename is None:
-            filename = os.path.basename(self.key)
-        with self.api.http_get(self.links['content'], stream=True) as response:
-            with open(filename, 'wb') as file:
-                for chunk in response.iter_content(chunk_size=FileReader.chunk_size):
-                    file.write(chunk)
-        return filename
+            filename = local_name(self.key)
+        made: list[str] = []
+        with self.api.http_get(self.links['content'], stream=True, headers=identity) as response:
+            try:
+                if default:
+                    made = _make_folders(os.path.dirname(filename))
+                return save_chunks(content_chunks(response), filename, self._check)
+            except BaseException:
+                _remove_folders(made)
+                raise
+
+    def _check(self, path: str) -> None:
+        """Raises an `UploadError` if the downloaded file is not the one that the record tells."""
+        size = os.path.getsize(path)
+        algorithm, _, expected = (self.checksum or '').partition(':')
+        received = None
+        if expected:
+            try:
+                received = checksum(path, algorithm)
+            except ValueError:  # An algorithm that this system does not have
+                expected = ''
+        if (self.size is None or self.size == size) and (
+            not expected or expected.lower() == received
+        ):
+            return
+        got = f'{size} bytes' + (f', checksum {algorithm}:{received}' if received else '')
+        wanted = ', '.join(
+            ([f'{self.size} bytes'] if self.size is not None else [])
+            + ([f'checksum {self.checksum}'] if expected else [])
+        )
+        raise UploadError(
+            f"File '{self.key}' was not saved: it came with {got}, but the record tells {wanted}. "
+            + 'Nothing was saved. Try again.'
+        )
 
     @property
     def key(self) -> str:
@@ -301,6 +382,17 @@ class Record:
                 raise ValueError(f'Invalid `data` parameter. `{entry}` entry not found.')
         self._data = data
         self._files = None
+        # The metadata and the custom fields that were put in the data together. Before the first
+        # time, the custom fields are the ones that came with the data
+        metadata, fields = data.get('metadata'), data.get('custom_fields')
+        if (
+            isinstance(metadata, Metadata)
+            and not metadata.custom_fields
+            and fields is not metadata.custom_fields
+        ):
+            fields = None  # They are not in the metadata, so they count as given
+        self._linked: tuple[Metadata | None, dict[str, Any] | None] = (None, fields)
+        self._join_custom_fields()
 
     def __repr__(self) -> str:
         return f"{type(self).__name__}(id={self.id!r}, title={self.title!r})"
@@ -323,7 +415,7 @@ class Record:
             filename (str): The name of the JSON file.
 
         """
-        save_json(self._data, filename)
+        save_json(self.data, filename)
 
     def edit(self, quietly: bool = False) -> Draft:
         """Creates a draft to edit the published record.
@@ -378,14 +470,50 @@ class Record:
     def metadata(self) -> Metadata:
         """The metadata, in the format of InvenioRDM, with its fields documented. Its
         `custom_fields` are the ones of the record. `Draft.update()` sends the changes."""
-        metadata = self._data.get('metadata')
+        if not isinstance(self._data.get('metadata'), Metadata):
+            self._link(Metadata(self._data.get('metadata')), self._own_fields())
+        self._join_custom_fields()
+        return self._data['metadata']
+
+    def _own_fields(self) -> CustomFields:
+        """The custom fields of the data. The object that the record has stays, and one that was
+        given is copied, so it is not shared."""
+        fields = self._data.get('custom_fields')
+        if self._linked[0] is not None and self._is_linked(fields):
+            return fields
+        return CustomFields(deepcopy(fields))
+
+    def _is_linked(self, fields: Any) -> bool:
+        """Are these the custom fields that the record has, and not new ones given in the data?"""
+        last, linked = self._linked
+        return fields is linked or (last is not None and fields is last.custom_fields)
+
+    def _link(self, metadata: Metadata, fields: CustomFields) -> None:
+        """Puts a metadata and its custom fields in the data, the same object in both."""
+        last = self._linked[0]
+        if last is not None and last is not metadata:
+            # The metadata that leaves is not of the record any more
+            last.__dict__.pop('_holder', None)
+            if last.custom_fields is fields:
+                last.custom_fields = fields
+        metadata.__dict__.update(custom_fields=fields, _holder=self._data)
+        self._data['metadata'], self._data['custom_fields'] = metadata, fields
+        self._linked = (metadata, fields)
+
+    def _join_custom_fields(self) -> None:
+        """Keeps the custom fields the same in the metadata and in the data. Both can be changed,
+        and both can be given again in the data: a new dict wins over the metadata."""
+        metadata, fields = self._data.get('metadata'), self._data.get('custom_fields')
         if not isinstance(metadata, Metadata):
-            metadata = self._data['metadata'] = Metadata(metadata)
-        custom_fields = self._data.get('custom_fields')
-        if not isinstance(custom_fields, CustomFields):
-            custom_fields = self._data['custom_fields'] = CustomFields(custom_fields)
-        metadata.custom_fields = custom_fields
-        return metadata
+            return
+        is_same = fields is metadata.custom_fields
+        if metadata._holder is not None and metadata._holder is not self._data:
+            metadata = deepcopy(metadata)  # It is of another record
+        if is_same or self._is_linked(fields):
+            fields = metadata.custom_fields
+        else:
+            fields = self._own_fields()
+        self._link(metadata, fields)
 
     @property
     def files(self) -> RecordFiles:
@@ -411,7 +539,9 @@ class Record:
 
     @property
     def data(self) -> dict[str, Any]:
-        """The record, as given by the service."""
+        """The record, as given by the service, with the changes not sent yet. After `update()` or
+        `refresh()` the record has a new answer: take it again."""
+        _ = self.metadata  # So the custom fields given here are the ones that stay
         return self._data
 
     @property
@@ -462,18 +592,23 @@ class Draft(Record):
 
     _files_class = DraftFiles
 
+    def _set_data(self, data: dict[str, Any]) -> None:
+        super()._set_data(data)
+        # What the service has: `publish()` compares the draft with it
+        self._answered = {field: _trimmed(data.get(field) or {}) for field in _TRACKED}
+
     def _set_metadata(self, value: dict[str, Any]) -> None:
         """Gives the draft a copy of a metadata. The custom fields of a `Metadata` go with it.
 
         A metadata with no publisher keeps the one of the draft. Set `metadata.publisher = None`
         to remove it.
         """
-        publisher = (self._data.get('metadata') or {}).get('publisher')
+        publisher = self.metadata.get('publisher')
         if not isinstance(value, Metadata):
             copy = Metadata(deepcopy(value))
             if publisher and not copy.get('publisher'):
                 copy['publisher'] = publisher
-            self._data['metadata'] = copy
+            self._link(copy, self._data['custom_fields'])
             return
         if value.placeholders:
             raise ValueError(
@@ -483,7 +618,7 @@ class Draft(Record):
         copy = deepcopy(value)
         if publisher and not copy.get('publisher'):
             copy['publisher'] = publisher
-        self._data['metadata'], self._data['custom_fields'] = copy, copy.custom_fields
+        self._link(copy, copy.custom_fields)
 
     metadata = Record.metadata.setter(_set_metadata)
     metadata.__doc__ = (
@@ -496,12 +631,14 @@ class Draft(Record):
 
         The service saves the draft even when some fields are missing or invalid. They are listed
         in `errors`, with a warning, and must be fixed before `publish()`. Files not sent yet are
-        in `errors` too, with no warning.
+        in `errors` too, with no warning. The preview and the order of the files, if the service
+        gave them, are sent back.
 
         Returns:
             Draft: The current object.
 
         """
+        self._join_custom_fields()
         body = {
             field: self._data[field]
             for field in ('metadata', 'custom_fields', 'pids')
@@ -519,7 +656,18 @@ class Draft(Record):
             for field in ('record', 'files', 'embargo')
             if field in self.access
         }
-        body['files'] = {'enabled': (self._data.get('files') or {}).get('enabled', True)}
+        kept = self._data.get('files') or {}
+        preview, order = kept.get('default_preview'), kept.get('order') or []
+        if self._files is not None and (preview or order):
+            # The service refuses the name of a file that left, so the list is read again
+            names = {_composed(name): name for name in self.refresh_files().files.keys()}
+            preview = names.get(_composed(preview or ''))
+            order = [names[_composed(name)] for name in order if _composed(name) in names]
+        body['files'] = {'enabled': kept.get('enabled', True)}
+        if preview:
+            body['files']['default_preview'] = preview
+        if order:
+            body['files']['order'] = order
         files = self._files
         self._set_data(self.api.http_put(self.links['self'], json=body).json())
         self._files = files
@@ -543,14 +691,17 @@ class Draft(Record):
     def reserve_doi(self, quietly: bool = False) -> Self:
         """Reserves a DOI for the draft, before it is published.
 
+        Only the DOI and the links are taken from the answer: changes not sent yet stay.
+
         Returns:
             Draft: The current object, with its `doi`.
 
         """
         if self.doi is None:
-            files = self._files
-            self._set_data(self.api.http_post(self.links['reserve_doi']).json())
-            self._files = files
+            answer = self.api.http_post(self.links['reserve_doi']).json()
+            for field in ('pids', 'links'):
+                if field in answer:
+                    self._data[field] = answer[field]
             if not quietly:
                 logger.info(f"DOI {self.doi} reserved.")
         return self
@@ -558,10 +709,25 @@ class Draft(Record):
     def publish(self, quietly: bool = False) -> Self:
         """Publishes the draft. A published record cannot be deleted.
 
+        Changes to the metadata, the custom fields or the access that were not sent are not
+        published: it raises a `ValueError`. Call `update()` to send them, or `refresh()` to leave
+        them.
+
         Returns:
             Draft: The current object, now published.
 
         """
+        self._join_custom_fields()
+        changed = [
+            field
+            for field in _TRACKED
+            if _trimmed(self._data.get(field) or {}) != self._answered[field]
+        ]
+        if changed:
+            raise ValueError(
+                f"The draft has changes that were not sent: {', '.join(changed)}. Call `update()` "
+                + 'to send them, or `refresh()` to leave them.'
+            )
         self._set_data(self.api.http_post(self.links['publish']).json())
         if not quietly:
             logger.info(f"Draft (id={self.id}) published.")
@@ -579,6 +745,10 @@ class Draft(Record):
         """
         self.api.http_post(self.links['self'] + '/actions/files-import')
         self.refresh_files()
+        # The preview and the order come with the files, and `update()` sends them back
+        listed = self.files.data
+        kept = {field: listed[field] for field in ('default_preview', 'order') if listed.get(field)}
+        self._data['files'] = {**(self._data.get('files') or {}), **kept}
         if not quietly:
             logger.info(f"Draft (id={self.id}): {len(self.files)} file(s) imported.")
         return self
@@ -598,9 +768,9 @@ class Draft(Record):
         self,
         filename: str,
         key: str | None = None,
-        max_retries: int = 15,
-        min_delay: int = 10,
-        max_delay: int = 60,
+        max_retries: int | None = None,
+        min_delay: float | None = None,
+        max_delay: float | None = None,
         quietly: bool = False,
     ) -> DraftFile:
         """Uploads a file to the draft.
@@ -615,10 +785,15 @@ class Draft(Record):
         Args:
             filename (str): The local file, or its URL.
             key (Optional[str]=None): The name of the file in the draft. Defaults to the name of
-                the local file.
-            max_retries (int=15): The maximum number of tries.
-            min_delay (int=10): The minimum delay between tries, in seconds.
-            max_delay (int=60): The maximum delay between tries, in seconds.
+                the local file, or to the name in the URL: for a link '.../files/<name>/content',
+                the name; else the last part, decoded and with no query.
+            max_retries (Optional[int]=None): The maximum number of tries. Defaults to the option
+                `upload.max_tries`.
+            min_delay (Optional[float]=None): The minimum delay between tries, in seconds. Defaults
+                to the option `upload.min_delay`.
+            max_delay (Optional[float]=None): The maximum delay between tries, in seconds.
+                Defaults to the option `upload.max_delay`. The delay of each wait is a random
+                number between the two.
             quietly (bool=False): Hide the messages and the progress bar?
 
         Returns:
@@ -628,14 +803,16 @@ class Draft(Record):
         is_remote = filename.startswith(valid_schemas)
         if not is_remote and not os.path.isfile(filename):
             raise ValueError(f"Invalid `filename` parameter. File '{filename}' is invalid.")
+        # The rules are read once, so a change of the options does not reach an upload that runs
+        max_retries, min_delay, max_delay = upload_rules(max_retries, min_delay, max_delay)
+        same_tries = settings.get('upload.same_error_tries')
+        same_seconds = settings.get('upload.same_error_seconds')
         if key is None:
-            key = os.path.basename(filename)
+            key = file_name(filename)
         tempfile = None
         try:
             if is_remote:
-                tempdir = os.path.join(os.getcwd(), '.zen')
-                os.makedirs(tempdir, exist_ok=True)
-                tempfile = os.path.join(tempdir, os.path.basename(key))
+                tempfile = temp_path(key)
                 filename = download_file(filename, tempfile)
             # The date is read before the checksum: a change in between shows at the next try
             stat = os.stat(filename)
@@ -666,18 +843,19 @@ class Draft(Record):
                             md5 = new_md5
                             if not quietly:
                                 logger.warning(f"The file '{filename}' changed during the upload.")
-                    cut = _cut_after(lengths, errors)
+                    cut = _cut_after(lengths, errors, same_tries, same_seconds)
                     if len(lengths) >= max_retries or cut is not None:
                         failed = UploadError(
                             self._not_sent(key, size, lengths, errors[-1], cut, changed)
                         )
                         failed.error = error  # The last error, kept out of the traceback
                         raise failed from None
-                    delay = randint(min_delay, max_delay)
+                    delay = uniform(min_delay, max_delay)
                     if not quietly:
+                        shown = f'{delay:.1f}'.removesuffix('.0')
                         logger.warning(
                             f"'{key}', try {len(lengths)} of {max_retries}, failed after "
-                            + f'{lengths[-1]:.0f} s: {errors[-1]}. Trying again in {delay} s.'
+                            + f'{lengths[-1]:.0f} s: {errors[-1]}. Trying again in {shown} s.'
                         )
                     sleep(delay)
         finally:
@@ -699,7 +877,12 @@ class Draft(Record):
             f"'{key}' ({size_text(size)}) was not sent to draft {self.id} ({host}): "
             + f'{len(lengths)} tries failed. The last: {error}.'
         )
-        if cut is not None:
+        if cut is not None and 'timed out' in error:
+            text += (
+                f' Each try stopped after about {cut:.0f} s with nothing moving: the line, a proxy '
+                + 'or the service does not take the data, or does not answer. Try again later.'
+            )
+        elif cut is not None:
             text += (
                 f' With the same error, each try stopped after about {cut:.0f} s: something on '
                 + 'the way limits how long a request may take, such as a proxy or the service.'

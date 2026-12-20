@@ -3,7 +3,7 @@
 <img src="https://raw.githubusercontent.com/rolfsimoes/zen/main/docs/_images/zen-logo.png" alt="zen icon" align="right" height="80" />
 
 [![PyPI](https://img.shields.io/pypi/v/zen-rdm)](https://pypi.org/project/zen-rdm/)
-[![Python](https://img.shields.io/badge/python-3.10%2B-blue)](https://github.com/rolfsimoes/zen/blob/main/pyproject.toml)
+[![Python](https://img.shields.io/badge/python-3.11%2B-blue)](https://github.com/rolfsimoes/zen/blob/main/pyproject.toml)
 [![License](https://img.shields.io/badge/license-MIT-green)](https://github.com/rolfsimoes/zen/blob/main/LICENSE)
 
 Publish and fetch research data on [Zenodo](https://zenodo.org) from Python.
@@ -20,6 +20,9 @@ pip install zen-rdm
 ```
 
 The package is `zen-rdm`; the code imports `zen`.
+
+Times, tries and limits are options that you can change in a file. After the installation, run `python -m zen settings --create` once to make the file. See
+[docs/settings.md](https://github.com/rolfsimoes/zen/blob/main/docs/settings.md).
 
 Did you install zen from GitHub before? Run `pip uninstall zen` first. See
 [docs/migrate.md](https://github.com/rolfsimoes/zen/blob/main/docs/migrate.md).
@@ -203,6 +206,8 @@ draft = rdm.create_draft()
 - Notebooks in [examples/](https://github.com/rolfsimoes/zen/tree/main/examples): `basics.ipynb`
   (search and publish), `files.ipynb` (files and datasets in parts), `licenses.ipynb` (licenses) and
   `new_version.ipynb` (new versions).
+- [docs/settings.md](https://github.com/rolfsimoes/zen/blob/main/docs/settings.md): the options of
+  zen, such as times, tries and limits, and the file that sets them.
 - [docs/migrate.md](https://github.com/rolfsimoes/zen/blob/main/docs/migrate.md): from the old API to
   this one, case by case.
 - [docs/old-api.md](https://github.com/rolfsimoes/zen/blob/main/docs/old-api.md): the old deposition

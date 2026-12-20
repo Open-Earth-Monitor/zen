@@ -26,7 +26,8 @@ from time import sleep
 from typing import Any
 from urllib.parse import urlsplit
 
-from .errors import InvenioRDMError, is_transient
+from . import settings
+from .errors import InvenioRDMError, can_be_done, is_transient
 from .http import Response, send
 from .record import Draft, DraftFiles, Record, RecordFiles
 from .utils import load_json, logger, merge
@@ -48,12 +49,15 @@ def access(
     Args:
         record (str): The access of the record.
         files (str): The access of the files.
-        embargo_active (Optional[bool]=None): Is there an embargo?
+        embargo_active (Optional[bool]=None): Is there an embargo? With a date and no value, it is
+            active. With no date and no value, there is no embargo in the data.
         embargo_until (Optional[str]=None): The last day of the embargo (YYYY-MM-DD).
         embargo_reason (Optional[str]=None): The reason of the embargo.
 
     """
     data = dict(record=record, files=files)
+    if embargo_active is None and embargo_until is not None:
+        embargo_active = True
     if embargo_active is not None:
         data['embargo'] = dict(active=embargo_active)
         if embargo_until is not None:
@@ -69,9 +73,15 @@ def access_public() -> dict[str, Any]:
 
 
 def access_restricted(
-    embargo_active: bool = False, until: str | None = None, reason: str | None = None
+    embargo_active: bool | None = None, until: str | None = None, reason: str | None = None
 ) -> dict[str, Any]:
-    """The access of a restricted record with restricted files."""
+    """The access of a restricted record with restricted files.
+
+    With a date `until` and no `embargo_active`, the embargo is active. With neither, the embargo
+    is not active.
+    """
+    if embargo_active is None and until is None:
+        embargo_active = False
     return access(
         record='restricted',
         files='restricted',
@@ -79,6 +89,12 @@ def access_restricted(
         embargo_until=until,
         embargo_reason=reason,
     )
+
+
+def _merged(base: dict[str, str], extra: dict[str, str] | None) -> dict[str, str]:
+    """Merges headers. The names are compared in any case, and `extra` wins."""
+    names = {name.lower() for name in extra or {}}
+    return {**{k: v for k, v in base.items() if k.lower() not in names}, **(extra or {})}
 
 
 def _origin(url: str) -> tuple:
@@ -93,8 +109,9 @@ class InvenioRDM:
     it returns. Without them, the ones given to the client are used.
 
     When the service limits the requests (status 429), the client says so in the log, waits the time
-    that the service tells and sends the request again, also for a write. After 5 waits, or at once
-    when the wait is longer than about an hour, it raises `InvenioRDMError`.
+    that the service tells and sends the request again, also for a write. After the waits of the
+    option `rate_limit.max_waits`, or at once when the wait is longer than the option
+    `rate_limit.max_wait`, it raises `InvenioRDMError`.
 
     Args:
         base_url (str): The address of the service, such as 'https://zenodo.org'.
@@ -106,10 +123,15 @@ class InvenioRDM:
 
     # The files endpoints have no InvenioRDM format; without the second type they answer 406
     accept = 'application/vnd.inveniordm.v1+json, application/json;q=0.9'
-    # Seconds to connect (and to send each chunk), and to wait for an answer
-    timeout = (60, 900)
-    # Tries of a read (GET) after a server failure or a lost connection. Writes are not repeated
-    read_tries = 5
+    # Seconds to connect, and to wait for an answer. None means the options
+    # `requests.connect_timeout` and `requests.read_timeout`. A value here wins.
+    timeout: tuple[float, float] | None = None
+    # The same for a request that sends a file. The first one also limits the sending of each
+    # piece. None means `timeout` above, or else the options, with `requests.send_timeout` first
+    upload_timeout: tuple[float, float] | None = None
+    # Tries of a read (GET) after a server failure or a lost connection. Writes are not repeated.
+    # None means the option `requests.read_tries`. A value here wins.
+    read_tries: int | None = None
     # The publisher a new draft starts with. A DOI is not registered without one
     publisher: str | None = None
 
@@ -133,9 +155,9 @@ class InvenioRDM:
                 )
         self.base_url = base_url.rstrip('/')
         self._params = merge(None, params)
-        self._headers = merge(dict(Accept=self.accept), headers)
+        self._headers = _merged(dict(Accept=self.accept), headers)
         if token is not None:
-            self._headers['Authorization'] = f'Bearer {token}'
+            self._headers = _merged(self._headers, {'Authorization': f'Bearer {token}'})
 
     def _client(
         self,
@@ -147,7 +169,7 @@ class InvenioRDM:
         if token is None and params is None and headers is None:
             return self
         return InvenioRDM(
-            self.base_url, token, merge(self._params, params), merge(self._headers, headers)
+            self.base_url, token, merge(self._params, params), _merged(self._headers, headers)
         )
 
     def _url(self, path: str) -> str:
@@ -161,12 +183,22 @@ class InvenioRDM:
         headers: dict[str, str] | None = None,
         **kwargs,
     ) -> Response:
-        headers = merge(self._headers, headers)
+        headers = _merged(self._headers, headers)
         if _origin(url) != _origin(self.base_url):
             # The links come from the service or from a file; the token goes only to its service
-            headers.pop('Authorization', None)
-        kwargs.setdefault('timeout', self.timeout)
-        tries = self.read_tries if method == 'GET' else 1
+            headers = {k: v for k, v in headers.items() if k.lower() != 'authorization'}
+        is_upload = kwargs.get('data') is not None
+        own = self.timeout
+        if is_upload and self.upload_timeout is not None:
+            own = self.upload_timeout
+        if own is not None:
+            kwargs.setdefault('timeout', own)  # With none, `send()` takes the options
+        tries = 1
+        if method == 'GET':
+            tries = (
+                settings.get('requests.read_tries') if self.read_tries is None else self.read_tries
+            )
+        delay = settings.get('requests.read_delay')
         for attempt in range(1, tries + 1):
             try:
                 response = send(
@@ -178,7 +210,7 @@ class InvenioRDM:
             except Exception as error:
                 if attempt == tries or not is_transient(error):
                     raise
-                sleep(2 ** (attempt - 1))
+                sleep(delay * 2 ** (attempt - 1))
         raise AssertionError('unreachable')
 
     def http_get(self, url: str, **kwargs) -> Response:
@@ -241,7 +273,16 @@ class InvenioRDM:
         api = self._client(token, params, headers)
         metadata = {} if self.publisher is None else {'publisher': self.publisher}
         body = dict(access=access_public(), files=dict(enabled=True), metadata=metadata)
-        draft = Draft(api.http_post(self._url('/api/records'), json=body).json(), api)
+        try:
+            response = api.http_post(self._url('/api/records'), json=body)
+        except Exception as error:
+            if can_be_done(error):
+                logger.warning(
+                    'No answer came when the draft was created. An empty draft can be on the '
+                    + 'service: look at your uploads on the website, and delete it there.'
+                )
+            raise
+        draft = Draft(response.json(), api)
         if not quietly:
             logger.info(f"Draft (id={draft.id}) created.")
         return draft

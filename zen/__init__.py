@@ -1,4 +1,4 @@
-__version__ = '0.7.2'
+__version__ = '0.8.0'
 
 from .api import Zenodo
 from .dataset import LocalFiles
@@ -18,6 +18,7 @@ from .fileset import FileSet, SourceFile
 from .invenioRDM import InvenioRDM, access, access_public, access_restricted
 from .management import CollectionPlan, DatasetCollection, DatasetRecord, Plan
 from .record import Draft, Record
+from .settings import configure
 from .utils import Placeholder
 
 __all__ = [
@@ -41,6 +42,7 @@ __all__ = [
     'access',
     'access_public',
     'access_restricted',
+    'configure',
     'create_draft',
     'get_draft',
     'get_record',

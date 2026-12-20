@@ -5,11 +5,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>management module &#8212; zen 0.7.2 documentation</title>
+    <title>management module &#8212; zen 0.8.0 documentation</title>
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=5ecbeea2" />
     <link rel="stylesheet" type="text/css" href="_static/basic.css?v=b08954a9" />
     <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=27fed22d" />
-    <script src="_static/documentation_options.js?v=6dfdf7c3"></script>
+    <script src="_static/documentation_options.js?v=486e5634"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <link rel="index" title="Index" href="genindex.html" />
@@ -39,7 +39,8 @@
 <cite>DatasetCollection</cite> is many records in order, as the parts of one dataset.</p>
 <p>A dataset record joins a <cite>FileSet</cite> (your files, local or at URLs) and a <cite>Metadata</cite> to a record on
 the service, draft or published. It keeps both in its own state file: the files with their sizes,
-dates and checksums, what the service answered about the record, and the last metadata sent.</p>
+dates and checksums, what the service answered about the record, the last metadata sent, and what
+is not finished yet. A run that stopped goes on when it is run again.</p>
 <p><cite>plan()</cite> says what <cite>sync()</cite> would do. <cite>sync()</cite> sends what changed, and stops for your review: it
 never publishes, and never makes a new version. <cite>publish()</cite> and <cite>new_version()</cite> are always asked
 for.</p>
@@ -89,7 +90,7 @@ for.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="zen.management.DatasetCollection">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zen.management.</span></span><span class="sig-name descname"><span class="pre">DatasetCollection</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">folder</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">metadata</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="description.html#zen.description.Metadata" title="zen.description.Metadata"><span class="pre">Metadata</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">values</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limit</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">50000000000</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zen.management.DatasetCollection" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zen.management.</span></span><span class="sig-name descname"><span class="pre">DatasetCollection</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">folder</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">metadata</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="description.html#zen.description.Metadata" title="zen.description.Metadata"><span class="pre">Metadata</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">values</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limit</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zen.management.DatasetCollection" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>Many dataset records in order, as the parts of one dataset.</p>
 <p>Each part is a <cite>DatasetRecord</cite>, with its own state file in the folder: <cite>part_01.json</cite>,
@@ -103,7 +104,8 @@ all of them. When the collection is in your way, use its records.</p>
 <li><p><strong>metadata</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="description.html#zen.description.Metadata" title="zen.description.Metadata"><em>Metadata</em></a><em>]</em><em>=None</em>) – The metadata of all the parts, which can be a
 template. The placeholder <cite>{part}</cite> gets the name of the part.</p></li>
 <li><p><strong>values</strong> (<em>Optional</em><em>[</em><em>Dict</em><em>[</em><em>str</em><em>,</em><em>Any</em><em>]</em><em>]</em><em>=None</em>) – More values for the placeholders.</p></li>
-<li><p><strong>limit</strong> (<em>int=50_000_000_000</em>) – The most bytes in a record: 50 GB on Zenodo.</p></li>
+<li><p><strong>limit</strong> (<em>Optional</em><em>[</em><em>int</em><em>]</em><em>=None</em>) – The most bytes in a record. Defaults to the option
+<cite>dataset.record_limit</cite>.</p></li>
 </ul>
 </dd>
 </dl>
@@ -135,17 +137,20 @@ template. The placeholder <cite>{part}</cite> gets the name of the part.</p></li
 <li><p><strong>part</strong> (<em>str</em>) – The name of the part, for the placeholder <cite>{part}</cite>.</p></li>
 <li><p><strong>files</strong> (<a class="reference internal" href="fileset.html#zen.fileset.FileSet" title="zen.fileset.FileSet"><em>FileSet</em></a>) – The files of the part.</p></li>
 <li><p><strong>preview</strong> (<em>Optional</em><em>[</em><em>str</em><em>]</em><em>=None</em>) – A file to add to the record, such as a figure. The same
-preview can go in many parts.</p></li>
+preview can go in many parts. It can be one of the files of the part.</p></li>
 <li><p><strong>values</strong> (<em>Optional</em><em>[</em><em>Dict</em><em>[</em><em>str</em><em>,</em><em>Any</em><em>]</em><em>]</em><em>=None</em>) – More values for the placeholders of this part.</p></li>
 <li><p><strong>record</strong> (<em>Optional</em><em>[</em><em>str</em><em>]</em><em>=None</em>) – The id of a record that exists, when the part has no
 state file yet.</p></li>
 </ul>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The record of the part.</p>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – When the preview has the name of another file of the part.</p>
 </dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#zen.management.DatasetRecord" title="zen.management.DatasetRecord">DatasetRecord</a></p>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The record of the part.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#zen.management.DatasetRecord" title="zen.management.DatasetRecord">DatasetRecord</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -165,12 +170,15 @@ state file yet.</p></li>
 <dt class="sig sig-object py" id="zen.management.DatasetCollection.new_version">
 <span class="sig-name descname"><span class="pre">new_version</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">zen</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#zen.management.Client" title="zen.management.Client"><span class="pre">Client</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">version</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quietly</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span></span></span><a class="headerlink" href="#zen.management.DatasetCollection.new_version" title="Link to this definition">¶</a></dt>
 <dd><p>Makes a draft of a new version of each record, with the files of the version before.</p>
+<p>If it stops in the middle, run it again with the same version: it goes on with the records
+that have no new version yet, and leaves the drafts that it made.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>ValueError</strong> – When a record is not published, or has a draft open. Then nothing is done.</p>
+<dd class="field-odd"><p><strong>ValueError</strong> – When a record is not published, or has a draft open that is not from
+    <cite>new_version()</cite>, or when every record has its new version. Then nothing is done.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The drafts of the new versions.</p>
+<dd class="field-even"><p>The drafts of the new versions made in this run.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>List[<a class="reference internal" href="record.html#zen.record.Draft" title="zen.record.Draft">Draft</a>]</p>
@@ -227,16 +235,22 @@ changed, nothing is sent. Then each record gets a DOI, so they can be linked, an
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zen.management.</span></span><span class="sig-name descname"><span class="pre">DatasetRecord</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">files</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="fileset.html#zen.fileset.FileSet" title="zen.fileset.FileSet"><span class="pre">FileSet</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">metadata</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="description.html#zen.description.Metadata" title="zen.description.Metadata"><span class="pre">Metadata</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">values</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">record</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zen.management.DatasetRecord" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>A record on the service and its files, kept in a state file.</p>
+<p>A file is sent again when its size or its date changed, and its checksum too. A file at a URL
+whose server gives no date and no ETag is downloaded to see if it changed, once or more in each
+<cite>plan()</cite>, <cite>sync()</cite> and <cite>publish()</cite>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>path</strong> (<em>str</em>) – The state file. It is read if it exists, and written by <cite>sync()</cite>. A
 <cite>dataset.json</cite> of <cite>LocalFiles</cite> of the old API is also read.</p></li>
 <li><p><strong>files</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="fileset.html#zen.fileset.FileSet" title="zen.fileset.FileSet"><em>FileSet</em></a><em>]</em><em>=None</em>) – The files. Defaults to the ones of the state file. Files
-already in the state keep their checksums, so they are not computed again.</p></li>
+already in the state keep their checksums while they do not change, so they are not
+computed again. With no files here and none in the state, the files of the record are
+not touched. A set with no file in it is an error when the record has files.</p></li>
 <li><p><strong>metadata</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="description.html#zen.description.Metadata" title="zen.description.Metadata"><em>Metadata</em></a><em>]</em><em>=None</em>) – The metadata, which can be a template. Its
 placeholders are filled by <cite>files.summary()</cite> and <cite>values</cite>. Without it, the metadata on
-the service is not changed.</p></li>
+the service is not changed. A field sent before that is not in it any more is removed
+from the record, but not the publisher. Fields that zen never sent stay.</p></li>
 <li><p><strong>values</strong> (<em>Optional</em><em>[</em><em>Dict</em><em>[</em><em>str</em><em>,</em><em>Any</em><em>]</em><em>]</em><em>=None</em>) – More values for the placeholders.</p></li>
 <li><p><strong>record</strong> (<em>Optional</em><em>[</em><em>str</em><em>]</em><em>=None</em>) – The id of a record that exists, when there is no state file.</p></li>
 </ul>
@@ -253,13 +267,16 @@ the service is not changed.</p></li>
 <span class="sig-name descname"><span class="pre">new_version</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">zen</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#zen.management.Client" title="zen.management.Client"><span class="pre">Client</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">version</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quietly</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Any</span></span></span><a class="headerlink" href="#zen.management.DatasetRecord.new_version" title="Link to this definition">¶</a></dt>
 <dd><p>Makes a draft of a new version, with the files of the version before.</p>
 <p>Then <cite>sync()</cite> sends only the files that changed, and removes the ones that left. The
-metadata is sent again.</p>
+metadata is sent again. If it stops after the draft was made, run it again, or <cite>sync()</cite>:
+both go on with the same draft.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>zen</strong> (<a class="reference internal" href="invenioRDM.html#zen.invenioRDM.InvenioRDM" title="zen.invenioRDM.InvenioRDM"><em>InvenioRDM</em></a>) – The client of the service.</p></li>
 <li><p><strong>version</strong> (<em>Optional</em><em>[</em><em>str</em><em>]</em><em>=None</em>) – The version, such as ‘v20240619’. It goes in the
-metadata.</p></li>
+metadata, over the one of the template, until the next <cite>new_version()</cite>. With no
+metadata in this <cite>DatasetRecord</cite>, it goes to the draft at once. With None, the
+version of the template is used.</p></li>
 <li><p><strong>quietly</strong> (<em>bool=False</em>) – Hide the messages?</p></li>
 </ul>
 </dd>
@@ -280,6 +297,10 @@ metadata.</p></li>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>zen</strong> (<a class="reference internal" href="invenioRDM.html#zen.invenioRDM.InvenioRDM" title="zen.invenioRDM.InvenioRDM"><em>InvenioRDM</em></a>) – The client of the service.</p>
 </dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – When the set of files is empty, and the record has files. <cite>sync()</cite>,
+    <cite>publish()</cite>, <cite>new_version()</cite> and <cite>reserve_doi()</cite> raise it too.</p>
+</dd>
 </dl>
 </dd></dl>
 
@@ -289,7 +310,8 @@ metadata.</p></li>
 <dd><p>Publishes the draft of the record, after your review. A published record stays.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>ValueError</strong> – When there is no draft, or when something was not sent yet.</p>
+<dd class="field-odd"><p><strong>ValueError</strong> – When there is no draft, when something was not sent yet, or when the
+    service refused fields of the metadata in the last <cite>sync()</cite>.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>The published record.</p>
@@ -309,7 +331,8 @@ metadata.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="zen.management.DatasetRecord.rendered">
 <span class="sig-name descname"><span class="pre">rendered</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="description.html#zen.description.Metadata" title="zen.description.Metadata"><span class="pre">Metadata</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="headerlink" href="#zen.management.DatasetRecord.rendered" title="Link to this definition">¶</a></dt>
-<dd><p>The metadata to send: the template with its placeholders filled.</p>
+<dd><p>The metadata to send: the template with its placeholders filled. The version given to
+<cite>new_version()</cite> wins over the one of the template.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -340,6 +363,9 @@ there is none. A published record keeps its DOI. Nothing else is sent.</p>
 <p>A record not yet published gets the metadata and the files. A published record whose
 metadata changed is opened for editing, and gets the metadata: no new version. If the files
 of a published record changed, nothing is sent: run <cite>new_version()</cite> first.</p>
+<p>When the service refuses fields of the metadata, the next <cite>sync()</cite> sends the metadata
+again, and <cite>publish()</cite> names the fields. An edit discarded on the website is also sent
+again.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -486,6 +512,7 @@ new version), ‘editing’ (a published record with a draft open) or ‘publish
 <li class="toctree-l2 current"><a class="current reference internal" href="#">management module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="metadata.html">metadata module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="record.html">record module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="settings.html">settings module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="utils.html">utils module</a></li>
 </ul>
 </li>

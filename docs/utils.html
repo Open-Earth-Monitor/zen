@@ -5,16 +5,16 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>utils module &#8212; zen 0.7.2 documentation</title>
+    <title>utils module &#8212; zen 0.8.0 documentation</title>
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=5ecbeea2" />
     <link rel="stylesheet" type="text/css" href="_static/basic.css?v=b08954a9" />
     <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=27fed22d" />
-    <script src="_static/documentation_options.js?v=6dfdf7c3"></script>
+    <script src="_static/documentation_options.js?v=486e5634"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="prev" title="record module" href="record.html" />
+    <link rel="prev" title="settings module" href="settings.html" />
    
   <link rel="stylesheet" href="_static/custom.css" type="text/css" />
   
@@ -64,7 +64,7 @@ utilize them:</p>
 </div>
 <dl class="py class">
 <dt class="sig sig-object py" id="zen.utils.FileReader">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zen.utils.</span></span><span class="sig-name descname"><span class="pre">FileReader</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">chunk_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1048576</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">progress</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zen.utils.FileReader" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zen.utils.</span></span><span class="sig-name descname"><span class="pre">FileReader</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">chunk_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">progress</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zen.utils.FileReader" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>Reads a file in chunks, to be sent as the body of a request, with an optional progress bar.</p>
 <p>Each iteration starts at the beginning of the file and of the bar, with the present size of
@@ -74,14 +74,15 @@ the file changed during the wait. <cite>len()</cite> is that size too.</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>filename</strong> (<em>str</em>) – The file to read.</p></li>
-<li><p><strong>chunk_size</strong> (<em>int</em>) – The number of bytes of each chunk.</p></li>
+<li><p><strong>chunk_size</strong> (<em>Optional</em><em>[</em><em>int</em><em>]</em><em>=None</em>) – The number of bytes of each chunk. Defaults to the option
+<cite>files.chunk_size</cite>.</p></li>
 <li><p><strong>progress</strong> (<em>bool=True</em>) – Whether to display a progress bar.</p></li>
 </ul>
 </dd>
 </dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="zen.utils.FileReader.chunk_size">
-<span class="sig-name descname"><span class="pre">chunk_size</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1048576</span></span><a class="headerlink" href="#zen.utils.FileReader.chunk_size" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">chunk_size</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#zen.utils.FileReader.chunk_size" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py method">
@@ -251,6 +252,14 @@ location of the file.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="zen.utils.file_name">
+<span class="sig-prename descclassname"><span class="pre">zen.utils.</span></span><span class="sig-name descname"><span class="pre">file_name</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#zen.utils.file_name" title="Link to this definition">¶</a></dt>
+<dd><p>The name of a file from its path or URL.</p>
+<p>A URL gives its last part, decoded and with no query. A link to the content of a file in an
+InvenioRDM record, ‘…/files/&lt;name&gt;/content’, gives the name before ‘content’.</p>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="zen.utils.find_placeholders">
 <span class="sig-prename descclassname"><span class="pre">zen.utils.</span></span><span class="sig-name descname"><span class="pre">find_placeholders</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">obj</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">schema</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'zen:'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">set</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#zen.utils.find_placeholders" title="Link to this definition">¶</a></dt>
 <dd><p>Find Placeholders in Data Object</p>
@@ -353,7 +362,7 @@ the ‘score’ key, so ‘score’ is not found.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="zen.utils.load_json">
 <span class="sig-prename descclassname"><span class="pre">zen.utils.</span></span><span class="sig-name descname"><span class="pre">load_json</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">file</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Any</span></span></span><a class="headerlink" href="#zen.utils.load_json" title="Link to this definition">¶</a></dt>
-<dd><p>Load JSON data from a local file.</p>
+<dd><p>Load JSON data from a local file. The file is read as UTF-8, with or without a BOM.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>file</strong> (<em>str</em>) – The path to the JSON file.</p>
@@ -365,6 +374,13 @@ the ‘score’ key, so ‘score’ is not found.</p>
 <dd class="field-odd"><p>Any</p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="zen.utils.local_name">
+<span class="sig-prename descclassname"><span class="pre">zen.utils.</span></span><span class="sig-name descname"><span class="pre">local_name</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#zen.utils.local_name" title="Link to this definition">¶</a></dt>
+<dd><p>The path for a file of a record, inside a folder. A name with folders keeps them. An absolute
+name, or one with ‘..’, gives its last part, so nothing is written out of the folder.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -478,9 +494,47 @@ dictionary placeholders.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="zen.utils.same_content">
+<span class="sig-prename descclassname"><span class="pre">zen.utils.</span></span><span class="sig-name descname"><span class="pre">same_content</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">old</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Mapping</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">new</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Mapping</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#zen.utils.same_content" title="Link to this definition">¶</a></dt>
+<dd><p>Do the <cite>size</cite>, the <cite>date</cite> and the <cite>etag</cite> of a file tell that its content is the same? None of
+them can differ, and the date or the ETag must be known in both: a size is not enough.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="zen.utils.save_chunks">
+<span class="sig-prename descclassname"><span class="pre">zen.utils.</span></span><span class="sig-name descname"><span class="pre">save_chunks</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">chunks</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Iterable</span><span class="p"><span class="pre">[</span></span><span class="pre">bytes</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dest</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">check</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#zen.utils.save_chunks" title="Link to this definition">¶</a></dt>
+<dd><p>Writes pieces of bytes to a file.</p>
+<p>The pieces go to a temporary file beside <cite>dest</cite>, which then takes the place of <cite>dest</cite>. If
+anything fails, the temporary file is removed and the file that was at <cite>dest</cite> stays as it was.
+No folder is created. A symbolic link at <cite>dest</cite> is followed. A <cite>dest</cite> that is not a regular
+file, such as a device, is written in place. So is a file that cannot be replaced, such as one
+in a folder that takes no new file: the pieces go first to the temporary folder of the system.
+Only a failure in this last writing in place, such as a full disk, can spoil the file. A file
+that is protected from writing is refused.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>chunks</strong> (<em>Iterable</em><em>[</em><em>bytes</em><em>]</em>) – The pieces.</p></li>
+<li><p><strong>dest</strong> (<em>str</em>) – The path of the file.</p></li>
+<li><p><strong>check</strong> (<em>Optional</em><em>[</em><em>Callable</em><em>]</em><em>=None</em>) – Takes the path of the temporary file, and raises an error
+to refuse its content.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><cite>dest</cite>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="zen.utils.save_json">
 <span class="sig-prename descclassname"><span class="pre">zen.utils.</span></span><span class="sig-name descname"><span class="pre">save_json</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">file</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#zen.utils.save_json" title="Link to this definition">¶</a></dt>
 <dd><p>Save dictionary data as JSON to a local file.</p>
+<p>The file is written as UTF-8 beside the target and then put in place, so a failure leaves the
+file that was there. The missing folders are created.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -501,6 +555,26 @@ dictionary placeholders.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="zen.utils.temp_path">
+<span class="sig-prename descclassname"><span class="pre">zen.utils.</span></span><span class="sig-name descname"><span class="pre">temp_path</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#zen.utils.temp_path" title="Link to this definition">¶</a></dt>
+<dd><p>A path for a download, in the folder of the option <cite>files.temp_folder</cite>, which is created.</p>
+<p>A relative folder is in the current directory.</p>
+<p>The path is new in each call, also in other processes, and ends in the base name of <cite>name</cite>.
+The file is created empty: who calls it removes the file.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>name</strong> (<em>str</em>) – A name, which can have folders.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The path of the file.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="zen.utils.track">
 <span class="sig-prename descclassname"><span class="pre">zen.utils.</span></span><span class="sig-name descname"><span class="pre">track</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">items</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Iterable</span><span class="p"><span class="pre">[</span></span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">progress</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Iterator</span><span class="p"><span class="pre">[</span></span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#zen.utils.track" title="Link to this definition">¶</a></dt>
 <dd><p>Goes through the items with a progress bar.</p>
@@ -518,6 +592,15 @@ dictionary placeholders.</p>
 <dd class="field-odd"><p>Iterator[Any]</p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="zen.utils.upload_rules">
+<span class="sig-prename descclassname"><span class="pre">zen.utils.</span></span><span class="sig-name descname"><span class="pre">upload_rules</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">max_retries</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_delay</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_delay</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#zen.utils.upload_rules" title="Link to this definition">¶</a></dt>
+<dd><p>The tries and the two ends of the delay of an upload: the arguments, or else the options
+<cite>upload.max_tries</cite>, <cite>upload.min_delay</cite> and <cite>upload.max_delay</cite>. They are read once, so an
+upload keeps its rules to the end. An end given alone wins over the other end of the options,
+so it is used for both when they cross.</p>
 </dd></dl>
 
 </section>
@@ -562,6 +645,7 @@ dictionary placeholders.</p>
 <li class="toctree-l2"><a class="reference internal" href="management.html">management module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="metadata.html">metadata module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="record.html">record module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="settings.html">settings module</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">utils module</a></li>
 </ul>
 </li>
@@ -572,7 +656,7 @@ dictionary placeholders.</p>
 <ul>
   <li><a href="index.html">Documentation overview</a><ul>
   <li><a href="modules.html">zen</a><ul>
-      <li>Previous: <a href="record.html" title="previous chapter">record module</a></li>
+      <li>Previous: <a href="settings.html" title="previous chapter">settings module</a></li>
   </ul></li>
   </ul></li>
 </ul>
