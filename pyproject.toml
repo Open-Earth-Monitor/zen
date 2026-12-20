@@ -3,23 +3,33 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "zen"
-version = "0.7.1"
-description = "A Python Library for Interacting with Zenodo"
+name = "zen-rdm"
+version = "0.7.2"
+description = "Publish and fetch research data on Zenodo and other InvenioRDM services"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Rolf Simoes", email = "rolfsimoes@gmail.com" }]
+keywords = ["zenodo", "inveniordm", "research data", "datasets", "doi"]
 classifiers = [
+    "Development Status :: 4 - Beta",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Operating System :: OS Independent",
     "Intended Audience :: Science/Research",
 ]
 dependencies = ["python-dateutil", "requests", "tqdm", "typing_extensions"]
 
 [project.urls]
+Homepage = "https://github.com/rolfsimoes/zen"
 Repository = "https://github.com/rolfsimoes/zen"
+Issues = "https://github.com/Open-Earth-Monitor/zen/issues"
+Documentation = "https://rolfsimoes.github.io/zen/"
 
 [project.optional-dependencies]
 test = ["pytest", "ruff"]

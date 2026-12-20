@@ -1,10 +1,10 @@
 # zen
 
-<img src="docs/_images/zen-logo.png" alt="zen icon" align="right" height="80" />
+<img src="https://raw.githubusercontent.com/rolfsimoes/zen/main/docs/_images/zen-logo.png" alt="zen icon" align="right" height="80" />
 
-[![Release](https://img.shields.io/github/v/release/rolfsimoes/zen)](https://github.com/rolfsimoes/zen/releases)
-[![Python](https://img.shields.io/badge/python-3.10%2B-blue)](pyproject.toml)
-[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/zen-rdm)](https://pypi.org/project/zen-rdm/)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue)](https://github.com/rolfsimoes/zen/blob/main/pyproject.toml)
+[![License](https://img.shields.io/badge/license-MIT-green)](https://github.com/rolfsimoes/zen/blob/main/LICENSE)
 
 Publish and fetch research data on [Zenodo](https://zenodo.org) from Python.
 
@@ -16,8 +16,13 @@ of files, in many records, is kept in step with a few lines.
 ## Install
 
 ```bash
-pip install 'git+https://github.com/rolfsimoes/zen@v0.7.1'
+pip install zen-rdm
 ```
+
+The package is `zen-rdm`; the code imports `zen`.
+
+Did you install zen from GitHub before? Run `pip uninstall zen` first. See
+[docs/migrate.md](https://github.com/rolfsimoes/zen/blob/main/docs/migrate.md).
 
 ## Read a record
 
@@ -193,13 +198,19 @@ draft = rdm.create_draft()
 
 ## More
 
-- [examples/draft.py](examples/draft.py): a complete script that stops before publishing.
-- Notebooks in [examples/](examples/): `basics.ipynb` (search and publish), `files.ipynb` (files and
-  datasets in parts), `licenses.ipynb` (licenses) and `new_version.ipynb` (new versions).
-- [docs/migrate.md](docs/migrate.md): from the old API to this one, case by case.
-- [docs/old-api.md](docs/old-api.md): the old deposition API, which still works.
-- [docs/design-0.7.md](docs/design-0.7.md): how zen is built, in three layers.
-- [CONTRIBUTING.md](CONTRIBUTING.md): report a problem or propose a change.
+- [examples/draft.py](https://github.com/rolfsimoes/zen/blob/main/examples/draft.py): a complete
+  script that stops before publishing.
+- Notebooks in [examples/](https://github.com/rolfsimoes/zen/tree/main/examples): `basics.ipynb`
+  (search and publish), `files.ipynb` (files and datasets in parts), `licenses.ipynb` (licenses) and
+  `new_version.ipynb` (new versions).
+- [docs/migrate.md](https://github.com/rolfsimoes/zen/blob/main/docs/migrate.md): from the old API to
+  this one, case by case.
+- [docs/old-api.md](https://github.com/rolfsimoes/zen/blob/main/docs/old-api.md): the old deposition
+  API, which still works.
+- [docs/design-0.7.md](https://github.com/rolfsimoes/zen/blob/main/docs/design-0.7.md): how zen is
+  built, in three layers.
+- [CONTRIBUTING.md](https://github.com/rolfsimoes/zen/blob/main/CONTRIBUTING.md): report a problem or
+  propose a change.
 
 ## License and funding
 

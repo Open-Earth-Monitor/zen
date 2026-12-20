@@ -12,6 +12,27 @@ that names the new way. Nothing is removed in 0.7.
 | many depositions linked by hand | `DatasetCollection`, `sync` |
 | `zen.licenses` | `zen.vocabulary('licenses')` |
 
+## The package is now zen-rdm
+
+Since 0.7.2, zen is on PyPI, as `zen-rdm`. The import is still `zen`.
+
+If you installed zen from GitHub, uninstall it first and then install the new package, in this
+order, because both packages own the folder `zen/`:
+
+```bash
+pip uninstall zen
+pip install zen-rdm
+```
+
+If you did it in the other order and `import zen` fails, repair it:
+
+```bash
+pip install --force-reinstall --no-deps zen-rdm
+```
+
+A requirement `zen @ git+https://...` becomes `zen-rdm`: from 0.7.2 on, pip refuses the old name. A
+pin to v0.7.1 or older still works.
+
 ## A record
 
 Before:

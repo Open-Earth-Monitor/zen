@@ -6,6 +6,8 @@ name: Check
 # It runs on each pull request, on a checkout. The release flow calls it with `tree`, the name of an
 # artifact whose file tree.tar holds the files of the release, and with `tag`, the release tag.
 # Then the checks run on those files, and fail unless the version of zen equals the tag.
+#
+# release.yml calls it with `tag` only: the checks run on a checkout of the tag.
 
 on:
   pull_request:

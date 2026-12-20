@@ -14,10 +14,6 @@ class TestVersion(unittest.TestCase):
         version = re.search(r'^version = "(.+)"$', PYPROJECT.read_text(encoding='utf-8'), re.M)
         self.assertEqual(zen.__version__, version.group(1))
 
-    def test_the_install_command_of_the_readme_names_the_version(self):
-        readme = (PYPROJECT.parent / 'README.md').read_text(encoding='utf-8')
-        self.assertIn(f'@v{zen.__version__}', readme)
-
     def test_the_package_is_imported_without_docstrings(self):
         result = subprocess.run(
             [sys.executable, '-OO', '-c', 'import zen'],

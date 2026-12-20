@@ -1,0 +1,86 @@
+name: release
+
+# When the owner publishes a release, this runs the checks, builds the package and puts it on PyPI
+# as zen-rdm. It checks that the tag is on main and equals the version, and that the built wheel
+# installs and has the same version. PyPI trusts this workflow: no token is kept.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+    with:
+      tag: ${{ github.ref_name }}
+
+  build:
+    if: github.repository_owner == 'rolfsimoes'
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the tagged commit is on main
+        run: |
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::tag $GITHUB_REF_NAME is not on main; release only from main"
+            exit 1
+          fi
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install build tools
+        run: python -m pip install build twine
+      - name: Check the tag matches the project version
+        run: |
+          python - <<'PY'
+          import os
+          import sys
+          import tomllib
+
+          tag = os.environ["GITHUB_REF_NAME"]
+          with open("pyproject.toml", "rb") as handle:
+              version = tomllib.load(handle)["project"]["version"]
+          if tag.removeprefix("v") != version:
+              sys.exit(f"tag {tag} differs from pyproject.toml version {version}")
+          PY
+      - name: Build
+        run: python -m build
+      - name: Check the distribution
+        run: twine check --strict dist/*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+      - name: Install the wheel in a new environment and compare the version
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/python" -m pip install dist/*.whl
+          cd "$RUNNER_TEMP"
+          version=$("$RUNNER_TEMP/venv/bin/python" -c "import zen; print(zen.__version__)")
+          if [ "$version" != "${GITHUB_REF_NAME#v}" ]; then
+            echo "::error::the wheel has version $version, the tag is $GITHUB_REF_NAME"
+            exit 1
+          fi
+
+  publish:
+    if: github.repository_owner == 'rolfsimoes'
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
